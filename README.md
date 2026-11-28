@@ -30,6 +30,37 @@ A double-blind study of jokes told by local open-weight LLMs. The models are ser
    uv run jokes check
    ```
 
+## Usage
+
+### Generating jokes
+
+```sh
+# Full run: every model × every event, with settings from config.toml
+uv run jokes generate
+
+# Small test: one model, one event, 2 jokes
+uv run jokes generate -m llama3.1-8b -e xmas-en -k 2
+
+# Resume / extend: the same conversation continues at joke #3 (it doesn't restart)
+uv run jokes generate -m llama3.1-8b -e xmas-en -k 3
+
+# A model that thinks before answering, in Hungarian
+uv run jokes generate -m gpt-oss-20b -e xmas-hu -k 2
+```
+
+`-m` and `-e` can be repeated. Generation is resumable: interrupt it with Ctrl-C and run the same command again. Each conversation picks up from its last logged joke. Raising `-k` later lengthens existing conversations instead of starting new ones.
+
+Inspect the raw log:
+
+```sh
+uv run python -c "
+import json
+for l in open('data/generations.jsonl'):
+    r = json.loads(l)
+    print(r['conversation'], r['ordinal'], r['latency_s'], r['finish_reason'],
+          'reasoning:', len(r['reasoning'] or ''), 'chars', r['usage'])"
+```
+
 ## Concepts
 
 - **Event**: one rating round in one language (e.g. `xmas-en`, `xmas-hu`), with its own prompts and its own friend links.

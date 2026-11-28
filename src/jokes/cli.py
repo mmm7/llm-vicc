@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
 import typer
 from openai import OpenAI
 
@@ -34,9 +36,28 @@ def check() -> None:
 
 
 @app.command()
-def generate() -> None:
-    """Ask each model for jokes in a multi-turn conversation (step 1c)."""
-    raise SystemExit("Not implemented yet.")
+def generate(
+    event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Only these events (repeatable).")] = None,
+    model: Annotated[list[str] | None, typer.Option("--model", "-m", help="Only these models (repeatable).")] = None,
+    jokes: Annotated[int | None, typer.Option("--jokes", "-k", help="Jokes per conversation (overrides config).")] = None,
+    conversations: Annotated[int | None, typer.Option(help="Conversations per model/event (overrides config).")] = None,
+) -> None:
+    """Ask each model for jokes in multi-turn conversations. Resumes where it left off."""
+    from jokes import generate as gen
+
+    c = cfg.load()
+    models = model or c.models
+    events = [c.event(e) for e in event] if event else list(c.events.values())
+    gen.run(
+        c,
+        client(c),
+        models=models,
+        events=events,
+        jokes_per_conversation=jokes or c.jokes_per_conversation,
+        conversations=conversations or c.conversations,
+        echo=typer.echo,
+    )
+    typer.echo(f"\nLog: {gen.LOG_PATH}")
 
 
 if __name__ == "__main__":
