@@ -1,0 +1,19 @@
+[project]
+name = "jokes"
+version = "0.1.0"
+description = "A double-blind study of LLM-generated jokes"
+authors = [
+    { name = "Máté", email = "3097958+mmm7@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=3.60.0",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+jokes = "jokes.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

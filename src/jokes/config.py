@@ -1,0 +1,69 @@
+"""Load and validate config.toml."""
+
+from __future__ import annotations
+
+import os
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = ROOT / "config.toml"
+DATA_DIR = ROOT / "data"
+
+
+@dataclass(frozen=True)
+class Event:
+    name: str
+    language: str
+    first_prompt: str
+    more_prompt: str
+    max_share_per_friend: float
+
+
+@dataclass(frozen=True)
+class Config:
+    base_url: str
+    api_key: str
+    timeout_s: float
+    models: list[str]
+    conversations: int
+    jokes_per_conversation: int
+    batch_size: int
+    events: dict[str, Event]
+
+    def event(self, name: str) -> Event:
+        if name not in self.events:
+            raise SystemExit(f"Unknown event {name!r}. Known: {', '.join(self.events)}")
+        return self.events[name]
+
+
+def load(path: Path = CONFIG_PATH) -> Config:
+    raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    llm = raw["litellm"]
+    gen = raw.get("generation", {})
+    rating = raw.get("rating", {})
+    default_share = float(rating.get("max_share_per_friend", 0.5))
+
+    events = {
+        name: Event(
+            name=name,
+            language=ev["language"],
+            first_prompt=ev["first_prompt"],
+            more_prompt=ev["more_prompt"],
+            max_share_per_friend=float(ev.get("max_share_per_friend", default_share)),
+        )
+        for name, ev in raw.get("events", {}).items()
+    }
+
+    return Config(
+        base_url=llm["base_url"],
+        # LiteLLM may run without auth; the OpenAI client still wants a non-empty string.
+        api_key=os.environ.get(llm.get("api_key_env", "LITELLM_API_KEY"), "") or "none",
+        timeout_s=float(llm.get("timeout_s", 300)),
+        models=list(raw.get("models", [])),
+        conversations=int(gen.get("conversations", 1)),
+        jokes_per_conversation=int(gen.get("jokes_per_conversation", 5)),
+        batch_size=int(rating.get("batch_size", 5)),
+        events=events,
+    )

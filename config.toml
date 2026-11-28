@@ -1,0 +1,30 @@
+# Joke study configuration.
+
+[litellm]
+base_url = "http://localhost:4000/v1"   # TODO: your LiteLLM proxy
+api_key_env = "LITELLM_API_KEY"         # env var holding the key (leave unset if none needed)
+timeout_s = 300
+
+# Models to include, as LiteLLM names them (`uv run jokes check` lists what's available).
+models = [
+    # "qwen3:14b",
+]
+
+[generation]
+conversations = 1            # independent conversations per (model, event)
+jokes_per_conversation = 5   # first prompt + (N-1) follow-ups
+
+[rating]
+batch_size = 5
+max_share_per_friend = 0.5   # can be overridden per event
+
+# One section per event. Each event has exactly one language.
+[events.xmas-en]
+language = "en"
+first_prompt = "Tell me a joke!"   # TODO
+more_prompt = "One more!"          # TODO
+
+[events.xmas-hu]
+language = "hu"
+first_prompt = "TODO"
+more_prompt = "TODO"
