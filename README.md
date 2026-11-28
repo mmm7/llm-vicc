@@ -61,6 +61,44 @@ for l in open('data/generations.jsonl'):
           'reasoning:', len(r['reasoning'] or ''), 'chars', r['usage'])"
 ```
 
+### Cleaning and reviewing
+
+```sh
+uv run jokes clean                       # rebuild cleaned jokes + auto-flags in data/jokes.db from the raw log
+uv run jokes show -e xmas-hu             # review cleaned jokes (ids, model, ordinal, flags)
+uv run jokes show -m gemma3-27b --raw    # raw reply next to the cleaned text
+uv run jokes show --flagged              # only auto-flagged / excluded jokes
+uv run jokes show --changed              # only jokes where cleaning changed something
+
+uv run jokes exclude 67 68 -r "refusal"  # keep jokes out of the rating pool (undo with --undo)
+uv run jokes edit 93 --text "..."        # replace a joke's text by hand (undo with --reset)
+```
+
+`jokes clean` only does mechanical work: it strips reasoning, chatty intros and outros ("Sure! Here's another one:", "Hope that made you laugh!"), `**Joke:**` labels, "(wait for it...)" asides, gemma's leading "...", wrapping quotes and trailing emoji. It never decides whether something is a joke. Those calls are yours: `exclude` and `edit` write to separate columns that re-running `clean` does not overwrite, so you can keep tuning the rules safely. Auto-flags are `refusal`, `long` (over 500 chars), `loop` (a line repeated 3+ times), `short` and `empty`. They are hints only; nothing is excluded automatically.
+
+## Findings from reading the raw replies
+
+What the first full run (11 models × 2 events × 5 jokes = 110 replies) looked like before cleaning.
+
+**English**
+
+- **Wrappers are the norm.** Most models add an intro ("Sure! Here's another one:") and an outro ("Hope that brightened your day!"). The exceptions are `qwen3.8-27B`, `gpt-oss-20b` and `mistral-small-24b`, which answer with just the joke. `command-r7b` wraps every joke in quotes, `deepseek-r1-32b` adds a `**Joke:**` label, and `gemma3-27b` puts "..." before every punchline and ends with an emoji.
+- **`olmo2-13b` moralizes.** Every joke is followed by a paragraph of life advice (tomato joke → balanced diets, bicycle joke → tire pressure).
+- **The same jokes keep coming back.** Only 34 of the 55 English jokes are distinct. "Why don't scientists trust atoms?" appears 8 times (5 models), "fake noodle/spaghetti → impasta" 7 times (7 models) and the scarecrow award 6 times (6 models). Those three alone are 21 of 55 jokes. The one-liners from `qwen3.8-27B` (the anti-gravity book, the chemistry joke, past/present/future in a bar) are the only English set with no common repeats.
+- **Follow-ups are not always one joke.** `glm4-9b` joke 3 contains two jokes plus a parenthetical aside; it needs a manual `edit`.
+- **Nobody refused in English.**
+
+**Hungarian**
+
+- **Quality drops sharply and unevenly.** `qwen3.8-27B` and `gemma3-27b` produce real, readable Hungarian jokes, mostly in the classic "dialogue" format. `glm4-9b` writes grammatical but long-winded shaggy-dog stories.
+- **Refusal:** `mistral-small-24b` refused (or deflected) all 5 times ("Sajnos, nem tudok vicceket mesélni").
+- **No jokes at all:** `olmo2-13b` answered every request with a rambling pseudo-essay about Hungarian culture and technology (the replies are 700+ characters). `llama3.2-3b` replied "Mi van?" ("What?") followed by number puzzles or incoherent stories. `llama3.1-8b` produced five one-line questions of the form "Mi van, ha …?" with no punchline.
+- **Broken Hungarian:** `deepseek-r1-32b` and `command-r7b` write broken, invented words, and `command-r7b` joke 5 degenerates into a loop that repeats the same sentence.
+- **Mild repetition and nonsense:** `phi4-14b` told five "swan" jokes in a row that don't make sense, and `gpt-oss-20b` produced wordplay that doesn't work. Two of its replies contain two jokes.
+- **Ordinal effect:** In English the later jokes of several models drift toward stock material, and in Hungarian some models degrade as the conversation goes on (`command-r7b`). We'll test this properly in the analysis.
+
+**Decision for the rating pool:** refusals are excluded (all 5 Hungarian `mistral-small-24b` replies; #66 is a deflection that the `refusal` flag missed, so it was excluded by hand). They still count as failures in the paper ("failure to produce a joke" rate per model and language). The essays (`olmo2-13b`) and the nonsense jokes (`llama3.1-8b`, `llama3.2-3b`, `command-r7b`, …) **stay in**: failing to be funny is what the study measures.
+
 ## Concepts
 
 - **Event**: one rating round in one language (e.g. `xmas-en`, `xmas-hu`), with its own prompts and its own friend links.

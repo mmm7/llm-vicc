@@ -60,5 +60,89 @@ def generate(
     typer.echo(f"\nLog: {gen.LOG_PATH}")
 
 
+@app.command()
+def clean() -> None:
+    """Rebuild cleaned jokes in data/jokes.db from the raw log (keeps your edits/exclusions)."""
+    from jokes import clean as cl
+
+    conn = cl.connect()
+    n = cl.rebuild(conn)
+    total, flagged, excluded = conn.execute(
+        "SELECT COUNT(*), SUM(flags != ''), SUM(excluded) FROM jokes"
+    ).fetchone()
+    typer.echo(f"{n} jokes processed → {cl.DB_PATH}")
+    typer.echo(f"{total} in db, {flagged or 0} auto-flagged, {excluded or 0} excluded by you")
+
+
+@app.command()
+def show(
+    event: Annotated[str | None, typer.Option("--event", "-e")] = None,
+    model: Annotated[str | None, typer.Option("--model", "-m")] = None,
+    raw: Annotated[bool, typer.Option("--raw", help="Also print the raw reply.")] = False,
+    flagged: Annotated[bool, typer.Option("--flagged", help="Only auto-flagged or excluded jokes.")] = False,
+    changed: Annotated[bool, typer.Option("--changed", help="Only jokes where cleaning changed the text.")] = False,
+) -> None:
+    """Print cleaned jokes for review (id, model, ordinal, flags)."""
+    from jokes import clean as cl
+
+    q, args = "SELECT * FROM jokes WHERE 1=1", []
+    if event:
+        q += " AND event=?"; args.append(event)
+    if model:
+        q += " AND model=?"; args.append(model)
+    if flagged:
+        q += " AND (flags != '' OR excluded=1)"
+    q += " ORDER BY event, model, ordinal"
+    for row in cl.connect().execute(q, args):
+        if changed and row["cleaned"] == row["raw"].strip():
+            continue
+        marks = " ".join(filter(None, [
+            f"[{row['flags']}]" if row["flags"] else "",
+            f"[EXCLUDED: {row['exclude_reason']}]" if row["excluded"] else "",
+            "[EDITED]" if row["override_text"] is not None else "",
+        ]))
+        typer.echo(f"\n#{row['id']}  {row['event']}  {row['model']}  joke {row['ordinal']}  {marks}")
+        if raw:
+            typer.echo("  RAW:     " + row["raw"].strip().replace("\n", "\n           "))
+            typer.echo("  CLEANED: " + cl.final_text(row).replace("\n", "\n           "))
+        else:
+            typer.echo("  " + cl.final_text(row).replace("\n", "\n  "))
+
+
+@app.command()
+def exclude(
+    ids: Annotated[list[int], typer.Argument(help="Joke ids (from `jokes show`).")],
+    reason: Annotated[str, typer.Option("--reason", "-r")] = "admin",
+    undo: Annotated[bool, typer.Option("--undo", help="Include them again.")] = False,
+) -> None:
+    """Keep jokes out of the rating pool (still counted in failure stats)."""
+    from jokes import clean as cl
+
+    conn = cl.connect()
+    conn.executemany(
+        "UPDATE jokes SET excluded=?, exclude_reason=? WHERE id=?",
+        [(0 if undo else 1, None if undo else reason, i) for i in ids],
+    )
+    conn.commit()
+    typer.echo(f"{'Included' if undo else 'Excluded'} {len(ids)} jokes")
+
+
+@app.command()
+def edit(
+    joke_id: int,
+    text: Annotated[str | None, typer.Option("--text", "-t", help="Replacement text.")] = None,
+    reset: Annotated[bool, typer.Option("--reset", help="Drop your edit, use the cleaned text again.")] = False,
+) -> None:
+    """Replace a joke's text by hand (e.g. keep only one of two jokes)."""
+    from jokes import clean as cl
+
+    if reset == (text is not None):
+        raise SystemExit("Give exactly one of --text or --reset.")
+    conn = cl.connect()
+    conn.execute("UPDATE jokes SET override_text=? WHERE id=?", (None if reset else text, joke_id))
+    conn.commit()
+    typer.echo(f"Joke #{joke_id}: {'edit removed' if reset else 'text replaced'}")
+
+
 if __name__ == "__main__":
     app()
