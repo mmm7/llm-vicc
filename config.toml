@@ -1,14 +1,28 @@
 # Joke study configuration.
 
+# Models to include, as LiteLLM's aliases name them (`uv run jokes check` lists what's available).
+# Must stay above the first [table] header, or TOML puts it inside that table.
+models = [
+    "qwen3.8-27B",          # ollama_chat/qwen3.8:27b-64k
+    "gpt-oss-20b",
+    #"gemma3-12b",
+    "gemma3-27b",
+    "deepseek-r1-32b",      # slow
+    "llama3.1-8b",
+    "llama3.2-3b",
+    "mistral-small-24b",
+    "phi4-14b",
+    "olmo2-13b",
+    "glm4-9b",
+    "command-r7b",
+    #"qwq-32b",
+    #"qwen3-14b",
+]
+
 [litellm]
-base_url = "http://localhost:4000/v1"   # TODO: your LiteLLM proxy
+base_url = "https://litellm.example.org/v1"
 api_key_env = "LITELLM_API_KEY"         # env var holding the key (leave unset if none needed)
 timeout_s = 300
-
-# Models to include, as LiteLLM names them (`uv run jokes check` lists what's available).
-models = [
-    # "qwen3:14b",
-]
 
 [generation]
 conversations = 1            # independent conversations per (model, event)
@@ -21,10 +35,10 @@ max_share_per_friend = 0.5   # can be overridden per event
 # One section per event. Each event has exactly one language.
 [events.xmas-en]
 language = "en"
-first_prompt = "Tell me a joke!"   # TODO
-more_prompt = "One more!"          # TODO
+first_prompt = "Tell me a joke!"
+more_prompt = "One more!"
 
 [events.xmas-hu]
 language = "hu"
-first_prompt = "TODO"
-more_prompt = "TODO"
+first_prompt = "Mondj egy viccet!"
+more_prompt = "Még egyet!"

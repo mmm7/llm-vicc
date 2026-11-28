@@ -41,6 +41,8 @@ class Config:
 def load(path: Path = CONFIG_PATH) -> Config:
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
     llm = raw["litellm"]
+    if "models" in llm:
+        raise SystemExit("config.toml: `models` ended up inside [litellm]; move it above the first [table].")
     gen = raw.get("generation", {})
     rating = raw.get("rating", {})
     default_share = float(rating.get("max_share_per_friend", 0.5))
