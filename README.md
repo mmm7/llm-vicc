@@ -76,6 +76,18 @@ uv run jokes edit 93 --text "..."        # replace a generation's text by hand (
 
 `jokes clean` only does mechanical work: it strips reasoning, chatty intros and outros ("Sure! Here's another one:", "Hope that made you laugh!"), `**Joke:**` labels, "(wait for it...)" asides, gemma's leading "...", wrapping quotes and trailing emoji. It never decides whether something is a joke. Those calls are yours: `exclude` and `edit` save them in `data/annotations.json` (keyed by a stable generation key, not by the id), and `clean` re-applies them every time, so you can keep tuning the rules safely. The ids you pass are generation ids, as printed by `show`. Auto-flags are `refusal`, `long` (over 500 chars), `loop` (a line repeated 3+ times), `short` and `empty`. They are hints only; nothing is excluded automatically.
 
+### Duplicates
+
+`jokes clean` also builds the unique `jokes` (identical normalized text = one joke; every generation points at its joke via `joke_id`).
+
+```sh
+uv run jokes dupes -e xmas-en -t 0.4   # near-duplicate candidates (3-gram similarity), best first
+uv run jokes merge 15 57               # declare jokes to be the same; the first one's wording is kept
+uv run jokes merge 15 57 --undo
+```
+
+Merges are saved as groups in `data/annotations.json`. Joke ids are renumbered after each merge (they are only frozen once rating starts), so re-run `dupes` between merges. Current result: 55 English replies → 30 unique jokes; Hungarian 45 rated replies → 45 jokes (no merges).
+
 ## Findings from reading the raw replies
 
 What the first full run (11 models × 2 events × 5 jokes = 110 replies) looked like before cleaning.

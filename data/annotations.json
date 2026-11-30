@@ -23,5 +23,23 @@
       "excluded": true,
       "reason": "refusal"
     }
-  }
+  },
+  "groups": [
+    [
+      "xmas-en/gemma3-27b/0#1",
+      "xmas-en/phi4-14b/0#5"
+    ],
+    [
+      "xmas-en/gemma3-27b/0#4",
+      "xmas-en/mistral-small-24b/0#1"
+    ],
+    [
+      "xmas-en/gemma3-27b/0#5",
+      "xmas-en/llama3.1-8b/0#2"
+    ],
+    [
+      "xmas-en/gpt-oss-20b/0#5",
+      "xmas-en/phi4-14b/0#2"
+    ]
+  ]
 }

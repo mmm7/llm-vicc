@@ -71,7 +71,7 @@ Only 34 of 55 English jokes are distinct ("atoms" ×8, "impasta" ×7, scarecrow 
 2. **Every model is credited for every generation.** A model's scores are computed over *its generations*, each looked up through its `joke_id`. A model that told "atoms" three times gets that joke's score three times. Each generation keeps its ordinal, so the ordinal analysis still works. Repetition within a conversation is a separate measurable thing (originality, see Analysis).
 3. **Excluded generations** (refusals) have no joke; they count only in the failure statistics.
 
-## Finding duplicates (proposed; not built yet)
+## Finding duplicates (tiers 1–2 and merging built; the Claude pass is not)
 
 Three tiers, each catching what the previous one misses. Duplicates are only searched for within one event, i.e. within one language.
 

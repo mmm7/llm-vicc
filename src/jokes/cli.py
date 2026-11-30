@@ -103,7 +103,8 @@ def show(
             f"[EXCLUDED: {row['exclude_reason']}]" if row["excluded"] else "",
             "[EDITED]" if row["override_text"] is not None else "",
         ]))
-        typer.echo(f"\ngen #{row['id']}  {row['event']}  {row['model']}  joke {row['ordinal']}  {marks}")
+        jid = f"  → joke #{row['joke_id']}" if row["joke_id"] else ""
+        typer.echo(f"\ngen #{row['id']}  {row['event']}  {row['model']}  joke {row['ordinal']}{jid}  {marks}")
         if raw:
             typer.echo("  RAW:     " + row["raw"].strip().replace("\n", "\n           "))
             typer.echo("  CLEANED: " + db.final_text(row).replace("\n", "\n           "))
@@ -158,6 +159,62 @@ def edit(
     annotations.save(data)
     db.apply_annotations(conn)
     typer.echo(f"Generation #{generation_id}: {'edit removed' if reset else 'text replaced'} → {annotations.PATH}")
+
+
+@app.command()
+def dupes(
+    event: Annotated[str | None, typer.Option("--event", "-e")] = None,
+    threshold: Annotated[float, typer.Option("--threshold", "-t", help="Minimum 3-gram Jaccard (whole text or last line).")] = 0.35,
+) -> None:
+    """List near-duplicate candidates between the current unique jokes (best first)."""
+    from jokes import db
+    from jokes.dupes import candidates
+
+    conn = db.connect()
+    q = "SELECT * FROM jokes" + (" WHERE event=?" if event else "") + " ORDER BY event, id"
+    jokes = conn.execute(q, [event] if event else []).fetchall()
+    for ev in sorted({j["event"] for j in jokes}):
+        group = {j["id"]: j["canonical_text"] for j in jokes if j["event"] == ev}
+        typer.echo(f"\n=== {ev}: {len(group)} unique jokes ===")
+        for w, l, a, b in candidates(group, threshold):
+            typer.echo(f"\nwhole {w:.2f}  last-line {l:.2f}")
+            for i in (a, b):
+                models = [r["model"] + "#" + str(r["ordinal"]) for r in
+                          conn.execute("SELECT model, ordinal FROM generations WHERE joke_id=?", (i,))]
+                typer.echo(f"  joke #{i} ({', '.join(models)})\n    " + group[i].replace("\n", "\n    "))
+
+
+@app.command()
+def merge(
+    ids: Annotated[list[int], typer.Argument(help="Joke ids (from `jokes dupes`); the first one's wording is kept.")],
+    undo: Annotated[bool, typer.Option("--undo", help="Split these jokes up again.")] = False,
+) -> None:
+    """Declare jokes to be the same joke. Saved as a group in annotations.json."""
+    from jokes import annotations, db
+
+    conn = db.connect()
+    data = annotations.load()
+    if undo:
+        keys = {r["key"] for i in ids for r in conn.execute("SELECT key FROM generations WHERE joke_id=?", (i,))}
+        data["groups"] = [g for g in data["groups"] if not keys & set(g)]
+    else:
+        keys = []
+        for i in ids:
+            row = conn.execute("SELECT g.key FROM jokes j JOIN generations g ON g.id=j.canonical_generation_id WHERE j.id=?", (i,)).fetchone()
+            if row is None:
+                raise SystemExit(f"No joke with id {i}.")
+            keys.append(row["key"])
+        # fold in earlier groups that touch these generations
+        old = [g for g in data["groups"] if set(g) & set(keys)]
+        data["groups"] = [g for g in data["groups"] if g not in old]
+        merged = list(keys)
+        for g in old:
+            merged += [k for k in g if k not in merged]
+        data["groups"].append(merged)
+    annotations.save(data)
+    db.build_jokes(conn)
+    n = conn.execute("SELECT COUNT(*) FROM jokes").fetchone()[0]
+    typer.echo(f"{'Split' if undo else 'Merged'} → {annotations.PATH}; {n} unique jokes now (joke ids were renumbered)")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,10 @@ data/annotations.json is the source of truth for everything the admin decides by
 database id, so they survive rebuilding the database.
 
     {"generations": {"<key>": {"excluded": true, "reason": "refusal"},
-                     "<key>": {"text": "replacement text"}}}
+                     "<key>": {"text": "replacement text"}},
+     "groups": [["<canonical key>", "<key>", ...]]}
+
+A group lists generation keys that are the same joke; the first one is the canonical wording.
 """
 
 from __future__ import annotations
@@ -22,12 +25,14 @@ PATH = DATA_DIR / "annotations.json"
 def load(path: Path = PATH) -> dict:
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     data.setdefault("generations", {})
+    data.setdefault("groups", [])
     return data
 
 
 def save(data: dict, path: Path = PATH) -> None:
     """Stable formatting (sorted keys, no escaping) so git diffs show real changes only."""
     data["generations"] = {k: v for k, v in data["generations"].items() if v}  # drop empty entries
+    data["groups"] = sorted(g for g in data["groups"] if len(g) > 1)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 

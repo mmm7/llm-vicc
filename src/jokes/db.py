@@ -18,6 +18,7 @@ import sqlite3
 from jokes import annotations
 from jokes.clean import auto_flags, clean_text
 from jokes.config import DATA_DIR
+from jokes.dupes import UnionFind, normalize
 from jokes.generate import load_log
 
 DB_PATH = DATA_DIR / "jokes.db"
@@ -97,9 +98,59 @@ def rebuild(conn: sqlite3.Connection) -> tuple[int, list[str]]:
             )
             n += 1
     conn.commit()
-    return n, apply_annotations(conn)
+    orphans = apply_annotations(conn)
+    build_jokes(conn)
+    return n, orphans
 
 
 def final_text(row: sqlite3.Row) -> str:
     """What raters will see for this generation: the admin's edit if any, else the cleaned text."""
     return row["override_text"] if row["override_text"] is not None else row["cleaned"]
+
+
+def build_jokes(conn: sqlite3.Connection) -> list[str]:
+    """(Re)build `jokes` and `generations.joke_id` from the generations.
+
+    Two generations of one event are the same joke if their normalized texts are equal
+    (exact tier) or the admin grouped them in annotations.json ("groups": the first key
+    of a group is its canonical wording). Excluded generations belong to no joke.
+    Returns group keys in annotations.json that match no generation.
+    """
+    conn.execute("UPDATE generations SET joke_id=NULL")
+    conn.execute("DELETE FROM jokes")
+    conn.execute("DELETE FROM sqlite_sequence WHERE name='jokes'")  # ids start at 1 again
+    rows = conn.execute("SELECT * FROM generations WHERE excluded=0 ORDER BY id").fetchall()
+    by_key = {r["key"]: r for r in rows}
+    uf, seen, unknown = UnionFind(), {}, []
+    for r in rows:
+        uf.find(r["id"])
+        norm = (r["event"], normalize(final_text(r)))
+        if norm in seen:
+            uf.union(r["id"], seen[norm])
+        else:
+            seen[norm] = r["id"]
+    forced: set[int] = set()  # generation ids the admin chose as canonical
+    for group in annotations.load()["groups"]:
+        members = [by_key[k] for k in group if k in by_key]
+        unknown += [k for k in group if k not in by_key]
+        for m in members[1:]:
+            uf.union(m["id"], members[0]["id"])
+        if members:
+            forced.add(members[0]["id"])
+    clusters: dict[int, list[sqlite3.Row]] = {}
+    for r in rows:
+        clusters.setdefault(uf.find(r["id"]), []).append(r)
+    for members in sorted(clusters.values(), key=lambda m: m[0]["id"]):
+        chosen = [m for m in members if m["id"] in forced]
+        canon = chosen[0] if chosen else min(members, key=lambda m: (len(final_text(m)), m["id"]))
+        cur = conn.execute(
+            "INSERT INTO jokes (event, canonical_text, canonical_generation_id) VALUES (?,?,?)",
+            (canon["event"], final_text(canon), canon["id"]),
+        )
+        ids = [m["id"] for m in members]
+        conn.execute(
+            f"UPDATE generations SET joke_id=? WHERE id IN ({','.join('?' * len(ids))})",
+            (cur.lastrowid, *ids),
+        )
+    conn.commit()
+    return unknown
