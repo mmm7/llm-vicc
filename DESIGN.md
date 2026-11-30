@@ -86,9 +86,15 @@ Three tiers, each catching what the previous one misses. Duplicates are only sea
 
 - `jokes friends add "Name"`, `jokes links --event xmas-hu` print one personal URL per friend per event: `/e/<event>/<token>`. The token is the identity; no login.
 - The page shows a batch of 5 jokes. The friend drags them from funniest to least funny, can tick an optional **"😂 actually made me laugh"** per joke (an absolute signal; rankings are only relative), and submits. Then "Another batch?" or "Done". Model names are never shown.
-- **Batching**: jokes the friend hasn't seen, least-rated first (even coverage), no two jokes from the same model or the same family in one batch where possible, random order.
-- **Per-friend cap**: `max_share_per_friend` (default 0.5) limits the share of an event's jokes one friend can see, so one enthusiastic rater doesn't dominate. At the cap: "you've done your share, thank you!".
-- **Coming back**: links are permanent and state is server-side. An open but unsubmitted batch is shown again unchanged, so refreshing doesn't burn jokes.
+- **Batching** picks 5 unique jokes (see "Generations and jokes") the friend hasn't been shown:
+  - *Priority* = `√(generations the joke represents) ÷ (ratings so far + 1)`, drawn by weighted random (not top-score), so jokes told by many models get proportionally more ratings (slightly: "atoms" ×8 gets ~2.8× a one-off).
+  - *Diversity*: after the first pick, each candidate is multiplied by `1 ÷ (1 + λ·overlap)` (`λ ≈ 0.5`), where overlap is the number of models it shares with jokes already chosen. A soft nudge towards batches with many different models.
+  - *Hard rules*: never two jokes of one family in a batch; never a joke the friend has already been shown. Display order is shuffled at the end.
+  - With fewer than 3 eligible jokes left the friend is done (a batch that small carries almost no ranking information).
+  - `λ` and the exponent are tuned on simulated friends (rating spread, models per batch).
+- **Per-friend cap**: `max_share_per_friend` (default 0.5) limits the share of an event's unique jokes one friend can be shown, so one enthusiastic rater doesn't dominate. At the cap: "you've done your share, thank you!". With ~40 unique jokes per event and 10–20 friends this still gives each joke roughly 5–10 ratings.
+- **A batch is saved when it is assigned, not when it is submitted.** Opening the page creates a `batches` row (friend, joke ids, status `open`) in the DB. Reloading, or opening the link on another device, returns the same open batch; a new batch is only created after the open one is submitted. The cap counts *assigned* jokes, so refreshing cannot be used to browse the pool. On submit the server checks that the ranking contains exactly the assigned jokes, and a batch can be submitted only once (re-posting is ignored).
+- **Coming back**: links are permanent and state is server-side; friends can return later and continue with their open batch or request the next one.
 - **Per-event phase** (`rating` / `closed`): `jokes phase xmas-hu closed`; a closed event shows "results revealed soon".
 - **Admin view**: `jokes status` shows full progress and live standings (the admin is not blinded). An optional `/admin` page can mirror it.
 - Stored per submission: friend, batch id, joke ids in ranked order, laugh flags, timestamp. Re-submitting is idempotent.
