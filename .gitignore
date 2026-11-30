@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 out/
 .env
+
+# Rating data: friends, personal links (credentials), rankings. Not rebuildable; back up separately.
+data/rating.db
+data/ratings.jsonl
+data/backups/

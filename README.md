@@ -64,17 +64,17 @@ for l in open('data/generations.jsonl'):
 ### Cleaning and reviewing
 
 ```sh
-uv run jokes clean                       # rebuild cleaned jokes + auto-flags in data/jokes.db from the raw log
-uv run jokes show -e xmas-hu             # review cleaned jokes (ids, model, ordinal, flags)
+uv run jokes clean                       # rebuild data/jokes.db (generations) from the raw log + annotations.json
+uv run jokes show -e xmas-hu             # review cleaned generations (gen id, model, ordinal, flags)
 uv run jokes show -m gemma3-27b --raw    # raw reply next to the cleaned text
 uv run jokes show --flagged              # only auto-flagged / excluded jokes
 uv run jokes show --changed              # only jokes where cleaning changed something
 
-uv run jokes exclude 67 68 -r "refusal"  # keep jokes out of the rating pool (undo with --undo)
-uv run jokes edit 93 --text "..."        # replace a joke's text by hand (undo with --reset)
+uv run jokes exclude 67 68 -r "refusal"  # keep generations out of the rating pool (undo with --undo)
+uv run jokes edit 93 --text "..."        # replace a generation's text by hand (undo with --reset)
 ```
 
-`jokes clean` only does mechanical work: it strips reasoning, chatty intros and outros ("Sure! Here's another one:", "Hope that made you laugh!"), `**Joke:**` labels, "(wait for it...)" asides, gemma's leading "...", wrapping quotes and trailing emoji. It never decides whether something is a joke. Those calls are yours: `exclude` and `edit` write to separate columns that re-running `clean` does not overwrite, so you can keep tuning the rules safely. Auto-flags are `refusal`, `long` (over 500 chars), `loop` (a line repeated 3+ times), `short` and `empty`. They are hints only; nothing is excluded automatically.
+`jokes clean` only does mechanical work: it strips reasoning, chatty intros and outros ("Sure! Here's another one:", "Hope that made you laugh!"), `**Joke:**` labels, "(wait for it...)" asides, gemma's leading "...", wrapping quotes and trailing emoji. It never decides whether something is a joke. Those calls are yours: `exclude` and `edit` save them in `data/annotations.json` (keyed by a stable generation key, not by the id), and `clean` re-applies them every time, so you can keep tuning the rules safely. The ids you pass are generation ids, as printed by `show`. Auto-flags are `refusal`, `long` (over 500 chars), `loop` (a line repeated 3+ times), `short` and `empty`. They are hints only; nothing is excluded automatically.
 
 ## Findings from reading the raw replies
 
@@ -102,7 +102,8 @@ What the first full run (11 models × 2 events × 5 jokes = 110 replies) looked 
 ## Concepts
 
 - **Event**: one rating round in one language (e.g. `xmas-en`, `xmas-hu`), with its own prompts and its own friend links.
-- **Generation**: each model gets one conversation per event. It opens with `first_prompt`, then `more_prompt` repeats until `jokes_per_conversation` jokes are collected. Each joke records its ordinal (1st, 2nd, …).
+- **Generation**: one model reply. Each model gets one conversation per event. It opens with `first_prompt`, then `more_prompt` repeats until `jokes_per_conversation` replies are collected. Each generation records its ordinal (1st, 2nd, …).
+- **Joke**: a unique joke, the unit friends rank. Several generations (other models, or the same model again) can be the same joke; friends rate it once, and every model that told it is credited. Merging generations into jokes is the next step (see `DESIGN.md`).
 
 ## The model lineup
 
@@ -134,6 +135,8 @@ Why this lineup:
 ## Data
 
 - `data/generations.jsonl`: raw log of every model reply (append-only).
-- `data/jokes.db`: SQLite database with cleaned jokes, friends, links and rankings.
+- `data/annotations.json`: your manual decisions (exclusions, edits). Tracked in git.
+- `data/jokes.db`: the catalog, with tables `generations` (what the models said) and `jokes` (unique jokes, filled in by the duplicate step). Tracked in git, but disposable: `uv run jokes clean` rebuilds it from the log and `annotations.json`.
+- `data/rating.db` and `data/ratings.jsonl` (later): friends, personal links and rankings. **Git-ignored** (the links are credentials) and not rebuildable, so back them up separately.
 
 `data/` is git-ignored.
