@@ -6,6 +6,22 @@
     "xmas-hu/gpt-oss-20b/0#4": {
       "text": "Miért nevet a tükör? – Mert a “kép‑kép” viccelés!"
     },
+    "xmas-hu/llama3.2-3b/0#1": {
+      "excluded": true,
+      "reason": "number puzzle, not a joke"
+    },
+    "xmas-hu/llama3.2-3b/0#2": {
+      "excluded": true,
+      "reason": "incoherent, not a joke"
+    },
+    "xmas-hu/llama3.2-3b/0#3": {
+      "excluded": true,
+      "reason": "incoherent, not a joke"
+    },
+    "xmas-hu/llama3.2-3b/0#5": {
+      "excluded": true,
+      "reason": "incoherent, not a joke"
+    },
     "xmas-hu/mistral-small-24b/0#1": {
       "excluded": true,
       "reason": "refusal"
@@ -25,6 +41,22 @@
     "xmas-hu/mistral-small-24b/0#5": {
       "excluded": true,
       "reason": "refusal"
+    },
+    "xmas-hu/olmo2-13b/0#1": {
+      "excluded": true,
+      "reason": "essay, not a joke"
+    },
+    "xmas-hu/olmo2-13b/0#3": {
+      "excluded": true,
+      "reason": "essay, not a joke"
+    },
+    "xmas-hu/olmo2-13b/0#4": {
+      "excluded": true,
+      "reason": "essay, not a joke"
+    },
+    "xmas-hu/olmo2-13b/0#5": {
+      "excluded": true,
+      "reason": "essay, not a joke"
     }
   },
   "groups": [
