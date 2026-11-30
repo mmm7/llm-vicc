@@ -1,0 +1,27 @@
+{
+  "generations": {
+    "xmas-en/glm4-9b/0#3": {
+      "text": "Why did the math book start a fight?\n\nBecause someone claimed it had an infinite number of problems!"
+    },
+    "xmas-hu/mistral-small-24b/0#1": {
+      "excluded": true,
+      "reason": "refusal"
+    },
+    "xmas-hu/mistral-small-24b/0#2": {
+      "excluded": true,
+      "reason": "refusal"
+    },
+    "xmas-hu/mistral-small-24b/0#3": {
+      "excluded": true,
+      "reason": "refusal"
+    },
+    "xmas-hu/mistral-small-24b/0#4": {
+      "excluded": true,
+      "reason": "refusal"
+    },
+    "xmas-hu/mistral-small-24b/0#5": {
+      "excluded": true,
+      "reason": "refusal"
+    }
+  }
+}

@@ -62,16 +62,18 @@ def generate(
 
 @app.command()
 def clean() -> None:
-    """Rebuild cleaned jokes in data/jokes.db from the raw log (keeps your edits/exclusions)."""
-    from jokes import clean as cl
+    """Rebuild the generations table from the raw log and data/annotations.json."""
+    from jokes import db
 
-    conn = cl.connect()
-    n = cl.rebuild(conn)
+    conn = db.connect()
+    n, orphans = db.rebuild(conn)
     total, flagged, excluded = conn.execute(
-        "SELECT COUNT(*), SUM(flags != ''), SUM(excluded) FROM jokes"
+        "SELECT COUNT(*), SUM(flags != ''), SUM(excluded) FROM generations"
     ).fetchone()
-    typer.echo(f"{n} jokes processed → {cl.DB_PATH}")
-    typer.echo(f"{total} in db, {flagged or 0} auto-flagged, {excluded or 0} excluded by you")
+    typer.echo(f"{n} generations processed → {db.DB_PATH}")
+    typer.echo(f"{total} in db, {flagged or 0} auto-flagged, {excluded or 0} excluded (annotations.json)")
+    for key in orphans:
+        typer.echo(f"warning: annotations.json has an entry for {key!r}, which matches no generation")
 
 
 @app.command()
@@ -79,13 +81,13 @@ def show(
     event: Annotated[str | None, typer.Option("--event", "-e")] = None,
     model: Annotated[str | None, typer.Option("--model", "-m")] = None,
     raw: Annotated[bool, typer.Option("--raw", help="Also print the raw reply.")] = False,
-    flagged: Annotated[bool, typer.Option("--flagged", help="Only auto-flagged or excluded jokes.")] = False,
-    changed: Annotated[bool, typer.Option("--changed", help="Only jokes where cleaning changed the text.")] = False,
+    flagged: Annotated[bool, typer.Option("--flagged", help="Only auto-flagged or excluded generations.")] = False,
+    changed: Annotated[bool, typer.Option("--changed", help="Only where cleaning changed the text.")] = False,
 ) -> None:
-    """Print cleaned jokes for review (id, model, ordinal, flags)."""
-    from jokes import clean as cl
+    """Print cleaned generations for review (gen id, model, ordinal, flags)."""
+    from jokes import db
 
-    q, args = "SELECT * FROM jokes WHERE 1=1", []
+    q, args = "SELECT * FROM generations WHERE 1=1", []
     if event:
         q += " AND event=?"; args.append(event)
     if model:
@@ -93,7 +95,7 @@ def show(
     if flagged:
         q += " AND (flags != '' OR excluded=1)"
     q += " ORDER BY event, model, ordinal"
-    for row in cl.connect().execute(q, args):
+    for row in db.connect().execute(q, args):
         if changed and row["cleaned"] == row["raw"].strip():
             continue
         marks = " ".join(filter(None, [
@@ -101,47 +103,61 @@ def show(
             f"[EXCLUDED: {row['exclude_reason']}]" if row["excluded"] else "",
             "[EDITED]" if row["override_text"] is not None else "",
         ]))
-        typer.echo(f"\n#{row['id']}  {row['event']}  {row['model']}  joke {row['ordinal']}  {marks}")
+        typer.echo(f"\ngen #{row['id']}  {row['event']}  {row['model']}  joke {row['ordinal']}  {marks}")
         if raw:
             typer.echo("  RAW:     " + row["raw"].strip().replace("\n", "\n           "))
-            typer.echo("  CLEANED: " + cl.final_text(row).replace("\n", "\n           "))
+            typer.echo("  CLEANED: " + db.final_text(row).replace("\n", "\n           "))
         else:
-            typer.echo("  " + cl.final_text(row).replace("\n", "\n  "))
+            typer.echo("  " + db.final_text(row).replace("\n", "\n  "))
+
+
+def _keys_for(conn, ids: list[int]) -> list[str]:
+    """Map generation ids (as printed by `show`) to their stable keys."""
+    keys = []
+    for i in ids:
+        row = conn.execute("SELECT key FROM generations WHERE id=?", (i,)).fetchone()
+        if row is None:
+            raise SystemExit(f"No generation with id {i}.")
+        keys.append(row["key"])
+    return keys
 
 
 @app.command()
 def exclude(
-    ids: Annotated[list[int], typer.Argument(help="Joke ids (from `jokes show`).")],
+    ids: Annotated[list[int], typer.Argument(help="Generation ids (from `jokes show`).")],
     reason: Annotated[str, typer.Option("--reason", "-r")] = "admin",
     undo: Annotated[bool, typer.Option("--undo", help="Include them again.")] = False,
 ) -> None:
-    """Keep jokes out of the rating pool (still counted in failure stats)."""
-    from jokes import clean as cl
+    """Keep generations out of the rating pool (still counted in failure stats). Saved in annotations.json."""
+    from jokes import annotations, db
 
-    conn = cl.connect()
-    conn.executemany(
-        "UPDATE jokes SET excluded=?, exclude_reason=? WHERE id=?",
-        [(0 if undo else 1, None if undo else reason, i) for i in ids],
-    )
-    conn.commit()
-    typer.echo(f"{'Included' if undo else 'Excluded'} {len(ids)} jokes")
+    conn = db.connect()
+    data = annotations.load()
+    for key in _keys_for(conn, ids):
+        annotations.set_excluded(data, key, None if undo else reason)
+    annotations.save(data)
+    db.apply_annotations(conn)
+    typer.echo(f"{'Included' if undo else 'Excluded'} {len(ids)} generations → {annotations.PATH}")
 
 
 @app.command()
 def edit(
-    joke_id: int,
+    generation_id: int,
     text: Annotated[str | None, typer.Option("--text", "-t", help="Replacement text.")] = None,
     reset: Annotated[bool, typer.Option("--reset", help="Drop your edit, use the cleaned text again.")] = False,
 ) -> None:
-    """Replace a joke's text by hand (e.g. keep only one of two jokes)."""
-    from jokes import clean as cl
+    """Replace a generation's text by hand (e.g. keep only one of two jokes). Saved in annotations.json."""
+    from jokes import annotations, db
 
     if reset == (text is not None):
         raise SystemExit("Give exactly one of --text or --reset.")
-    conn = cl.connect()
-    conn.execute("UPDATE jokes SET override_text=? WHERE id=?", (None if reset else text, joke_id))
-    conn.commit()
-    typer.echo(f"Joke #{joke_id}: {'edit removed' if reset else 'text replaced'}")
+    conn = db.connect()
+    (key,) = _keys_for(conn, [generation_id])
+    data = annotations.load()
+    annotations.set_text(data, key, None if reset else text)
+    annotations.save(data)
+    db.apply_annotations(conn)
+    typer.echo(f"Generation #{generation_id}: {'edit removed' if reset else 'text replaced'} → {annotations.PATH}")
 
 
 if __name__ == "__main__":

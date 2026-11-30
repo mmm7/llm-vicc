@@ -2,39 +2,16 @@
 
 Mechanical cleaning only: strip reasoning, chatty intros/outros, labels, quotes and
 trailing emoji. Judgement calls (is this a joke at all? is it two jokes?) are left to
-the admin via `jokes exclude` / `jokes edit`; those live in separate columns that a
-re-run of `jokes clean` never overwrites.
+the admin via `jokes exclude` / `jokes edit`; those are stored in data/annotations.json
+(see annotations.py), not here. Pure functions only: no database access.
 """
 
 from __future__ import annotations
 
 import re
-import sqlite3
 import unicodedata
 
-from jokes.config import DATA_DIR
-from jokes.generate import load_log
 from jokes.text import strip_think
-
-DB_PATH = DATA_DIR / "jokes.db"
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS jokes (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    key           TEXT NOT NULL UNIQUE,      -- '<conversation>#<ordinal>'
-    event         TEXT NOT NULL,
-    language      TEXT NOT NULL,
-    model         TEXT NOT NULL,
-    conversation  TEXT NOT NULL,
-    ordinal       INTEGER NOT NULL,
-    raw           TEXT NOT NULL,
-    cleaned       TEXT NOT NULL,             -- rebuilt on every `jokes clean`
-    flags         TEXT NOT NULL DEFAULT '',  -- rebuilt on every `jokes clean`
-    override_text TEXT,                      -- admin edit; never overwritten
-    excluded      INTEGER NOT NULL DEFAULT 0,-- admin decision; never overwritten
-    exclude_reason TEXT
-);
-"""
 
 # --- patterns ---------------------------------------------------------------
 
@@ -101,37 +78,3 @@ def auto_flags(raw: str, cleaned: str) -> list[str]:
     if "\n\n" not in cleaned and "\n" not in cleaned and len(cleaned) < 15:
         flags.append("short")
     return flags
-
-
-# --- database ---------------------------------------------------------------
-
-
-def connect() -> sqlite3.Connection:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.executescript(SCHEMA)
-    return conn
-
-
-def rebuild(conn: sqlite3.Connection) -> int:
-    """(Re)build cleaned text + flags from the log. Admin columns are preserved."""
-    n = 0
-    for cid, records in load_log().items():
-        for r in records:
-            cleaned = clean_text(r["response"])
-            conn.execute(
-                """INSERT INTO jokes (key, event, language, model, conversation, ordinal, raw, cleaned, flags)
-                   VALUES (?,?,?,?,?,?,?,?,?)
-                   ON CONFLICT(key) DO UPDATE SET raw=excluded.raw, cleaned=excluded.cleaned, flags=excluded.flags""",
-                (f"{cid}#{r['ordinal']}", r["event"], r["language"], r["model"], cid,
-                 r["ordinal"], r["response"], cleaned, ",".join(auto_flags(r["response"], cleaned))),
-            )
-            n += 1
-    conn.commit()
-    return n
-
-
-def final_text(row: sqlite3.Row) -> str:
-    """What raters see: the admin's edit if there is one, else the cleaned text."""
-    return row["override_text"] if row["override_text"] is not None else row["cleaned"]
