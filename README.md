@@ -137,6 +137,7 @@ Why this lineup:
 - `data/generations.jsonl`: raw log of every model reply (append-only).
 - `data/annotations.json`: your manual decisions (exclusions, edits). Tracked in git.
 - `data/jokes.db`: the catalog, with tables `generations` (what the models said) and `jokes` (unique jokes, filled in by the duplicate step). Tracked in git, but disposable: `uv run jokes clean` rebuilds it from the log and `annotations.json`.
-- `data/rating.db` and `data/ratings.jsonl` (later): friends, personal links and rankings. **Git-ignored** (the links are credentials) and not rebuildable, so back them up separately.
+- `data/friends.json` (later): the friends, as animal aliases (Otter, Badger, …), each with one personal link token per event. Tracked in git (the repo is private until the reveal). No real names, no emails.
+- `data/rating.db` and `data/ratings.jsonl` (later): batches and rankings. **Git-ignored** and not rebuildable, so back them up separately.
 
 `data/` is git-ignored.
