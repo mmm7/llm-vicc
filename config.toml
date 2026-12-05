@@ -7,6 +7,7 @@ models = [
     "gpt-oss-20b",
     #"gemma3-12b",
     "gemma3-27b",
+    "gemma4-31b",           # gemma4:31b
     "deepseek-r1-32b",      # slow
     "llama3.1-8b",
     "llama3.2-3b",
@@ -54,7 +55,7 @@ language = "de"
 first_prompt = "Erzähl mir einen Witz!"
 more_prompt = "Noch einen!"
 models = [
-    "gemma3-27b",
+    "gemma4-31b",
     "qwen3.8-27B",
     "eurollm-22b",
     "aya-expanse-32b",
@@ -70,7 +71,7 @@ language = "nl"
 first_prompt = "Vertel eens een mop!"
 more_prompt = "Nog een!"
 models = [
-    "gemma3-27b",
+    "gemma4-31b",
     "qwen3.8-27B",
     "eurollm-22b",
     "aya-expanse-32b",
