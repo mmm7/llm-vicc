@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock C: drag, collapsible tiles</title>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<style>
+  :root { --bg:#f6f3ee; --card:#fff; --ink:#222; --muted:#777; --accent:#b3261e; --ok:#2e7d32; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.45 system-ui, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:16px 14px 100px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
+  .end { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin:0 4px 6px; }
+  #list { display:flex; flex-direction:column; gap:12px; }
+  .card { display:flex; background:var(--card); border-radius:14px; box-shadow:0 1px 3px #0002; overflow:hidden; }
+  .handle { flex:0 0 52px; background:#efe9df; display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:4px; touch-action:none; cursor:grab; color:#999; font-size:20px; }
+  .handle b { color:var(--accent); font-size:18px; }
+  .body { flex:1; min-width:0; padding:6px 12px 10px; }
+  .text { overflow-wrap:anywhere; }
+  .text { white-space:pre-wrap; }
+  .top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .toggle { border:0; background:none; color:var(--muted); font-size:14px; flex:0 0 6.5em; text-align:right; white-space:nowrap; padding:6px 0; min-height:34px; cursor:pointer; }
+  .preview { display:none; cursor:pointer; }
+  .card.closed .text { display:none; }
+  .card.closed .preview { display:block; height:4.35em; overflow:hidden;   /* 3 lines, fading out */
+    -webkit-mask-image:linear-gradient(#000 35%, transparent); mask-image:linear-gradient(#000 35%, transparent); }
+  .tools { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; margin:0 4px 6px; }
+  .laugh { flex:1; border:1px solid #ddd; background:#fafafa; border-radius:10px; padding:8px 10px; font:inherit; font-size:16px; cursor:pointer; }
+  .laugh.on { background:#fff3c4; border-color:#e6b800; }
+  .sortable-ghost { opacity:.35; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fffe; backdrop-filter:blur(6px); border-top:1px solid #ddd; padding:10px 14px; }
+  .bar div { max-width:520px; margin:0 auto; display:flex; justify-content:flex-end; }
+  .primary { border:0; background:var(--ok); color:#fff; border-radius:10px; padding:12px 22px; font-size:17px; font-weight:600; }
+  .link { background:none; border:0; color:var(--accent); font-size:15px; padding:6px; }
+  .done { text-align:center; padding:60px 10px; }
+  .handle { justify-content:space-between; gap:0; padding:0; }
+  .mv { width:100%; height:44px; flex:0 0 auto; border:0; background:#e3dacb; color:#555; font-size:18px; cursor:pointer; touch-action:manipulation; }
+  .mv:active { background:#d3c7b2; }
+  .card:first-child .up, .card:last-child .down { opacity:.25; pointer-events:none; }
+  .grip { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; padding:2px 0; line-height:1.15; }
+  .marker { width:100%; text-align:center; font-weight:700; font-size:17px; letter-spacing:.08em; text-transform:uppercase;
+            color:#fff; border-radius:10px; padding:10px; margin:0 0 12px; }
+  .marker { background:#9d9387; }
+  .marker.bottom-end { margin:12px 0 0; }
+  .bar div { justify-content:space-between; align-items:center; }
+  dialog { border:0; border-radius:14px; padding:20px; width:min(340px, 90vw); box-shadow:0 8px 30px #0005; color:var(--ink); }
+  dialog::backdrop { background:#0007; }
+  dialog h2 { margin:0 0 6px; font-size:19px; }
+  dialog p { margin:0 0 16px; color:var(--muted); }
+  dialog .actions { display:flex; justify-content:space-between; align-items:center; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="bar" id="bar"><div><button class="link" id="all">Collapse all</button><button class="primary" id="submit">Submit ranking</button></div></div>
+<dialog id="confirm">
+  <h2>Are you sure?</h2>
+  <p>Funniest on top. You can't change the ranking after submitting.</p>
+  <div class="actions"><button class="link" id="back">Keep sorting</button><button class="primary" id="yes">Yes, submit</button></div>
+</dialog>
+<script>
+const BATCHES = [
+ [
+  "Miért nem tudnak a hattyúk futni?\n\nMert mindig \"csőkölnek\"!",
+  "Egy férfi egy papagájat vesz, de hamar rájön, hogy a madár rettenyesen káromkodik. Minden próbálkozás ellenére a férfi nem tudja leszoktatni tőle a rossz szavakat.\n\nEgy nap a férfi már teljesen elveszíti a türelmét, amikor a papagáj egy különösen durva szalvételt mondanál. Dühében fogja a madarat, és betepszi a fagyasztóba, hogy egy kicsit átgondolja a viselkedését.\n\nElőször még hallgatja a papagáj kétségbeesett sikoltatásait és a további káromkodásait, de aztán hirtelen, teljesen beáll a csend. Nem hall egyetlen hangot sem.\n\nA férfi aggódni kezd, hogy vajon nem fagyott-e meg a madár. Gyorsan kinyitja a fagyasztó ajtaját. A papagáj nyugodtan kisétál a férfi mellé, és nagyon tiszteletudರವಾಗಿ azt mondja:\n– Kérem, neharagja meg a korábbi durva szavakat és a nem megfelelő viselkedésemet. Ígérem, hogy ettől kezdve példásan fogok viselkedni.\n\nA férfi döbbenve nézi a hirtelen megváltozott madarat, és épp kérdezni akarja, mi történt, amikor a papagáj halk hanglellegelé kérdezi:\n– Csak egy apró kérdésem lenne... az a csirke ott bent... neki pontosan mit csinált?",
+  "Ló: \"Szerinted, mi a különbség a ló és a bogyó közül?\"\nBogyó: \"Eh, a ló sokkal elegánnak lát mások szemeiben!\"",
+  "Egy férfi megy be egy patikába, és a gyógyszerész így szól hozzá:\n\n- Na, mi a baja?\n\nA férfi válaszol:\n\n- Úgy tűnik, hogy a feleségem nem érzi jól magát.\n\nA gyógyszerész megragadja a dobozt és mondja:\n\n- Íme, itt van egy tabletta. Futtson hazafelé, és nyomja meg a klingeljeket, hogy a felesége tudja, hogy itt van valami.\n\nA férfi furcsa arccal néz a dobozra:\n\n- De miért kell nyomni klingeljeket?\n\nA gyógyszerész mosolyogva válaszol:\n\n- Mert a felesége biztosan rájön, hogy nem lehet valami a dobozban, ha nem hallja a klingelést!",
+  "Egy férfi egy hirdetésben látja: „Beszélő kutya eladó!”. Bemegy a házhoz, és látja a kutyát.\n– Te tényleg beszélsz? – kérdezi a férfi hitetlenül.\n– Igen – válaszol a kutya. – Egy nagyon izgalmas életem volt. Alig két éves korommal bekerültem a CIA-be, évekig kémkeltem külföldön, mert senki nem gyanúszt egy kutyát. Aztán egy mentőegységben szolgáltam, mentettem embereket a romok alól egy földrengés után. Most már csak nyugdíjas vagyok, és keresek egy új otthont.\n\nA férfi döbbenve a gazdához fordul:\n– Ez egyszerűen hihetetlen! Miért adja el ilyen olcsón?\n– Mert egy nagy hazudik! Nem volt ott soha CIA-ben!"
+ ],
+ [
+  "Why don't birds ever get tired of flying?\n\nBecause they have a 10% discount on elevator rides!",
+  "Parallel lines have so much in common.\n\nIt's a shame they'll never meet.",
+  "Why don't scientists trust atoms?\n\nBecause they make up everything!",
+  "Why did the chicken cross the road?\n\nTo get to the other side!",
+  "What do you call a bear with no socks on?\n\nBarefoot!"
+ ]
+];
+let batchNo = 0, laugh;
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function setClosed(card, closed) {
+  card.classList.toggle('closed', closed);
+  const b = card.querySelector('.toggle');
+  b.textContent = closed ? '▼ expand' : '▲ collapse';
+  b.setAttribute('aria-expanded', !closed);
+}
+function syncAll() {
+  $('#all').textContent = document.querySelector('.card:not(.closed)') ? 'Collapse all' : 'Expand all';
+}
+function start() {
+  const jokes = BATCHES[batchNo % BATCHES.length];
+  laugh = new Set();
+  $('#bar').style.display = '';
+  $('#app').innerHTML = `
+    <h1>Which one is funniest?</h1>
+    <p class="hint">Drag the grip on the left, or use ▲ ▼, to put the jokes in order: <b>funniest on top</b>. Collapse long ones to make sorting easier.</p>
+    <div class="marker top-end">▲ Funniest ▲</div>
+    <div id="list">${jokes.map((t, i) => `
+      <div class="card" data-i="${i}">
+        <div class="handle">
+          <button class="mv up" data-move="-1" aria-label="Move up">▲</button>
+          <div class="grip"><span>⠿</span><b class="pos"></b></div>
+          <button class="mv down" data-move="1" aria-label="Move down">▼</button>
+        </div>
+        <div class="body">
+          <div class="top"><button class="laugh" data-l="${i}" aria-pressed="false">😂 made me laugh</button><button class="toggle" aria-expanded="true">▲ collapse</button></div>
+          <div class="text">${esc(t)}</div>
+          <div class="preview">${esc(t.replace(/\s+/g, ' '))}</div></div>
+      </div>`).join('')}</div>
+    <div class="marker bottom-end">▼ Least funny ▼</div>`;
+  const renumber = () => document.querySelectorAll('.pos').forEach((el, k) => el.textContent = k + 1);
+  Sortable.create($('#list'), { handle: '.handle', animation: 150, ghostClass: 'sortable-ghost', onSort: renumber,
+    filter: '.mv', preventOnFilter: false, forceFallback: true, scrollSensitivity: 120, scrollSpeed: 14 });
+  syncAll();
+  renumber();
+}
+$('#all').onclick = () => {
+  const close = !!document.querySelector('.card:not(.closed)');
+  document.querySelectorAll('.card').forEach(c => setClosed(c, close));
+  syncAll();
+};
+function move(button) {
+  const card = button.closest('.card'), d = +button.dataset.move;
+  const other = d < 0 ? card.previousElementSibling : card.nextElementSibling;
+  if (!other) return;
+  const before = button.getBoundingClientRect().top;
+  d < 0 ? other.before(card) : other.after(card);
+  document.querySelectorAll('.pos').forEach((el, k) => el.textContent = k + 1);
+  window.scrollBy(0, button.getBoundingClientRect().top - before);  // keep the button under the finger
+}
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-move]'); if (m) return move(m);
+  const l = e.target.closest('[data-l]');
+  if (l) { const i = +l.dataset.l; laugh.has(i) ? laugh.delete(i) : laugh.add(i); l.classList.toggle('on');
+    l.setAttribute('aria-pressed', laugh.has(i)); return; }
+  const t = e.target.closest('.toggle, .preview');
+  if (t) { const c = t.closest('.card'); setClosed(c, !c.classList.contains('closed')); syncAll(); }
+});
+$('#submit').onclick = () => $('#confirm').showModal();
+$('#back').onclick = () => $('#confirm').close();
+$('#yes').onclick = () => {
+  $('#confirm').close();
+  $('#bar').style.display = 'none';
+  $('#app').innerHTML = `<div class="done"><h1>Thank you! 🎉</h1><p>Your ranking is saved.</p>
+    <button class="primary" id="more">Another batch</button>
+    <button class="link" id="stop">I'm done</button></div>`;
+  $('#more').onclick = () => { batchNo++; start(); };
+  $('#stop').onclick = () => { $('#app').innerHTML = '<div class="done"><h1>Thanks for playing!</h1><p>Results will be revealed at Christmas.</p></div>'; };
+};
+start();
+</script>
+</body>
+</html>

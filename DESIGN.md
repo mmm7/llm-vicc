@@ -80,11 +80,11 @@ The canonical text is the first id given to `merge`, otherwise the shortest word
 
 An LLM pass (proposing groups, classifying replies as joke / refusal / essay / nonsense, splitting multi-joke replies verbatim) was designed but not built; so far this is done by hand.
 
-## Rating system (database, friends and batch logic done; web not built)
+## Rating system (database, friends and batch logic done; web page designed, not built)
 
 - `jokes friends add [alias] -e <event> …` creates a friend with one random token per listed event and writes `data/friends.json`; without an alias it picks an unused animal. `jokes friends sync` loads the file into `rating.db`. `jokes links [--event xmas-hu]` prints the personal URLs (`/e/<event>/<token>`) to paste into the emails. The token is the identity; no login. Per-event tokens mean a leaked link affects one event only, and closing an event disables its links.
 - **Intro screen**, shown while the friend has no batches for that event (no extra flag or cookie; each event has its own, in its language). Its "OK, let's rate" button is a form **POST**, which creates the first batch, so mail scanners and link previews that only open the URL assign nothing. A "How does this work?" link on the rating page shows it again. A closed event shows "results revealed soon" instead. Content, briefly: AI models wrote the jokes and which one is secret until the reveal; drag from funniest to least funny, tick "😂" only if actually laughed; many jokes are bad or in broken language, rank them as they are; stop any time and return with the same link; ratings are stored under an animal alias and raters are anonymous in the report. German and Dutch texts need a native check.
-- The page shows a batch of 5 jokes. The friend drags them from funniest to least funny, can tick an optional **"😂 actually made me laugh"** per joke (an absolute signal; rankings are only relative), and submits. Then "Another batch?" or "Done". Model names are never shown.
+- The page shows a batch of 5 jokes (see "Ranking page"). The friend orders them from funniest to least funny, can tick an optional **"😂 made me laugh"** per joke (an absolute signal; rankings are only relative), and submits. Then "Another batch" or "I'm done". Model names are never shown.
 - **Batching** picks 5 unique jokes the friend hasn't been shown:
   - *Priority* = `√(generations the joke represents) ÷ (ratings so far + 1)`, where "ratings so far" includes jokes waiting in open batches,, drawn by weighted random (not top-score). The boost for often-told jokes is small: a single draw favours a joke told 8 times by ~2.8×, but "fewer ratings first" evens that out, and over a whole rating period jokes told 4+ times get only about 1.1× the ratings of one-offs (simulated).
   - *Diversity*: after the first pick, each candidate is multiplied by `1 ÷ (1 + λ·overlap)` (`λ = 2`), where overlap is the number of models it shares with jokes already chosen. A soft nudge towards batches with many different models.
@@ -98,6 +98,19 @@ An LLM pass (proposing groups, classifying replies as joke / refusal / essay / n
 - **Per-event phase** (`rating` / `closed`): `jokes phase xmas-hu closed`; a closed event shows "results revealed soon".
 - **Admin view**: `jokes status` shows full progress and live standings (the admin is not blinded). An optional `/admin` page can mirror it.
 - Stored per submission: friend, batch id, joke ids in ranked order, laugh flags, timestamp. Re-submitting is idempotent.
+
+## Ranking page (mock chosen; not built yet)
+
+The spec is `mocks/drag-collapsible.html` (mocks have no server and store nothing). The other two mocks, tap-to-rank and plain drag, were not chosen. Most friends are expected on a phone, and some Hungarian jokes are long (up to about 1000 characters).
+
+- **Layout:** a title and a one-line instruction, then one column of tiles between two full-width markers, "▲ Funniest ▲" and "▼ Least funny ▼", both in the same warm grey. Green is reserved for submitting.
+- **Tile:** a left sidebar with ▲ at the top, ▼ at the bottom and the drag grip with the position number between them. Beside it, a top row with the wide "😂 made me laugh" toggle and the collapse/expand control (fixed width, so the toggle doesn't resize), then the joke with its line breaks.
+- **Ordering:** drag by the sidebar only, so touching the text scrolls the page; the page auto-scrolls while dragging near an edge. ▲ / ▼ move one place and scroll so the button stays under the finger; they never start a drag and are disabled at the ends.
+- **Collapsing:** all tiles start open. A collapsed tile shows three lines fading out, with line breaks squashed on purpose (more text fits); tapping it expands. The laugh toggle stays visible.
+- **Bottom bar (fixed):** "Collapse all" / "Expand all" on the left, "Submit ranking" on the right.
+- **Submit** opens an "Are you sure?" dialog ("Keep sorting" / "Yes, submit"); the ranking can't be changed afterwards. The dialog is part of the page, not the browser's `confirm()`.
+- **Afterwards:** a thank-you screen with "Another batch" and "I'm done".
+- SortableJS is shipped with the app (the mock loads it from a CDN).
 
 ## Analysis (`jokes analyze`; not built yet)
 
@@ -131,8 +144,12 @@ Work happens interactively, in small steps, stopping after each for review.
      - 5b-2: picking a batch (priority, diversity, `next_batch`) — done
      - 5b-3: submitting (ranks, laugh flags, validation, `ratings.jsonl`) — done
      - 5b-4: simulated friends, to tune the exponent and `λ` — done
-   - 5c: web page (intro screen, drag-to-rank, four languages, closed phase), local test with fake friends
-   - 5d: deploy behind the proxy, backups
+   - 5c: web page
+     - 5c-1: FastAPI app: token link, intro screen, batch page and submit; plain, in English
+     - 5c-2: the ranking interaction from the chosen mock (see "Ranking page"), tested on a phone
+     - 5c-3: texts in four languages, "How does this work?", "done" and "closed" pages (German and Dutch need a native check)
+     - 5c-4: `jokes phase` and `jokes status`, then a run-through with fake friends
+   - 5d: deploy as a Docker image (code only; `data/` is a mounted volume) behind the existing reverse proxy, set `public_url`, backups
 6. **Rating period** (friends rate, event phase `rating`, then `closed`)
 7. **Analysis**: simulated rankings first, then the real ones
 8. **The paper**: Typst template, then the final PDF at reveal time
