@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock A: tap to rank</title>
+<style>
+  :root { --bg:#f6f3ee; --card:#fff; --ink:#222; --muted:#777; --accent:#b3261e; --ok:#2e7d32; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.45 system-ui, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:16px 14px 120px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
+  .card { position:relative; background:var(--card); border:2px solid transparent; border-radius:14px;
+          padding:14px 14px 10px 58px; margin:0 0 12px; box-shadow:0 1px 3px #0002; cursor:pointer; user-select:none; }
+  .card.ranked { border-color:var(--accent); }
+  .badge { position:absolute; left:12px; top:12px; width:34px; height:34px; border-radius:50%;
+           border:2px dashed #bbb; display:flex; align-items:center; justify-content:center;
+           font-weight:700; color:#bbb; }
+  .ranked .badge { border:2px solid var(--accent); background:var(--accent); color:#fff; }
+  .text { white-space:pre-wrap; }
+  .foot { margin-top:8px; display:flex; justify-content:flex-end; }
+  .laugh { border:1px solid #ddd; background:#fafafa; border-radius:20px; padding:5px 12px; font-size:15px; cursor:pointer; }
+  .laugh.on { background:#fff3c4; border-color:#e6b800; }
+  .summary { background:var(--card); border-radius:14px; padding:12px 14px; margin-top:18px; box-shadow:0 1px 3px #0002; }
+  .summary h2 { font-size:15px; margin:0 0 8px; color:var(--muted); font-weight:600; }
+  .row { display:flex; align-items:center; gap:8px; padding:5px 0; border-top:1px solid #eee; font-size:15px; }
+  .row:first-of-type { border-top:0; }
+  .row .n { font-weight:700; width:1.4em; color:var(--accent); }
+  .row .t { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row button { border:1px solid #ddd; background:#fafafa; border-radius:8px; width:36px; height:34px; font-size:16px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fffe; backdrop-filter:blur(6px); border-top:1px solid #ddd; padding:10px 14px; }
+  .bar div { max-width:520px; margin:0 auto; display:flex; gap:10px; align-items:center; }
+  .bar span { flex:1; color:var(--muted); font-size:15px; }
+  .primary { border:0; background:var(--ok); color:#fff; border-radius:10px; padding:12px 22px; font-size:17px; font-weight:600; }
+  .primary:disabled { background:#bbb; }
+  .link { background:none; border:0; color:var(--accent); font-size:15px; padding:6px; }
+  .done { text-align:center; padding:60px 10px; }
+  .done button { margin:6px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="bar" id="bar"><div>
+  <span id="status"></span>
+  <button class="link" id="reset">Reset</button>
+  <button class="primary" id="submit" disabled>Submit</button>
+</div></div>
+<script>
+const BATCHES = [[
+  "Why don't scientists trust atoms?\n\nBecause they make up everything!",
+  "What do you call a fake noodle?\n\nAn impasta!",
+  "Egy csiga mászik fel egy fára, és egy levélre ráírja: „Kedves világmindenség! Ezzel szeretném közölni, hogy a következő hétvégi programomban nem lehetek részvevő, mert épp most mászok felfelé.\"\n\nA levél egy évvel később érkezik.",
+  "Why did the bicycle fall over?\n\nBecause it was two tired!",
+  "I told my wife she was drawing her eyebrows too high. She looked surprised.",
+], [
+  "A doktor azt mondja az asszonynak: „Egy évig tilos húst ennie!\"\n\nKét hét múlva az asszony ismét a rendelőben áll: „Uram, már nagyon meguntam a halat.\"",
+  "Miért nem jó sakkozni a dzsungelben?\n\nMert sok a bástya!",
+  "Két matematikus beszélget:\n- Te tudod, én már félek a gyökökből.\n- Miért?\n- Mert elszaporodnak!",
+  "Mi van, ha egy csapos azt mondja a pincérnek, hogy kérek egy kávét?",
+  "Miért nevet a tükör? – Mert a „kép-kép\" viccelés!",
+]];
+let batchNo = 0, jokes, order, laugh;
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function start() {
+  jokes = BATCHES[batchNo % BATCHES.length];
+  order = [];            // joke indexes, funniest first
+  laugh = new Set();
+  render();
+}
+function toggleRank(i) {
+  const at = order.indexOf(i);
+  if (at >= 0) order.splice(at, 1); else order.push(i);
+  render();
+}
+function move(pos, d) {
+  const j = pos + d;
+  if (j < 0 || j >= order.length) return;
+  [order[pos], order[j]] = [order[j], order[pos]];
+  render();
+}
+function render() {
+  const rankOf = i => order.indexOf(i) + 1;
+  $('#app').innerHTML = `
+    <h1>Which one is funniest?</h1>
+    <p class="hint">Tap the jokes from <b>funniest to least funny</b>. Tap a ranked joke again to take it back.</p>
+    ${jokes.map((t, i) => `
+      <div class="card ${rankOf(i) ? 'ranked' : ''}" data-i="${i}">
+        <div class="badge">${rankOf(i) || ''}</div>
+        <div class="text">${esc(t)}</div>
+        <div class="foot"><button class="laugh ${laugh.has(i) ? 'on' : ''}" data-l="${i}">😂 made me laugh</button></div>
+      </div>`).join('')}
+    ${order.length ? `<div class="summary"><h2>Your order</h2>${order.map((i, p) => `
+      <div class="row"><span class="n">${p + 1}</span><span class="t">${esc(jokes[i].split('\n')[0])}</span>
+        <button data-up="${p}">↑</button><button data-down="${p}">↓</button></div>`).join('')}</div>` : ''}`;
+  $('#status').textContent = `${order.length} of ${jokes.length} ranked`;
+  $('#submit').disabled = order.length !== jokes.length;
+  $('#bar').style.display = '';
+}
+document.addEventListener('click', e => {
+  const l = e.target.closest('[data-l]');
+  if (l) { const i = +l.dataset.l; laugh.has(i) ? laugh.delete(i) : laugh.add(i); render(); return; }
+  const up = e.target.closest('[data-up]'); if (up) return move(+up.dataset.up, -1);
+  const dn = e.target.closest('[data-down]'); if (dn) return move(+dn.dataset.down, 1);
+  const c = e.target.closest('.card'); if (c) toggleRank(+c.dataset.i);
+});
+$('#reset').onclick = () => { order = []; render(); };
+$('#submit').onclick = () => {
+  $('#app').innerHTML = `<div class="done"><h1>Thank you! 🎉</h1><p>Your ranking is saved.</p>
+    <button class="primary" id="more">Another batch</button>
+    <button class="link" id="stop">I'm done</button></div>`;
+  $('#bar').style.display = 'none';
+  $('#more').onclick = () => { batchNo++; start(); };
+  $('#stop').onclick = () => { $('#app').innerHTML = '<div class="done"><h1>Thanks for playing!</h1><p>Results will be revealed at Christmas.</p></div>'; };
+};
+start();
+</script>
+</body>
+</html>
