@@ -1,0 +1,93 @@
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from jokes import friends, rating
+from jokes.config import load
+from jokes.web import create_app
+
+URL = "/e/xmas-en/secret"
+
+
+@pytest.fixture
+def site(tmp_path):
+    """The real catalog (opened read-only) with a throwaway rating.db and one friend."""
+    path = tmp_path / "rating.db"
+    conn = rating.connect(path)
+    friends.sync(conn, {"Otter": {"xmas-en": "secret"}})
+    return TestClient(create_app(load(), rating_path=path)), conn
+
+
+def count(conn, table):
+    return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+
+def form_of(html):
+    batch_id = re.search(r'name="batch_id" value="(\d+)"', html)[1]
+    ids = re.findall(r'name="rank_(\d+)"', html)
+    return {"batch_id": batch_id, **{f"rank_{j}": str(n) for n, j in enumerate(ids, 1)}}, ids
+
+
+def test_unknown_link(site):
+    client, _ = site
+    assert client.get("/e/xmas-en/wrong").status_code == 404
+    assert client.get("/e/xmas-hu/secret").status_code == 404  # token is per event
+    assert client.post("/e/xmas-en/wrong/next").status_code == 404
+
+
+def test_get_assigns_nothing_and_reload_keeps_the_batch(site):
+    client, conn = site
+    assert "OK, let" in client.get(URL).text
+    assert count(conn, "batches") == 0
+    first = client.post(URL + "/next").text  # follows the redirect
+    assert client.get(URL).text == first
+    client.post(URL + "/next")
+    assert count(conn, "batches") == 1 and count(conn, "batch_jokes") == 5
+
+
+@pytest.mark.parametrize("action", ["next", "submit"])
+def test_visiting_a_post_address_redirects_and_changes_nothing(site, action):
+    client, conn = site
+    response = client.get(f"{URL}/{action}", follow_redirects=False)
+    assert response.status_code == 303 and response.headers["location"] == URL
+    assert count(conn, "batches") == 0
+
+
+def test_submit_once(site):
+    client, conn = site
+    form, ids = form_of(client.post(URL + "/next").text)
+    form["laugh"] = ids[1]
+    assert "Another batch" in client.post(URL + "/submit", data=form).text
+    stored = "SELECT joke_id, rank, laughed FROM batch_jokes ORDER BY rank"
+    before = [tuple(r) for r in conn.execute(stored)]
+    assert before == [(int(j), n, int(n == 2)) for n, j in enumerate(ids, 1)]
+    form[f"rank_{ids[0]}"], form[f"rank_{ids[1]}"] = "2", "1"
+    assert client.post(URL + "/submit", data=form).status_code == 200  # re-post: ignored
+    assert [tuple(r) for r in conn.execute(stored)] == before
+
+
+def test_bad_ranking_is_refused_and_kept_on_screen(site):
+    client, conn = site
+    form, ids = form_of(client.post(URL + "/next").text)
+    form[f"rank_{ids[1]}"] = "1"  # two jokes ranked first
+    response = client.post(URL + "/submit", data=form)
+    assert response.status_code == 422 and "different number" in response.text
+    assert response.text.count("selected") == 5
+    assert conn.execute("SELECT submitted_at FROM batches").fetchone()[0] is None
+
+
+def test_foreign_or_malformed_batch(site):
+    client, _ = site
+    assert client.post(URL + "/submit", data={"batch_id": "99"}).status_code == 400
+    assert client.post(URL + "/submit", data={"batch_id": "x"}).status_code == 400
+
+
+def test_rating_until_done(site):
+    client, conn = site
+    html = client.post(URL + "/next").text
+    while 'name="batch_id"' in html:
+        html = client.post(URL + "/submit", data=form_of(html)[0]).text
+        if "Another batch" in html:
+            html = client.post(URL + "/next").text
+    assert "done your share" in html

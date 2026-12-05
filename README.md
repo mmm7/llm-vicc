@@ -85,7 +85,14 @@ uv run jokes links -e xmas-de                    # personal URLs; set [rating] p
 
 `uv run jokes simulate [--casual] [--lambda X] [--exponent X]` runs fake friends over the real catalog to check how ratings spread; it writes nothing.
 
-The rating page itself is not built yet.
+### Rating page
+
+```sh
+uv run jokes serve                    # http://127.0.0.1:8000
+uv run jokes serve --host 0.0.0.0     # reachable from a phone on the same network
+```
+
+Open a path printed by `jokes links` on that address. So far the page is plain and in English (step 5c-1). Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
 
 ## Current state
 

@@ -1,0 +1,127 @@
+"""The rating page (5c-1: plain, English). See DESIGN.md, "Rating system".
+
+GET never changes anything, so mail scanners and link previews assign no jokes; a batch is
+created only by a POST. Every POST answers with a redirect, so reloading is harmless.
+The catalog is opened read-only.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from starlette.datastructures import FormData
+
+from jokes import batching, db, rating
+from jokes.config import Config, Event
+
+TEMPLATES = Jinja2Templates(directory=Path(__file__).with_name("templates"))
+HEADERS = {
+    "Cache-Control": "no-store",  # the back button must show the current state
+    "Referrer-Policy": "no-referrer",  # the URL is the friend's credential
+    "X-Robots-Tag": "noindex",
+}
+
+
+def create_app(config: Config, catalog_path: Path | None = None, rating_path: Path | None = None) -> FastAPI:
+    catalog_path = Path(catalog_path or db.DB_PATH)
+    rating_path = Path(rating_path or rating.DB_PATH)
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    @contextmanager
+    def friend(event: str, token: str) -> Iterator[tuple[sqlite3.Connection, str, Event]]:
+        """(rating db, alias, event) for a valid personal link, else 404."""
+        conn = rating.connect(rating_path)
+        try:
+            row = conn.execute("SELECT alias FROM friends WHERE token=? AND event=?", (token, event)).fetchone()
+            if row is None or event not in config.events:
+                raise HTTPException(404, "Unknown link.")
+            yield conn, row["alias"], config.events[event]
+        finally:
+            conn.close()
+
+    @contextmanager
+    def catalog() -> Iterator[sqlite3.Connection]:
+        conn = sqlite3.connect(f"{catalog_path.resolve().as_uri()}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    def page(request: Request, name: str, status: int = 200, **context):
+        return TEMPLATES.TemplateResponse(request, name, context, status_code=status, headers=HEADERS)
+
+    def batch_page(request, conn, ev: Event, token: str, batch_id: int, **context):
+        jokes = conn.execute(
+            "SELECT joke_id, shown_text FROM batch_jokes WHERE batch_id=? ORDER BY position", (batch_id,)
+        ).fetchall()
+        base = f"/e/{ev.name}/{token}"
+        return page(request, "batch.html", base=base, batch_id=batch_id, jokes=jokes, **context)
+
+    def back(event: str, token: str) -> RedirectResponse:
+        return RedirectResponse(f"/e/{event}/{token}", status_code=303, headers=HEADERS)
+
+    @app.get("/e/{event}/{token}")
+    def show(request: Request, event: str, token: str):
+        with friend(event, token) as (conn, alias, ev), catalog() as cat:
+            base = f"/e/{event}/{token}"
+            batch_id = batching.open_batch(conn, alias, event)
+            if batch_id is not None:
+                return batch_page(request, conn, ev, token, batch_id)
+            started = conn.execute(
+                "SELECT 1 FROM batches WHERE alias=? AND event=?", (alias, event)
+            ).fetchone()
+            if not started:
+                return page(request, "intro.html", base=base)
+            _, size = batching.available(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
+            return page(request, "thanks.html", base=base, more=size > 0)
+
+    @app.get("/e/{event}/{token}/next")
+    @app.get("/e/{event}/{token}/submit")
+    def revisit(event: str, token: str):
+        """A POST address opened again (history, copied link): show the rating page."""
+        return back(event, token)
+
+    @app.post("/e/{event}/{token}/next")
+    def next_(event: str, token: str):
+        with friend(event, token) as (conn, alias, ev), catalog() as cat:
+            batching.next_batch(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
+        return back(event, token)
+
+    async def form_data(request: Request) -> FormData:
+        return await request.form()
+
+    @app.post("/e/{event}/{token}/submit")
+    def submit(request: Request, event: str, token: str, form: FormData = Depends(form_data)):
+        with friend(event, token) as (conn, alias, ev):
+            try:
+                batch_id = int(form["batch_id"])
+                ranks = {int(k[5:]): int(v) for k, v in form.items() if k.startswith("rank_") and v}
+                laughed = {int(v) for v in form.getlist("laugh")}
+            except (KeyError, ValueError):
+                raise HTTPException(400, "Malformed submission.")
+            batch = conn.execute(
+                "SELECT submitted_at FROM batches WHERE id=? AND alias=? AND event=?", (batch_id, alias, event)
+            ).fetchone()
+            if batch is None:
+                raise HTTPException(400, "That batch is not yours.")
+            if batch["submitted_at"] is None:  # a re-post of a submitted batch is ignored
+                ids = {r[0] for r in conn.execute("SELECT joke_id FROM batch_jokes WHERE batch_id=?", (batch_id,))}
+                if set(ranks) != ids or sorted(ranks.values()) != list(range(1, len(ids) + 1)):
+                    return batch_page(
+                        request, conn, ev, token, batch_id, status=422, ranks=ranks, laughed=laughed,
+                        error=f"Give every joke a different number from 1 to {len(ids)}.",
+                    )
+                try:
+                    rating.submit_batch(conn, alias, event, batch_id, sorted(ranks, key=ranks.get), laughed)
+                except ValueError as e:
+                    raise HTTPException(400, str(e))
+        return back(event, token)
+
+    return app

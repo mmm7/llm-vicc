@@ -306,6 +306,22 @@ def links(
 
 
 @app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="0.0.0.0 to reach it from other devices.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option()] = 8000,
+) -> None:
+    """Run the rating page. Needs `jokes friends sync` first."""
+    import uvicorn
+
+    from jokes import db
+    from jokes.web import create_app
+
+    if not db.DB_PATH.exists():
+        raise SystemExit(f"No catalog at {db.DB_PATH}; run `uv run jokes clean`.")
+    uvicorn.run(create_app(cfg.load()), host=host, port=port)
+
+
+@app.command()
 def simulate(
     event: Annotated[list[str] | None, typer.Option("--event", "-e")] = None,
     raters: Annotated[list[int] | None, typer.Option("--raters", "-n", help="Repeatable.")] = None,

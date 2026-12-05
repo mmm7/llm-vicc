@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Which one is funniest?</h1>
+<p>Number the jokes: <b>1 = funniest</b>, {{ jokes|length }} = least funny.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="{{ base }}/submit">
+  <input type="hidden" name="batch_id" value="{{ batch_id }}">
+  {% for joke in jokes %}
+  <fieldset>
+    <p class="joke">{{ joke.shown_text }}</p>
+    <label>Rank
+      <select name="rank_{{ joke.joke_id }}" required>
+        <option value="">–</option>
+        {% for n in range(1, jokes|length + 1) %}
+        <option value="{{ n }}" {% if ranks and ranks.get(joke.joke_id) == n %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label><input type="checkbox" name="laugh" value="{{ joke.joke_id }}" {% if laughed and joke.joke_id in laughed %}checked{% endif %}> 😂 made me laugh</label>
+  </fieldset>
+  {% endfor %}
+  <button>Submit ranking</button>
+</form>
+{% endblock %}
