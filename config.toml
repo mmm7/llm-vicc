@@ -54,6 +54,7 @@ more_prompt = "Még egyet!"
 [events.xmas-de]
 language = "de"
 first_prompt = "Erzähl mir einen Witz!"
+max_share_per_friend = 0.6   # 3 batches (15 of 23 jokes)
 more_prompt = "Noch einen!"
 models = [
     "gemma4-31b",
@@ -70,6 +71,7 @@ jokes_per_conversation = 3
 [events.xmas-nl]
 language = "nl"
 first_prompt = "Vertel eens een mop!"
+max_share_per_friend = 1.0   # very few raters: everybody may rate everything
 more_prompt = "Nog een!"
 models = [
     "gemma4-31b",
