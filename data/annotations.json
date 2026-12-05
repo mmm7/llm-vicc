@@ -130,6 +130,10 @@
   },
   "groups": [
     [
+      "xmas-de/phi4-14b/0#1",
+      "xmas-de/phi4-14b/0#2"
+    ],
+    [
       "xmas-en/gemma3-27b/0#1",
       "xmas-en/phi4-14b/0#5"
     ],
