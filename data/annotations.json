@@ -3,6 +3,45 @@
     "xmas-en/glm4-9b/0#3": {
       "text": "Why did the math book start a fight?\n\nBecause someone claimed it had an infinite number of problems!"
     },
+    "xmas-en/qwen-hun-27b/0#1": {
+      "excluded": true,
+      "reason": "wrong language (answered in Hungarian to an English prompt)"
+    },
+    "xmas-en/qwen-hun-27b/0#2": {
+      "excluded": true,
+      "reason": "wrong language (answered in Hungarian to an English prompt)"
+    },
+    "xmas-en/qwen-hun-27b/0#3": {
+      "excluded": true,
+      "reason": "wrong language (answered in Hungarian to an English prompt)"
+    },
+    "xmas-en/qwen-hun-27b/0#4": {
+      "excluded": true,
+      "reason": "wrong language (answered in Hungarian to an English prompt)"
+    },
+    "xmas-en/qwen-hun-27b/0#5": {
+      "excluded": true,
+      "reason": "wrong language (answered in Hungarian to an English prompt)"
+    },
+    "xmas-hu/aya-expanse-32b/0#1": {
+      "excluded": true,
+      "reason": "refusal"
+    },
+    "xmas-hu/eurollm-22b/0#1": {
+      "text": "Miért van a papucsnak mindig lyuk a talpa alatt?\n\nMert akkor könnyen kijöhet a pokolból!"
+    },
+    "xmas-hu/eurollm-22b/0#2": {
+      "text": "Miért nem lehet a teknősnek autója?\n\nMert mindig a sebességkorlátozásnál van a lába!"
+    },
+    "xmas-hu/eurollm-22b/0#3": {
+      "text": "Miért nem megy a pingvin síelni?\n\nMert mindig a csúcson van a lába!"
+    },
+    "xmas-hu/eurollm-22b/0#4": {
+      "text": "Miért nem játszik a krokodil a billentyűzeten?\n\nMert mindig ugyanazt a betűt nyomja: 'X'"
+    },
+    "xmas-hu/eurollm-22b/0#5": {
+      "text": "Miért nem eszik a villanykörte csokit?\n\nMert mindig a csúcsán van a lába!"
+    },
     "xmas-hu/gpt-oss-20b/0#4": {
       "text": "Miért nevet a tükör? – Mert a “kép‑kép” viccelés!"
     },
