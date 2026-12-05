@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS generations (
     joke_id        INTEGER REFERENCES jokes(id),
     override_text  TEXT,                       -- copied from annotations.json
     excluded       INTEGER NOT NULL DEFAULT 0, -- copied from annotations.json
-    exclude_reason TEXT                        -- copied from annotations.json
+    exclude_reason TEXT,                       -- copied from annotations.json
+    rate_event     TEXT                        -- event whose pool it is rated in: annotations.json, else = event
 );
 
 CREATE TABLE IF NOT EXISTS jokes (
@@ -62,17 +63,19 @@ def connect() -> sqlite3.Connection:
             "Delete it and run `uv run jokes clean`; manual decisions live in data/annotations.json."
         )
     conn.executescript(SCHEMA)
+    if "rate_event" not in [r[1] for r in conn.execute("PRAGMA table_info(generations)")]:
+        conn.execute("ALTER TABLE generations ADD COLUMN rate_event TEXT")  # DB from before `jokes move`
     return conn
 
 
 def apply_annotations(conn: sqlite3.Connection) -> list[str]:
     """Copy the decisions in annotations.json onto the generations. Returns unknown keys."""
-    conn.execute("UPDATE generations SET override_text=NULL, excluded=0, exclude_reason=NULL")
+    conn.execute("UPDATE generations SET override_text=NULL, excluded=0, exclude_reason=NULL, rate_event=event")
     orphans = []
     for key, entry in annotations.load()["generations"].items():
         cur = conn.execute(
-            "UPDATE generations SET override_text=?, excluded=?, exclude_reason=? WHERE key=?",
-            (entry.get("text"), 1 if entry.get("excluded") else 0, entry.get("reason"), key),
+            "UPDATE generations SET override_text=?, excluded=?, exclude_reason=?, rate_event=COALESCE(?, event) WHERE key=?",
+            (entry.get("text"), 1 if entry.get("excluded") else 0, entry.get("reason"), entry.get("rate_event"), key),
         )
         if cur.rowcount == 0:
             orphans.append(key)
@@ -111,7 +114,7 @@ def final_text(row: sqlite3.Row) -> str:
 def build_jokes(conn: sqlite3.Connection) -> list[str]:
     """(Re)build `jokes` and `generations.joke_id` from the generations.
 
-    Two generations of one event are the same joke if their normalized texts are equal
+    Two generations rated in one event's pool (`rate_event`) are the same joke if their normalized texts are equal
     (exact tier) or the admin grouped them in annotations.json ("groups": the first key
     of a group is its canonical wording). Excluded generations belong to no joke.
     Returns group keys in annotations.json that match no generation.
@@ -124,7 +127,7 @@ def build_jokes(conn: sqlite3.Connection) -> list[str]:
     uf, seen, unknown = UnionFind(), {}, []
     for r in rows:
         uf.find(r["id"])
-        norm = (r["event"], normalize(final_text(r)))
+        norm = (r["rate_event"], normalize(final_text(r)))
         if norm in seen:
             uf.union(r["id"], seen[norm])
         else:
@@ -145,7 +148,7 @@ def build_jokes(conn: sqlite3.Connection) -> list[str]:
         canon = chosen[0] if chosen else min(members, key=lambda m: (len(final_text(m)), m["id"]))
         cur = conn.execute(
             "INSERT INTO jokes (event, canonical_text, canonical_generation_id) VALUES (?,?,?)",
-            (canon["event"], final_text(canon), canon["id"]),
+            (canon["rate_event"], final_text(canon), canon["id"]),
         )
         ids = [m["id"] for m in members]
         conn.execute(

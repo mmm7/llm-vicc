@@ -27,7 +27,7 @@ The web app runs behind the user's existing public reverse proxy (the server is 
 
 ## Configuration (`config.toml`)
 
-- `models`: the chosen aliases (not everything installed). 11 models today; see the README for the lineup and why.
+- `models`: the chosen aliases (not everything installed). 16 models today (11 in round 1, 5 added in round 2); see the README for the lineup and why.
 - `[litellm]`: `base_url`, `api_key_env` (key comes from the environment, never from a file), `timeout_s`.
 - `[generation]`: `conversations` per (model, event) and `jokes_per_conversation` (5 today).
 - `[rating]`: `batch_size = 5`, `max_share_per_friend` (default 0.5, overridable per event).
@@ -36,7 +36,7 @@ The web app runs behind the user's existing public reverse proxy (the server is 
 ## Data and storage
 
 - `data/generations.jsonl` (tracked in git): append-only log of every model turn: event, model, conversation id, ordinal, prompt, raw response, reasoning (separate field for thinking models), finish reason, token usage, latency, timestamp. It is the source of truth and makes generation resumable. `data/generations.test01.jsonl` is the early 5-joke test run, kept for reference.
-- `data/annotations.json` (tracked in git): all manual decisions: exclusions with reasons and text edits today; LLM-assigned kinds and duplicate groups later. Keyed by the stable generation key (`<conversation>#<ordinal>`, e.g. `xmas-hu/mistral-small-24b/0#1`), never by a database id. Formatted with sorted keys so git diffs show exactly what was decided.
+- `data/annotations.json` (tracked in git): all manual decisions: exclusions with reasons, text edits and `rate_event` moves today; LLM-assigned kinds and duplicate groups later. Keyed by the stable generation key (`<conversation>#<ordinal>`, e.g. `xmas-hu/mistral-small-24b/0#1`), never by a database id. Formatted with sorted keys so git diffs show exactly what was decided.
 - `data/jokes.db` (SQLite, tracked in git): the **catalog**: tables `generations` and `jokes`. It is disposable: `jokes clean` rebuilds it from the log + annotations, with identical ids because the log is append-only. Nothing is stored only here.
 - `data/friends.json` (tracked in git, planned): who may rate, as `{"<alias>": {"xmas-en": "<token>", "xmas-hu": "<token>"}}`: one random token per friend per event. **Aliases are animals** (Otter, Badger, …), never real names, and no email addresses are stored; the admin keeps the who-is-who note privately and sends each friend their links by hand. The repo is private until the reveal; neutral aliases mean it can still be published afterwards (the tokens are dead once the events are closed), or a fresh repo can be published instead of this history.
 - `data/rating.db` (SQLite, **git-ignored**, planned): the **rating data**: batches, rankings, laugh flags, and a `friends` table that is a copy of `friends.json` (loaded by `jokes friends sync`, because the web app needs fast token lookups). Rankings refer to a friend by alias. Rankings cannot be rebuilt, so they get backups, and every submission is also appended to a git-ignored `data/ratings.jsonl`. They stay out of git because the file changes on every submission and "which alias ranked what" should stay between the admin and the friend. It refers to joke ids from the catalog, and the two files can be queried together with SQLite `ATTACH`.
@@ -51,14 +51,14 @@ The web app runs behind the user's existing public reverse proxy (the server is 
 
 ## Cleaning and review (`jokes clean / show / exclude / edit`, done)
 
-- `jokes clean` is deterministic and mechanical: strips reasoning, chatty intros and outros, `**Joke:**` labels, "(wait for it...)" asides, leading "...", wrapping quotes and trailing emoji. It writes `cleaned` text and auto-flags (`refusal`, `long`, `loop`, `short`, `empty`) into the `generations` table. Flags are hints; nothing is excluded automatically.
-- `jokes show [-e event] [-m model] [--raw] [--flagged] [--changed]` for review; `jokes exclude ID… -r reason [--undo]`; `jokes edit ID --text … | --reset`. The ids are *generation* ids, as printed by `show` ("gen #66").
+- `jokes clean` is deterministic and mechanical: strips reasoning, chatty intros (own paragraph or same line) and outros (including trailing paragraphs that start with an emoji), explanations of the joke ("Ez a vicc…", "This joke…", and everything after), `**Joke:**` labels, "(wait for it...)" asides, leading "...", whole-line bold/italics, wrapping quotes and trailing emoji. A rule change is checked by diffing the cleaned text of all generations before and after. It writes `cleaned` text and auto-flags (`refusal`, `long`, `loop`, `short`, `empty`) into the `generations` table. Flags are hints; nothing is excluded automatically.
+- `jokes show [-e event] [-m model] [--raw] [--flagged] [--changed]` for review; `jokes exclude ID… -r reason [--undo]`; `jokes edit ID --text … | --reset`; `jokes move ID… -e event [--undo]`. The ids are *generation* ids, as printed by `show` ("gen #66").
 - `exclude` and `edit` write to `data/annotations.json` (by stable key) and update the DB. `jokes clean` rebuilds the DB from log + annotations, so tuning the cleaning rules never loses a manual decision. An annotation whose key matches no generation produces a warning.
 - Decisions so far: the 5 Hungarian refusals from `mistral-small-24b` are excluded; `glm4-9b` joke 3 (two jokes) is edited down to the second one; essays and nonsense jokes stay in (failing to be funny is what is being measured). Refusals still count as failures in the stats.
 
 ## Generations and jokes (tables exist; `jokes` is filled in by the duplicate step)
 
-Only 34 of 55 English jokes are distinct ("atoms" ×8, "impasta" ×7, scarecrow ×6). Rating every copy separately would waste ratings, spread them over copies of the same joke, and could put the same joke twice in one batch. So what was *said* and what gets *rated* become two tables.
+Only 34 of the first 55 English jokes were distinct (after round 2: 80 replies → 33 unique) ("atoms" ×8, "impasta" ×7, scarecrow ×6). Rating every copy separately would waste ratings, spread them over copies of the same joke, and could put the same joke twice in one batch. So what was *said* and what gets *rated* become two tables.
 
 **Tables**
 
@@ -73,7 +73,7 @@ Only 34 of 55 English jokes are distinct ("atoms" ×8, "impasta" ×7, scarecrow 
 
 ## Finding duplicates (tiers 1–2 and merging built; the Claude pass is not)
 
-Three tiers, each catching what the previous one misses. Duplicates are only searched for within one event, i.e. within one language.
+Three tiers, each catching what the previous one misses. Duplicates are only searched for within one rating pool, i.e. within one language. A generation's pool is `generations.rate_event`: the prompt's event by default, or the one set by `jokes move` (annotation `rate_event`), e.g. a good Hungarian reply to an English prompt. `event` and `language` keep the prompt's values for the analysis.
 
 1. **Exact (code).** Normalize the text (lowercase, remove punctuation, quotes, markdown and whitespace, fold accents) and compare. This merges `mistral-small-24b`'s one-line "What do you call fake spaghetti? An impasta" with `phi4-14b`'s two-paragraph version of the same joke.
 2. **Candidates (code, character n-grams).** For each pair of normalized jokes, compute the Jaccard similarity of their character 3-grams, once over the whole text and once over the last line (the punchline, so "same punchline, different setup" is found too). Pairs above a deliberately low threshold are listed, highest score first, with ids and models, by a new `jokes dupes` command. The threshold is tuned by looking at real pairs; it only decides what gets *shown*, never what gets merged. Pure Python, no new dependency. Embeddings are not needed at this dataset size.
@@ -105,6 +105,7 @@ Three tiers, each catching what the previous one misses. Duplicates are only sea
 ## Analysis (`jokes analyze`; not built yet)
 
 - Per event: Plackett-Luce joke strengths from the rankings (`choix`), 95% intervals by bootstrapping over submissions.
+- **Unequal weight of one model in a pool.** Because of `jokes move`, `qwen-hun-27b` has 10 jokes in the Hungarian pool (5 from the Hungarian prompt, 5 moved from the English prompt), twice as many as any other model. Scores are per generation, so its mean is still comparable, but its jokes also take up more of the Hungarian batches and its estimate is tighter than the others'. Say so in the paper, and report its Hungarian score both with all 10 jokes and with only the 5 from the Hungarian prompt. In the English analysis it has 0 jokes and a 100% "wrong language" rate, which belongs in the language-fidelity (multilingual robustness) section, using `generations.event` (the prompt) rather than `rate_event`.
 - Model scores: mean strength of its jokes (counting repeats), laugh rate, originality, failure rate (refusals), length, latency, and reasoning-token cost for the thinking models.
 - **Ordinal effect**: strength and laugh rate versus joke ordinal, per model and pooled ("comedic fatigue curve").
 - Extras: inter-rater agreement (Kendall's W), most divisive joke, best and worst joke per event, per-annotator taste versus consensus (anonymized as Annotator A, B, …), size-versus-funniness plot.
@@ -124,6 +125,7 @@ Work happens interactively, in small steps, stopping after each for review.
 1. **Generation pipeline** — done
    - Scaffold, config, `jokes check`, resumable `jokes generate`
    - Full run: 11 models × 2 events × 5 jokes = 110 generations
+   - Round 2: 5 more models (`command-r-35b`, `aya-expanse-32b`, `olmo-3.1-32b`, `eurollm-22b`, `qwen-hun-27b`) × 2 events × 5 jokes = 50 more, 160 in total
 2. **Cleaning and review** — done
    - `clean / show / exclude / edit`, refusals excluded, findings written up in the README
 3. **Generations/jokes split and annotations file** — done

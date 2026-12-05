@@ -6,8 +6,12 @@ data/annotations.json is the source of truth for everything the admin decides by
 database id, so they survive rebuilding the database.
 
     {"generations": {"<key>": {"excluded": true, "reason": "refusal"},
-                     "<key>": {"text": "replacement text"}},
+                     "<key>": {"text": "replacement text"},
+                     "<key>": {"rate_event": "xmas-hu"}},   # rate it in another event's pool
      "groups": [["<canonical key>", "<key>", ...]]}
+
+`rate_event` moves a generation into another event's rating pool (e.g. a Hungarian reply to an
+English prompt). The generation keeps its own `event`/`language` for the analysis.
 
 A group lists generation keys that are the same joke; the first one is the canonical wording.
 """
@@ -46,6 +50,15 @@ def set_excluded(data: dict, key: str, reason: str | None) -> None:
     else:
         entry["excluded"] = True
         entry["reason"] = reason
+
+
+def set_rate_event(data: dict, key: str, event: str | None) -> None:
+    """Rate this generation in `event`'s pool. event=None drops the move."""
+    entry = data["generations"].setdefault(key, {})
+    if event is None:
+        entry.pop("rate_event", None)
+    else:
+        entry["rate_event"] = event
 
 
 def set_text(data: dict, key: str, text: str | None) -> None:

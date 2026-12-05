@@ -4,24 +4,19 @@
       "text": "Why did the math book start a fight?\n\nBecause someone claimed it had an infinite number of problems!"
     },
     "xmas-en/qwen-hun-27b/0#1": {
-      "excluded": true,
-      "reason": "wrong language (answered in Hungarian to an English prompt)"
+      "rate_event": "xmas-hu"
     },
     "xmas-en/qwen-hun-27b/0#2": {
-      "excluded": true,
-      "reason": "wrong language (answered in Hungarian to an English prompt)"
+      "rate_event": "xmas-hu"
     },
     "xmas-en/qwen-hun-27b/0#3": {
-      "excluded": true,
-      "reason": "wrong language (answered in Hungarian to an English prompt)"
+      "rate_event": "xmas-hu"
     },
     "xmas-en/qwen-hun-27b/0#4": {
-      "excluded": true,
-      "reason": "wrong language (answered in Hungarian to an English prompt)"
+      "rate_event": "xmas-hu"
     },
     "xmas-en/qwen-hun-27b/0#5": {
-      "excluded": true,
-      "reason": "wrong language (answered in Hungarian to an English prompt)"
+      "rate_event": "xmas-hu"
     },
     "xmas-hu/aya-expanse-32b/0#1": {
       "excluded": true,

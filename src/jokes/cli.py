@@ -89,12 +89,12 @@ def show(
 
     q, args = "SELECT * FROM generations WHERE 1=1", []
     if event:
-        q += " AND event=?"; args.append(event)
+        q += " AND rate_event=?"; args.append(event)  # the pool a generation is rated in
     if model:
         q += " AND model=?"; args.append(model)
     if flagged:
         q += " AND (flags != '' OR excluded=1)"
-    q += " ORDER BY event, model, ordinal"
+    q += " ORDER BY rate_event, model, ordinal"
     for row in db.connect().execute(q, args):
         if changed and row["cleaned"] == row["raw"].strip():
             continue
@@ -102,6 +102,7 @@ def show(
             f"[{row['flags']}]" if row["flags"] else "",
             f"[EXCLUDED: {row['exclude_reason']}]" if row["excluded"] else "",
             "[EDITED]" if row["override_text"] is not None else "",
+            f"[RATED IN {row['rate_event']}]" if row["rate_event"] != row["event"] else "",
         ]))
         jid = f"  → joke #{row['joke_id']}" if row["joke_id"] else ""
         typer.echo(f"\ngen #{row['id']}  {row['event']}  {row['model']}  joke {row['ordinal']}{jid}  {marks}")
@@ -139,6 +140,36 @@ def exclude(
     annotations.save(data)
     db.apply_annotations(conn)
     typer.echo(f"{'Included' if undo else 'Excluded'} {len(ids)} generations → {annotations.PATH}")
+
+
+@app.command()
+def move(
+    ids: Annotated[list[int], typer.Argument(help="Generation ids (from `jokes show`).")],
+    event: Annotated[str, typer.Option("--event", "-e", help="Event whose rating pool they join.")] = "",
+    undo: Annotated[bool, typer.Option("--undo", help="Rate them in their own event again.")] = False,
+) -> None:
+    """Rate generations in another event's pool (e.g. Hungarian answers to an English prompt).
+
+    They keep their own event/language for the analysis. Moving also includes them again if they
+    were excluded (e.g. as "wrong language"); --undo only drops the move. Saved in annotations.json.
+    """
+    from jokes import annotations, db
+
+    if undo == bool(event):
+        raise SystemExit("Give exactly one of --event or --undo.")
+    cfg_ = cfg.load()
+    if event:
+        cfg_.event(event)  # unknown event -> error listing the known ones
+    conn = db.connect()
+    data = annotations.load()
+    for key in _keys_for(conn, ids):
+        annotations.set_rate_event(data, key, None if undo else event)
+        if not undo:
+            annotations.set_excluded(data, key, None)
+    annotations.save(data)
+    db.apply_annotations(conn)
+    db.build_jokes(conn)
+    typer.echo(f"{'Moved back' if undo else 'Moved to ' + event}: {len(ids)} generations → {annotations.PATH}")
 
 
 @app.command()
