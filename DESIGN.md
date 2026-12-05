@@ -125,8 +125,14 @@ Work happens interactively, in small steps, stopping after each for review.
 3. **Generations/jokes split and annotations file** — done
 4. **Duplicates** — done by hand with `dupes` / `merge`; the LLM pass is not built
 5. **Rating system**
-   - DB schema and import, friends and per-event links
-   - Web page, batching with the cap, local test with fake friends, deploy behind the proxy
+   - 5a: rating database, friends and per-event links — done
+   - 5b: batch logic, no UI
+     - 5b-1: what a friend can still get (no repeats, cap, split remainders) — done
+     - 5b-2: picking a batch (priority, diversity, `next_batch`) — done
+     - 5b-3: submitting (ranks, laugh flags, validation, `ratings.jsonl`)
+     - 5b-4: simulated friends, to tune the exponent and `λ`
+   - 5c: web page (intro screen, drag-to-rank, four languages, closed phase), local test with fake friends
+   - 5d: deploy behind the proxy, backups
 6. **Rating period** (friends rate, event phase `rating`, then `closed`)
 7. **Analysis**: simulated rankings first, then the real ones
 8. **The paper**: Typst template, then the final PDF at reveal time
