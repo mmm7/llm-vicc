@@ -70,7 +70,9 @@ uv run jokes dupes -e xmas-en -t 0.25    # near-duplicate candidates, best first
 uv run jokes merge 15 57                 # same joke; the first one's wording is kept (--undo)
 ```
 
-Identical texts merge automatically. `dupes` and `merge` take *joke* ids, which are renumbered after every change: list again before each merge.
+Identical texts merge automatically. `dupes` and `merge` take *joke* ids.
+
+**Ids:** a generation's id is its line number in `generations.jsonl`; a joke's id is the lowest generation id among its members. Both survive rebuilds. A merge keeps the lower number (the first id given still decides the wording); excluding or moving a joke's lowest member changes only that joke's id. Removing lines from the log (rolling back a test run) frees their numbers for reuse.
 
 ## Current state
 

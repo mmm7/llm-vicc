@@ -89,14 +89,14 @@ def rebuild(conn: sqlite3.Connection) -> tuple[int, list[str]]:
     Returns (generations processed, annotation keys that match no generation).
     """
     n = 0
+    conn.execute("DELETE FROM generations")  # everything here comes from the log and annotations.json
     for cid, records in load_log().items():
         for r in records:
             cleaned = clean_text(r["response"])
             conn.execute(
-                """INSERT INTO generations (key, event, language, model, conversation, ordinal, raw, cleaned, flags)
-                   VALUES (?,?,?,?,?,?,?,?,?)
-                   ON CONFLICT(key) DO UPDATE SET raw=excluded.raw, cleaned=excluded.cleaned, flags=excluded.flags""",
-                (f"{cid}#{r['ordinal']}", r["event"], r["language"], r["model"], cid,
+                """INSERT INTO generations (id, key, event, language, model, conversation, ordinal, raw, cleaned, flags)
+                   VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                (r["line"], f"{cid}#{r['ordinal']}", r["event"], r["language"], r["model"], cid,
                  r["ordinal"], r["response"], cleaned, ",".join(auto_flags(r["response"], cleaned))),
             )
             n += 1
@@ -121,7 +121,6 @@ def build_jokes(conn: sqlite3.Connection) -> list[str]:
     """
     conn.execute("UPDATE generations SET joke_id=NULL")
     conn.execute("DELETE FROM jokes")
-    conn.execute("DELETE FROM sqlite_sequence WHERE name='jokes'")  # ids start at 1 again
     rows = conn.execute("SELECT * FROM generations WHERE excluded=0 ORDER BY id").fetchall()
     by_key = {r["key"]: r for r in rows}
     uf, seen, unknown = UnionFind(), {}, []
@@ -146,14 +145,14 @@ def build_jokes(conn: sqlite3.Connection) -> list[str]:
     for members in sorted(clusters.values(), key=lambda m: m[0]["id"]):
         chosen = [m for m in members if m["id"] in forced]
         canon = chosen[0] if chosen else min(members, key=lambda m: (len(final_text(m)), m["id"]))
-        cur = conn.execute(
-            "INSERT INTO jokes (event, canonical_text, canonical_generation_id) VALUES (?,?,?)",
-            (canon["rate_event"], final_text(canon), canon["id"]),
+        conn.execute(
+            "INSERT INTO jokes (id, event, canonical_text, canonical_generation_id) VALUES (?,?,?,?)",
+            (members[0]["id"], canon["rate_event"], final_text(canon), canon["id"]),  # id: lowest member
         )
         ids = [m["id"] for m in members]
         conn.execute(
             f"UPDATE generations SET joke_id=? WHERE id IN ({','.join('?' * len(ids))})",
-            (cur.lastrowid, *ids),
+            (members[0]["id"], *ids),
         )
     conn.commit()
     return unknown

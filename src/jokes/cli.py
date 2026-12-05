@@ -141,6 +141,7 @@ def exclude(
         annotations.set_excluded(data, key, None if undo else reason)
     annotations.save(data)
     db.apply_annotations(conn)
+    db.build_jokes(conn)
     typer.echo(f"{'Included' if undo else 'Excluded'} {len(ids)} generations → {annotations.PATH}")
 
 
@@ -191,6 +192,7 @@ def edit(
     annotations.set_text(data, key, None if reset else text)
     annotations.save(data)
     db.apply_annotations(conn)
+    db.build_jokes(conn)
     typer.echo(f"Generation #{generation_id}: {'edit removed' if reset else 'text replaced'} → {annotations.PATH}")
 
 
@@ -247,7 +249,7 @@ def merge(
     annotations.save(data)
     db.build_jokes(conn)
     n = conn.execute("SELECT COUNT(*) FROM jokes").fetchone()[0]
-    typer.echo(f"{'Split' if undo else 'Merged'} → {annotations.PATH}; {n} unique jokes now (joke ids were renumbered)")
+    typer.echo(f"{'Split' if undo else 'Merged'} → {annotations.PATH}; {n} unique jokes now")
 
 
 if __name__ == "__main__":

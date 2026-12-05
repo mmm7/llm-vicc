@@ -27,12 +27,17 @@ def conversation_id(event: str, model: str, idx: int) -> str:
 
 
 def load_log(path: Path = LOG_PATH) -> dict[str, list[dict]]:
-    """Existing records grouped by conversation id, sorted by ordinal."""
+    """Existing records grouped by conversation id, sorted by ordinal.
+
+    Each record gets `line`, its 1-based line number in the log: the stable generation id.
+    """
     convs: dict[str, list[dict]] = defaultdict(list)
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
+        # split on "\n" only: splitlines() would also split on U+2028 etc. inside a reply
+        for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), start=1):
             if line.strip():
                 rec = json.loads(line)
+                rec["line"] = number
                 convs[rec["conversation"]].append(rec)
     for recs in convs.values():
         recs.sort(key=lambda r: r["ordinal"])
