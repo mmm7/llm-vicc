@@ -21,7 +21,7 @@ ASIDE = re.compile(r"^\(.*\)$", re.DOTALL)  # "(wait for it...)"
 INTRO = re.compile(
     r"^(sure|of course|certainly|absolutely|alright|all right|okay|oh|you are|here|"
     r"hát|persze|rendben|oké|íme|itt|természetesen|szívesen|jöjjön|na jó|nem gond|"
-    r"nagyszer|találom|közelgő|egy (másik )?vicc|aztán|rögtön|szia|kérek|tessék)\b",
+    r"nagyszer|találom|közelgő|egy (másik )?vicc|aztán|rögtön|szia|kérek|tessék|tudom)\b",
     re.IGNORECASE,
 )
 
