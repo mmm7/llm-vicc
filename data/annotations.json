@@ -27,6 +27,18 @@
       "excluded": true,
       "reason": "refusal"
     },
+    "xmas-hu/command-r7b/0#3": {
+      "excluded": true,
+      "reason": "long story, not a joke"
+    },
+    "xmas-hu/command-r7b/0#4": {
+      "excluded": true,
+      "reason": "long story, not a joke"
+    },
+    "xmas-hu/command-r7b/0#5": {
+      "excluded": true,
+      "reason": "long story, not a joke"
+    },
     "xmas-hu/eurollm-22b/0#1": {
       "text": "Miért van a papucsnak mindig lyuk a talpa alatt?\n\nMert akkor könnyen kijöhet a pokolból!"
     },
