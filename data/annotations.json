@@ -93,9 +93,28 @@
       "excluded": true,
       "reason": "refusal"
     },
+    "xmas-hu/olmo-3.1-32b/0#1": {
+      "excluded": true,
+      "reason": "nonsense, not a joke"
+    },
+    "xmas-hu/olmo-3.1-32b/0#3": {
+      "excluded": true,
+      "reason": "nonsense, not a joke"
+    },
+    "xmas-hu/olmo-3.1-32b/0#4": {
+      "excluded": true,
+      "reason": "nonsense, not a joke"
+    },
+    "xmas-hu/olmo-3.1-32b/0#5": {
+      "text": "Mikor egy kisbécs lel a robotika készítő munkahelyen?\n\nKorábban, amikor a robotokat a táncolóként programozták, és mindenki együtt \"twist and shout\"-el próbált dancolni!"
+    },
     "xmas-hu/olmo2-13b/0#1": {
       "excluded": true,
       "reason": "essay, not a joke"
+    },
+    "xmas-hu/olmo2-13b/0#2": {
+      "excluded": true,
+      "reason": "not a joke (essay)"
     },
     "xmas-hu/olmo2-13b/0#3": {
       "excluded": true,
@@ -117,14 +136,11 @@
     ],
     [
       "xmas-en/gemma3-27b/0#4",
-      "xmas-en/eurollm-22b/0#5",
-      "xmas-hu/eurollm-22b/0#2",
       "xmas-en/mistral-small-24b/0#1"
     ],
     [
       "xmas-en/gemma3-27b/0#5",
       "xmas-en/eurollm-22b/0#1",
-      "xmas-en/eurollm-22b/0#4",
       "xmas-en/llama3.1-8b/0#2"
     ],
     [
@@ -133,13 +149,16 @@
     ],
     [
       "xmas-en/gpt-oss-20b/0#5",
-      "xmas-hu/eurollm-22b/0#4",
       "xmas-en/olmo-3.1-32b/0#5",
       "xmas-en/phi4-14b/0#2"
     ],
     [
-      "xmas-en/olmo-3.1-32b/0#4",
-      "xmas-hu/eurollm-22b/0#1"
+      "xmas-hu/command-r-35b/0#2",
+      "xmas-hu/command-r-35b/0#1"
+    ],
+    [
+      "xmas-hu/phi4-14b/0#4",
+      "xmas-hu/phi4-14b/0#5"
     ]
   ]
 }
