@@ -46,7 +46,7 @@ def add(data: dict, events: list[str], alias: str | None = None) -> str:
             raise ValueError(f"{alias!r} is not a known animal alias. Known: {', '.join(ANIMALS)}")
     tokens = data.setdefault(alias, {})
     for event in events:
-        tokens.setdefault(event, secrets.token_urlsafe(16))
+        tokens.setdefault(event, secrets.token_urlsafe(8))  # 11 characters (64 bits): short, not guessable
     return alias
 
 
