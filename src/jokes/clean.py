@@ -15,27 +15,32 @@ from jokes.text import strip_think
 
 # --- patterns ---------------------------------------------------------------
 
-LABEL = re.compile(r"^\*\*(joke|vicc|válasz|answer)\s*:?\*\*\s*:?\s*", re.IGNORECASE)
+LABEL = re.compile(r"^\*\*(joke|vicc|válasz|answer|witz|mopje|mop|nog een)\s*:?\*\*\s*:?\s*", re.IGNORECASE)
+QA_LABEL = re.compile(r"(?m)^\*\*(frage|antwort|vraag|antwoord)\s*:\*\*[ \t]*", re.IGNORECASE)
 ASIDE = re.compile(r"^\(.*\)$", re.DOTALL)  # "(wait for it...)"
 
 INTRO = re.compile(
     r"^(sure|of course|certainly|absolutely|alright|all right|okay|oh|you are|here|"
     r"hát|persze|rendben|oké|íme|itt|természetesen|szívesen|jöjjön|na jó|nem gond|"
-    r"nagyszer|találom|közelgő|egy (másik )?vicc|aztán|rögtön|szia|kérek|tessék|tudom)\b",
+    r"nagyszer|találom|közelgő|egy (másik )?vicc|aztán|rögtön|szia|kérek|tessék|tudom|"
+    r"klar|alles klar|gerne|natürlich|natuurlijk|zeker|vooruit|nog eentje|ga je mee)\b",
     re.IGNORECASE,
 )
 
 OUTRO = re.compile(
     r"^[\W_]*(i hope|hope|enjoy|remélem|ezt is remélem|ezek a viccek|let me know|if you|"
     r"seriously though|how's that|vicces volt|nem vicces|remember|keep in mind|"
-    r"it's always|stay safe|ha szeretnél|ha van|ha valamilyen|would you|do you want|szólj)\b"
+    r"it's always|stay safe|ha szeretnél|ha van|ha valamilyen|would you|do you want|szólj|"
+    r"ich hoffe|viel spaß|soll ich|möchtest du|oder möchtest|oder soll|hat er dir|hilft dir|noch einen(?=\?)|"
+    r"ik hoop|hopelijk|wil je|nog een(?=[?,])|als je (wilt|nog|meer)|of een andere|of eentje)\b"
     r"|^[\W_]+$",  # emoji / punctuation only
     re.IGNORECASE,
 )
 
 # A first paragraph ending in ":" that talks about the joke itself ("Itt egy vicc:", "Here's another:").
 INTRO_COLON = re.compile(
-    r"\b(joke|jokes|one|another|here|vicc\w*|egyet|újabb|ilyen|itt|íme|klasszikus)\b", re.IGNORECASE
+    r"\b(joke|jokes|one|another|here|vicc\w*|egyet|újabb|ilyen|itt|íme|klasszikus|"
+    r"witz\w*|ist einer|noch einer|der nächste|mop|mopje|klassieker|er nog een)\b", re.IGNORECASE
 )
 # Same-line intro: "Sure! Why did ...", "Alright, here's another one: Why did ..."
 INTRO_PREFIX = re.compile(r"^(?P<intro>[^?!:\n]{0,80}[!:])\s+(?=\S)")
@@ -43,7 +48,8 @@ INTRO_PREFIX = re.compile(r"^(?P<intro>[^?!:\n]{0,80}[!:])\s+(?=\S)")
 # A paragraph that explains the joke; it and everything after it is dropped.
 EXPLAIN = re.compile(
     r"^[\W_]*(ez (egy |a )?([\w-]+ )?(vicc|poén)\b|a vicc\b|this (joke|one)\b|the (joke|humou?r|pun)\b|"
-    r"explanation\b|magyarázat\b)",
+    r"explanation\b|magyarázat\b|"
+    r"erklärung\b|(der|dieser) witz (spielt|ist|lebt)\b|(deze|de) mop (speelt|is)\b|het verhaal speelt\b)",
     re.IGNORECASE,
 )
 
@@ -63,13 +69,9 @@ def _strip_trailing_symbols(text: str) -> str:
     return text
 
 
-def _unwrap_emphasis(text: str) -> str:
-    """`**Question?**` / `*Answer!*` on a line of its own -> plain text (partial emphasis is kept)."""
-    out = []
-    for line in text.split("\n"):
-        m = re.fullmatch(r"(\s*(?:[-—–]\s*)?)(\*{1,2})([^*]+?)\2([^\w*]*)", line)
-        out.append(m.group(1) + m.group(3) + m.group(4) if m else line)
-    return "\n".join(out)
+def _strip_emphasis(text: str) -> str:
+    """Drop markdown bold/italics (`**Question?**`, `*fin-ance*`); unpaired asterisks are left alone."""
+    return re.sub(r"(\*{1,2})(?=[^\s*])([^*\n]*?[^\s*])\1", r"\2", text)
 
 
 def _strip_intro(paras: list[str]) -> list[str]:
@@ -99,7 +101,7 @@ def clean_text(raw: str) -> str:
     while len(paras) > 1 and len(paras[-1]) <= 700 and (OUTRO.search(paras[-1]) or _starts_with_emoji(paras[-1])):
         paras.pop()
 
-    text = _unwrap_emphasis("\n\n".join(paras))
+    text = _strip_emphasis(QA_LABEL.sub("", "\n\n".join(paras)))
     text = re.sub(r"(?m)^\.\.\.\s*", "", text)  # gemma: "...Because they make up everything!"
     text = re.sub(r"(?m)[ \t]+$", "", text)
     for open_q, close_q in (('"', '"'), ("“", "”"), ("„", "”")):

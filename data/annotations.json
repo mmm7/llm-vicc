@@ -122,6 +122,10 @@
     "xmas-hu/olmo2-13b/0#5": {
       "excluded": true,
       "reason": "essay, not a joke"
+    },
+    "xmas-nl/phi4-14b/0#1": {
+      "excluded": true,
+      "reason": "essay about the phrase, not a joke"
     }
   },
   "groups": [

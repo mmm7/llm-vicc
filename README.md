@@ -84,7 +84,7 @@ uv run jokes move 921 922 -e xmas-hu     # rate them in another event's pool (un
 - outros ("Hope that made you laugh!", "Let me know if you want another!", and any trailing paragraph that starts with an emoji);
 - explanations of the joke (a paragraph starting "Ez a vicc…", "This joke…", "The humor…", and everything after it);
 - `**Joke:**` labels, "(wait for it...)" asides and gemma's leading "...";
-- bold/italics wrapped around a whole line (`**Question?**` / `*Answer!*`; emphasis inside a line is kept), wrapping quotes and trailing emoji.
+- markdown bold/italics (`**Question?**`, `*fin-ance*`), wrapping quotes and trailing emoji.
 
 A new rule must not change texts that were already fine: after editing `clean.py`, compare the cleaned text of every generation before and after (copy `data/jokes.db` first, run `jokes clean`, diff the `cleaned` column). It never decides whether something is a joke. Those calls are yours: `exclude` and `edit` save them in `data/annotations.json` (keyed by a stable generation key, not by the id), and `clean` re-applies them every time, so you can keep tuning the rules safely. The ids you pass are generation ids, as printed by `show`. Auto-flags are `refusal`, `long` (over 500 chars), `loop` (a line repeated 3+ times), `short` and `empty`. They are hints only; nothing is excluded automatically.
 
