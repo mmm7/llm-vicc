@@ -18,7 +18,7 @@ A double-blind study of jokes told by local open-weight LLMs. The models are ser
    uv sync
    ```
 
-3. Edit `config.toml`: set the LiteLLM `base_url`, the `models` to include, and the prompts for each event. If your LiteLLM needs a key:
+3. Edit `config.toml`: set the LiteLLM `base_url`, the models and the events. If your LiteLLM needs a key:
 
    ```sh
    export LITELLM_API_KEY=sk-...
@@ -32,155 +32,112 @@ A double-blind study of jokes told by local open-weight LLMs. The models are ser
 
 ## Usage
 
-### Generating jokes
-
-An `[events.<name>]` section in `config.toml` may set its own `models`, `conversations` and `jokes_per_conversation`; otherwise the global values apply. `-m`, `-k` and `--conversations` override them for every selected event, so `-m X` without `-e` runs X in all events, including ones that don't list it. `jokes check` shows each event's size.
+### Generate
 
 ```sh
-# Full run: every model × every event, with settings from config.toml
-uv run jokes generate
-
-# Small test: one model, one event, 2 jokes
-uv run jokes generate -m llama3.1-8b -e xmas-en -k 2
-
-# Resume / extend: the same conversation continues at joke #3 (it doesn't restart)
-uv run jokes generate -m llama3.1-8b -e xmas-en -k 3
-
-# A model that thinks before answering, in Hungarian
-uv run jokes generate -m gpt-oss-20b -e xmas-hu -k 2
+uv run jokes generate                                     # everything still missing, per config.toml
+uv run jokes generate -m llama3.1-8b -e xmas-en -k 2      # small test: one model, one event, 2 jokes
 ```
 
-`-m` and `-e` can be repeated. Generation is resumable: interrupt it with Ctrl-C and run the same command again. Each conversation picks up from its last logged joke. Raising `-k` later lengthens existing conversations instead of starting new ones.
+- Each event uses the global `models`, `conversations` and `jokes_per_conversation` unless its `[events.<name>]` section overrides them. `jokes check` shows each event's size.
+- `-m` and `-e` can be repeated. `-m`, `-k` and `--conversations` override the config for every selected event, so `-m X` without `-e` runs X in all events.
+- Resumable: conversations continue from their last logged reply, and a higher `-k` extends them.
+- Replies are appended to `data/generations.jsonl`, test runs included. Commit first if you may want to roll back.
+- A model listed by `jokes check` can still be missing on the Ollama side; the run reports the error and carries on.
 
-Inspect the raw log:
+### Clean and review
 
 ```sh
-uv run python -c "
-import json
-for l in open('data/generations.jsonl'):
-    r = json.loads(l)
-    print(r['conversation'], r['ordinal'], r['latency_s'], r['finish_reason'],
-          'reasoning:', len(r['reasoning'] or ''), 'chars', r['usage'])"
+uv run jokes clean                       # rebuild data/jokes.db from the log + annotations.json
+uv run jokes show -e xmas-hu             # also: -m MODEL, --raw, --flagged, --changed
+uv run jokes exclude 67 68 -r "refusal"  # keep out of the rating pool (--undo)
+uv run jokes edit 93 --text "..."        # replace a text by hand (--reset)
+uv run jokes move 921 922 -e xmas-hu     # rate in another event's pool (--undo)
 ```
 
-### Cleaning and reviewing
+These commands take *generation* ids, as printed by `show`.
+
+- `clean` is mechanical. It strips reasoning, chatty intros and outros, explanations of the joke, labels such as `**Joke:**` / `**Witz:**`, asides, markdown bold/italics, wrapping quotes and trailing emoji (rules for English, Hungarian, German and Dutch).
+- It never decides whether something is a joke. `exclude`, `edit` and `move` do; they are saved in `data/annotations.json` by stable key and survive rebuilds.
+- After changing a rule in `clean.py`, diff the `cleaned` column before and after (copy `data/jokes.db` first), so that good texts don't change.
+- Flags (`refusal`, `long`, `loop`, `short`, `empty`) are hints only.
+- `move` is for a good answer in the "wrong" language. The generation keeps its own `event` and `language`; only its rating pool (`rate_event`) changes.
+
+### Merge duplicates
 
 ```sh
-uv run jokes clean                       # rebuild data/jokes.db (generations) from the raw log + annotations.json
-uv run jokes show -e xmas-hu             # review cleaned generations (gen id, model, ordinal, flags)
-uv run jokes show -m gemma3-27b --raw    # raw reply next to the cleaned text
-uv run jokes show --flagged              # only auto-flagged / excluded jokes
-uv run jokes show --changed              # only jokes where cleaning changed something
-
-uv run jokes exclude 67 68 -r "refusal"  # keep generations out of the rating pool (undo with --undo)
-uv run jokes edit 93 --text "..."        # replace a generation's text by hand (undo with --reset)
-uv run jokes move 921 922 -e xmas-hu     # rate them in another event's pool (undo with --undo)
+uv run jokes dupes -e xmas-en -t 0.25    # near-duplicate candidates, best first (default 0.35)
+uv run jokes merge 15 57                 # same joke; the first one's wording is kept (--undo)
 ```
 
-`jokes clean` only does mechanical work. It strips:
+Identical texts merge automatically. `dupes` and `merge` take *joke* ids, which are renumbered after every change: list again before each merge.
 
-- reasoning;
-- chatty intros, both as their own paragraph and glued to the first line ("Sure! Here's another one:", "Alright, here's another one: Why…", "Itt egy vicc:", "Rögtön!", "Tudom, …:");
-- outros ("Hope that made you laugh!", "Let me know if you want another!", and any trailing paragraph that starts with an emoji);
-- explanations of the joke (a paragraph starting "Ez a vicc…", "This joke…", "The humor…", and everything after it);
-- `**Joke:**` labels, "(wait for it...)" asides and gemma's leading "...";
-- markdown bold/italics (`**Question?**`, `*fin-ance*`), wrapping quotes and trailing emoji.
+## Current state
 
-A new rule must not change texts that were already fine: after editing `clean.py`, compare the cleaned text of every generation before and after (copy `data/jokes.db` first, run `jokes clean`, diff the `cleaned` column). It never decides whether something is a joke. Those calls are yours: `exclude` and `edit` save them in `data/annotations.json` (keyed by a stable generation key, not by the id), and `clean` re-applies them every time, so you can keep tuning the rules safely. The ids you pass are generation ids, as printed by `show`. Auto-flags are `refusal`, `long` (over 500 chars), `loop` (a line repeated 3+ times), `short` and `empty`. They are hints only; nothing is excluded automatically.
+| Event | Replies | Rateable | Unique jokes |
+|---|---|---|---|
+| `xmas-en` | 85 | 80 | 33 |
+| `xmas-hu` | 85 + 5 moved in | 69 | 67 |
+| `xmas-de` | 24 | 24 | 23 |
+| `xmas-nl` | 24 | 23 | 21 |
 
-### Duplicates
+(`xmas-en`'s 5 non-rateable replies are the ones moved to `xmas-hu`.)
 
-`jokes clean` also builds the unique `jokes` (identical normalized text = one joke; every generation points at its joke via `joke_id`).
+## Models
 
-```sh
-uv run jokes dupes -e xmas-en -t 0.4   # near-duplicate candidates (3-gram similarity), best first
-uv run jokes merge 15 57               # declare jokes to be the same; the first one's wording is kept
-uv run jokes merge 15 57 --undo
-```
+`config.toml` uses LiteLLM aliases, not Ollama names.
 
-Merges are saved as groups in `data/annotations.json`. Joke ids are renumbered after each merge (they are only frozen once rating starts), so re-run `dupes` between merges. Merges are keyed by generation key, so they survive a rebuild; but merge by the ids you have just listed, not older ones. Current result: 80 English replies → 33 unique jokes; 59 rated Hungarian replies (21 excluded) → 57 unique jokes.
+| Model | Lab | Events | Notes |
+|---|---|---|---|
+| `qwen3.8-27B` | Alibaba | all | thinks first |
+| `gpt-oss-20b` | OpenAI | all | thinks first |
+| `gemma3-27b` | Google | en, hu | no longer served |
+| `gemma4-31b` | Google | all | thinks first |
+| `deepseek-r1-32b` | DeepSeek | en, hu | thinks first; slow; Qwen-based distill |
+| `llama3.1-8b` | Meta | all | |
+| `llama3.2-3b` | Meta | en, hu | the underdog |
+| `mistral-small-24b` | Mistral | all | |
+| `phi4-14b` | Microsoft | all | |
+| `olmo2-13b` | AI2 | en, hu | English-centric |
+| `olmo-3.1-32b` | AI2 | en, hu | instruct variant; English-centric |
+| `glm4-9b` | Zhipu | en, hu | |
+| `command-r7b` | Cohere | en, hu | no longer served |
+| `command-r-35b` | Cohere | en, hu | |
+| `aya-expanse-32b` | Cohere | all | multilingual; Hungarian not among its languages |
+| `eurollm-22b` | UTTER project | all | EU languages; community GGUF |
+| `qwen-hun-27b` | community | en, hu | Hungarian fine-tune of Qwen; thinks first |
 
-### Rating a reply in another event's pool
+English and Hungarian have 5 jokes per model. German and Dutch have 3 jokes from 8 models, because fewer raters are expected. Weak and small models stay in on purpose: they make a "does size matter?" figure and a multilingual robustness section possible. Generic aliases (`chat-default`, …) are avoided because they hide the model.
 
-A generation's `event` and `language` are those of the prompt that produced it. If a model answers in the other language but the joke is good, `jokes move IDS -e xmas-hu` rates it in that event's pool instead (it also includes it again if it was excluded). It is saved as `rate_event` in `data/annotations.json`; the generation keeps its own `event`/`language`, so "answered the English prompt in Hungarian" stays measurable. Jokes, `dupes`, `merge` and `show -e` all work on the rating pool (`rate_event`).
+## Findings so far
 
-## Findings from reading the raw replies
-
-What the first full run (11 models × 2 events × 5 jokes = 110 replies) looked like before cleaning. The five models added later are covered at the end of this section.
+From reading the replies; notes for the paper, not measurements. German and Dutch were judged without a native speaker.
 
 **English**
-
-- **Wrappers are the norm.** Most models add an intro ("Sure! Here's another one:") and an outro ("Hope that brightened your day!"). The exceptions are `qwen3.8-27B`, `gpt-oss-20b` and `mistral-small-24b`, which answer with just the joke. `command-r7b` wraps every joke in quotes, `deepseek-r1-32b` adds a `**Joke:**` label, and `gemma3-27b` puts "..." before every punchline and ends with an emoji.
-- **`olmo2-13b` moralizes.** Every joke is followed by a paragraph of life advice (tomato joke → balanced diets, bicycle joke → tire pressure).
-- **The same jokes keep coming back.** Only 34 of the 55 English jokes are distinct. "Why don't scientists trust atoms?" appears 8 times (5 models), "fake noodle/spaghetti → impasta" 7 times (7 models) and the scarecrow award 6 times (6 models). Those three alone are 21 of 55 jokes. The one-liners from `qwen3.8-27B` (the anti-gravity book, the chemistry joke, past/present/future in a bar) are the only English set with no common repeats.
-- **Follow-ups are not always one joke.** `glm4-9b` joke 3 contains two jokes plus a parenthetical aside; it needs a manual `edit`.
-- **Nobody refused in English.**
+- The same stock jokes everywhere (scarecrow, impasta, atoms): 80 replies, 33 unique jokes.
+- No refusals. `qwen-hun-27b` answered all five prompts in Hungarian.
+- Chatty wrappers are the norm; `olmo2-13b` adds life advice.
 
 **Hungarian**
+- Quality varies enormously. `qwen3.8-27B`, `gemma3-27b` and some `qwen-hun-27b` jokes are among the readable or good ones. `gemma4-31b` tells recognizable classics with quite poor grammar (and one word drifts into Kannada script).
+- `mistral-small-24b` refused all five times; `aya-expanse-32b` once.
+- Non-jokes: essays (`olmo2-13b`), incoherent stories (`llama3.2-3b`), long stories (`command-r7b`), near-nonsense (`olmo-3.1-32b`).
+- `command-r-35b` uses one template five times; `eurollm-22b` packs 2–3 jokes into a reply and reuses a punchline.
 
-- **Quality drops sharply and unevenly.** `qwen3.8-27B` and `gemma3-27b` produce real, readable Hungarian jokes, mostly in the classic "dialogue" format. `glm4-9b` writes grammatical but long-winded shaggy-dog stories.
-- **Refusal:** `mistral-small-24b` refused (or deflected) all 5 times ("Sajnos, nem tudok vicceket mesélni").
-- **No jokes at all:** `olmo2-13b` answered every request with a rambling pseudo-essay about Hungarian culture and technology (the replies are 700+ characters). `llama3.2-3b` replied "Mi van?" ("What?") followed by number puzzles or incoherent stories. `llama3.1-8b` produced five one-line questions of the form "Mi van, ha …?" with no punchline.
-- **Broken Hungarian:** `deepseek-r1-32b` and `command-r7b` write broken, invented words, and `command-r7b` joke 5 degenerates into a loop that repeats the same sentence.
-- **Mild repetition and nonsense:** `phi4-14b` told five "swan" jokes in a row that don't make sense, and `gpt-oss-20b` produced wordplay that doesn't work. Two of its replies contain two jokes.
-- **Ordinal effect:** In English the later jokes of several models drift toward stock material, and in Hungarian some models degrade as the conversation goes on (`command-r7b`). We'll test this properly in the analysis.
+**German and Dutch**
+- `gemma4-31b` looks strongest.
+- `mistral-small-24b` told the same Dutch joke three times; `phi4-14b` once wrote an essay about the Dutch prompt.
+- `llama3.1-8b` is mostly incoherent.
 
-**Decision for the rating pool:** refusals are excluded (all 5 Hungarian `mistral-small-24b` replies; #66 is a deflection that the `refusal` flag missed, so it was excluded by hand). They still count as failures in the paper ("failure to produce a joke" rate per model and language). Weak jokes **stay in**: failing to be funny is what the study measures. Replies that are not jokes at all are excluded (they still count as failures): the `olmo2-13b` essays, the incoherent `llama3.2-3b` stories and number puzzles, and long stories (`command-r7b`). One of each (`olmo2-13b` #87 was later excluded too) was kept early on for fun.
-
-**Round 2 findings** (`command-r-35b`, `aya-expanse-32b`, `olmo-3.1-32b`, `eurollm-22b`, `qwen-hun-27b`; 50 replies):
-
-- **`qwen-hun-27b` answers English prompts in Hungarian** (5 of 5), and some of those are among the best Hungarian jokes. They are rated in the Hungarian pool (`jokes move … -e xmas-hu`, see below), so this one model has 10 jokes there, twice as many as any other. It also thinks before answering, and one early test reply came back empty after 1,464 tokens.
-- **`eurollm-22b`** has real, grammatical Hungarian, but each Hungarian reply holds 2–3 jokes plus "Vagy egy klasszikus magyar vicc:" and a closing question; all five were edited down to the first joke. Several of its jokes reuse the same punchline template ("…van a lába!"). Its English replies are clean after cleaning.
-- **`aya-expanse-32b`**: Hungarian refusal on #1 (excluded), and each other reply explains the joke afterwards; the cleaner now cuts that.
-- **`olmo-3.1-32b`**: clean, stock English; Hungarian is near-nonsense ("kisbécs"), three replies excluded.
-- **`command-r-35b`**: all five Hungarian jokes use one template ("Mi a különbség X és Y között?"); English is stock jokes.
-- **Stock jokes again:** every new model's English set merged into the existing atoms / scarecrow / impasta / can't-opener / tomato / gummy-bear jokes.
-- **Merge ids:** two merge mistakes came from merging by stale joke ids (ids renumber after every merge); fixed in `annotations.json`.
-
-## Concepts
-
-- **Event**: one rating round in one language (e.g. `xmas-en`, `xmas-hu`), with its own prompts and its own friend links.
-- **Generation**: one model reply. Each model gets one conversation per event. It opens with `first_prompt`, then `more_prompt` repeats until `jokes_per_conversation` replies are collected. Each generation records its ordinal (1st, 2nd, …).
-- **Joke**: a unique joke, the unit friends rank. Several generations (other models, or the same model again) can be the same joke; friends rate it once, and every model that told it is credited. Merging generations into jokes is the next step (see `DESIGN.md`).
-
-## The model lineup
-
-`config.toml` uses LiteLLM's aliases (e.g. `gemma3-27b`), not the Ollama backend names (`ollama_chat/gemma3:27b`). `uv run jokes check` shows which aliases exist.
-
-| Model | Lab | Size | Notes |
-|---|---|---|---|
-| `qwen3.8-27B` | Alibaba | 27B | thinks before it answers; alias for `qwen3.8:27b-64k` |
-| `gpt-oss-20b` | OpenAI | 20B | thinks before it answers |
-| `gemma3-27b` | Google | 27B | likely the strongest in Hungarian |
-| `deepseek-r1-32b` | DeepSeek | 32B | thinks before it answers; slow; Qwen-based distill |
-| `llama3.1-8b` | Meta | 8B | |
-| `llama3.2-3b` | Meta | 3B | the underdog baseline |
-| `mistral-small-24b` | Mistral | 24B | |
-| `phi4-14b` | Microsoft | 14B | |
-| `olmo2-13b` | AI2 | 13B | trained almost entirely on English |
-| `glm4-9b` | Zhipu | 9B | |
-| `command-r7b` | Cohere | 7B | |
-| `command-r-35b` | Cohere | 35B | added in round 2; RAG/tool-use oriented, Hungarian not officially supported |
-| `aya-expanse-32b` | Cohere | 32B | added in round 2; 23 languages, Hungarian not among them |
-| `olmo-3.1-32b` | AI2 | 32B | added in round 2; instruct variant (not Think); English-centric |
-| `eurollm-22b` | UTTER project | 22B | added in round 2; EU multilingual, official Hungarian support; community GGUF (`hf.co/bartowski/…`) |
-| `qwen-hun-27b` | community | 27B | added in round 2; Hungarian-tuned Qwen fine-tune; thinks before it answers |
-
-Why this lineup:
-
-- **Spread:** 16 models from 13 labs or projects, 3B to 35B parameters, which makes a "does size matter for comedy?" figure possible.
-- **The underdog:** `llama3.2-3b` stays in as a baseline. It would be a great twist if it beat the 27B models.
-- **Hungarian:** `olmo2-13b` was trained almost entirely on English, and `llama3.2-3b`, `command-r7b`, `glm4-9b` and the `deepseek-r1-32b` distill will probably produce shaky Hungarian. They stay in on purpose: broken-Hungarian jokes are their own genre, and they give the paper a "multilingual robustness" section.
-- **Models that think first:** `qwen3.8-27B`, `gpt-oss-20b` and `deepseek-r1-32b` reason before they answer. The reasoning is stripped from the joke shown to raters, but it stays in the raw log ("the model deliberated for 2,400 tokens to produce a pun" is a data point).
-- **No generic aliases:** names like `chat-default` and `chat-smart` hide which model is actually behind them.
-- **Model switching:** loading a model takes up to ~15 s, so the generator runs every event for one model before moving to the next. Each model loads only once.
+**Decisions:** weak jokes stay in, because failing to be funny is what is measured. Refusals and clear non-jokes are excluded but still count as failures. A few oddities are kept for fun. Edits only cut or pick text; they don't fix grammar.
 
 ## Data
 
-- `data/generations.jsonl`: raw log of every model reply (append-only).
-- `data/annotations.json`: your manual decisions (exclusions, edits, merge groups, and `rate_event` moves into another event's pool). Tracked in git.
-- `data/jokes.db`: the catalog, with tables `generations` (what the models said) and `jokes` (unique jokes, filled in by the duplicate step). Tracked in git, but disposable: `uv run jokes clean` rebuilds it from the log and `annotations.json`.
-- `data/friends.json` (later): the friends, as animal aliases (Otter, Badger, …), each with one personal link token per event. Tracked in git (the repo is private until the reveal). No real names, no emails.
-- `data/rating.db` and `data/ratings.jsonl` (later): batches and rankings. **Git-ignored** and not rebuildable, so back them up separately.
+All tracked in git unless noted. The repo stays private until the reveal.
 
-`data/` is git-ignored.
+- `data/generations.jsonl`: append-only log of every reply.
+- `data/annotations.json`: manual decisions (exclusions, edits, moves, merge groups).
+- `data/jokes.db`: catalog (`generations`, `jokes`), rebuilt by `jokes clean`.
+- Planned: `data/friends.json`, and the git-ignored `data/rating.db` and `data/ratings.jsonl` (back these up).
+
+See `DESIGN.md` for how it works and what comes next.
