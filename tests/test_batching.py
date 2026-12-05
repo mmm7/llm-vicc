@@ -1,3 +1,6 @@
+import random
+from collections import Counter
+
 import pytest
 
 from jokes import annotations, batching, db, rating
@@ -86,3 +89,63 @@ def test_no_repeat_after_merge_or_exclusion(world):
     assert batching.shown_jokes(conn, catalog, "Otter", "ev") == {2, 7}
     unseen, _ = batching.available(conn, catalog, "Otter", "ev", 0.5, 5)
     assert not {2, 5, 6, 7} & set(unseen)
+
+
+def jokes_in(conn, batch):
+    return [r[0] for r in conn.execute("SELECT joke_id FROM batch_jokes WHERE batch_id=? ORDER BY position", (batch,))]
+
+
+def submit(conn, batch):  # stand-in until 5b-3
+    conn.execute("UPDATE batches SET submitted_at='now' WHERE id=?", (batch,))
+    conn.commit()
+
+
+def test_next_batch_until_done_without_repeats(world):
+    catalog, conn, _ = world
+    rng, seen = random.Random(1), []
+    while (batch := batching.next_batch(conn, catalog, "Otter", "ev", 1.0, 5, rng)) is not None:
+        assert batching.next_batch(conn, catalog, "Otter", "ev", 1.0, 5, rng) == batch  # reload
+        seen += jokes_in(conn, batch)
+        submit(conn, batch)
+    assert sorted(seen) == list(range(1, N + 1))
+
+
+def test_queued_jokes_count_so_friends_get_different_ones(world):
+    catalog, conn, _ = world
+    rng = random.Random(1)
+    for alias in ("Otter", "Fox", "Owl", "Seal"):  # nobody submits
+        batching.next_batch(conn, catalog, alias, "ev", 1.0, 5, rng)
+    counts = batching.times_assigned(conn, catalog, "ev")
+    assert sum(counts.values()) == 20
+    assert len(counts) > 14  # a penalty, not a ban: a few overlaps are expected
+
+
+def share_of_draws(models, assigned, joke, size=1, given=None):
+    rng, hits, n = random.Random(0), 0, 0
+    while n < 4000:
+        got = batching.pick(sorted(models), size, models, Counter(assigned), rng)
+        if given is None or given in got:
+            n += 1
+            hits += joke in got
+    return hits / n
+
+
+def test_priority_prefers_less_rated_and_popular_jokes():
+    models = {1: ["a"], 2: ["b"]}
+    assert share_of_draws(models, {2: 3}, 1) == pytest.approx(0.8, abs=0.03)  # 1 : 1/4
+    models = {1: ["a", "b", "c", "d"], 2: ["e"]}
+    assert share_of_draws(models, {}, 1) == pytest.approx(2 / 3, abs=0.03)  # sqrt(4) : 1
+
+
+def test_diversity_damps_shared_models():
+    models = {1: ["a"], 2: ["a"], 3: ["b"]}
+    # in two-joke batches containing joke 1, the same-model joke 2 comes less often than joke 3
+    assert share_of_draws(models, {}, 2, size=2, given=1) < 0.47
+    assert share_of_draws(models, {}, 3, size=2, given=1) > 0.53
+
+
+def test_pick_is_reproducible_and_has_no_repeats():
+    models = {i: ["m"] for i in range(10)}
+    a = batching.pick(list(range(10)), 5, models, Counter(), random.Random(7))
+    assert a == batching.pick(list(range(10)), 5, models, Counter(), random.Random(7))
+    assert len(set(a)) == 5

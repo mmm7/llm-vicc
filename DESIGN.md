@@ -80,7 +80,7 @@ The canonical text is the first id given to `merge`, otherwise the shortest word
 
 An LLM pass (proposing groups, classifying replies as joke / refusal / essay / nonsense, splitting multi-joke replies verbatim) was designed but not built; so far this is done by hand.
 
-## Rating system (database and friends done; batching and web not built)
+## Rating system (database, friends and batch selection done; submitting and web not built)
 
 - `jokes friends add [alias] -e <event> …` creates a friend with one random token per listed event and writes `data/friends.json`; without an alias it picks an unused animal. `jokes friends sync` loads the file into `rating.db`. `jokes links [--event xmas-hu]` prints the personal URLs (`/e/<event>/<token>`) to paste into the emails. The token is the identity; no login. Per-event tokens mean a leaked link affects one event only, and closing an event disables its links.
 - **Intro screen**, shown while the friend has no batches for that event (no extra flag or cookie; each event has its own, in its language). Its "OK, let's rate" button is a form **POST**, which creates the first batch, so mail scanners and link previews that only open the URL assign nothing. A "How does this work?" link on the rating page shows it again. A closed event shows "results revealed soon" instead. Content, briefly: AI models wrote the jokes and which one is secret until the reveal; drag from funniest to least funny, tick "😂" only if actually laughed; many jokes are bad or in broken language, rank them as they are; stop any time and return with the same link; ratings are stored under an animal alias and raters are anonymous in the report. German and Dutch texts need a native check.
