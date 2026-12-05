@@ -38,6 +38,7 @@ batch_size = 5
 max_share_per_friend = 0.5   # can be overridden per event
 
 # One section per event. Each event has exactly one language.
+# An event may override `models`, `conversations`, `jokes_per_conversation` and `max_share_per_friend`.
 [events.xmas-en]
 language = "en"
 first_prompt = "Tell me a joke!"
@@ -47,3 +48,35 @@ more_prompt = "One more!"
 language = "hu"
 first_prompt = "Mondj egy viccet!"
 more_prompt = "Még egyet!"
+
+[events.xmas-de]
+language = "de"
+first_prompt = "Erzähl mir einen Witz!"
+more_prompt = "Noch einen!"
+models = [
+    "gemma3-27b",
+    "qwen3.8-27B",
+    "eurollm-22b",
+    "aya-expanse-32b",
+    "mistral-small-24b",
+    "gpt-oss-20b",
+    "phi4-14b",
+    "llama3.1-8b",
+]
+jokes_per_conversation = 3
+
+[events.xmas-nl]
+language = "nl"
+first_prompt = "Vertel eens een mop!"
+more_prompt = "Nog een!"
+models = [
+    "gemma3-27b",
+    "qwen3.8-27B",
+    "eurollm-22b",
+    "aya-expanse-32b",
+    "mistral-small-24b",
+    "gpt-oss-20b",
+    "phi4-14b",
+    "llama3.1-8b",
+]
+jokes_per_conversation = 3

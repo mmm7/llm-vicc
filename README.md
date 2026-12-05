@@ -34,6 +34,8 @@ A double-blind study of jokes told by local open-weight LLMs. The models are ser
 
 ### Generating jokes
 
+An `[events.<name>]` section in `config.toml` may set its own `models`, `conversations` and `jokes_per_conversation`; otherwise the global values apply. `-m`, `-k` and `--conversations` override them for every selected event, so `-m X` without `-e` runs X in all events, including ones that don't list it. `jokes check` shows each event's size.
+
 ```sh
 # Full run: every model × every event, with settings from config.toml
 uv run jokes generate

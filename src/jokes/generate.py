@@ -51,27 +51,31 @@ def history(records: list[dict]) -> list[dict]:
 def run(
     cfg: Config,
     client: OpenAI,
-    models: list[str],
     events: list[Event],
-    jokes_per_conversation: int,
-    conversations: int,
+    models: list[str] | None = None,
+    jokes_per_conversation: int | None = None,
+    conversations: int | None = None,
     echo: Callable[[str], None] = print,
 ) -> None:
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     log = load_log()
 
-    # Model-major order: each model is loaded once and serves every event.
-    for model in models:
+    # `models`, `jokes_per_conversation` and `conversations` override every event's own settings.
+    # Model-major order: each model is loaded once and serves every event that includes it.
+    for model in models or list(dict.fromkeys(m for e in events for m in e.models)):
         for event in events:
-            for idx in range(conversations):
+            if not models and model not in event.models:
+                continue
+            wanted = jokes_per_conversation or event.jokes_per_conversation
+            for idx in range(conversations or event.conversations):
                 cid = conversation_id(event.name, model, idx)
                 done = log.get(cid, [])
-                if len(done) >= jokes_per_conversation:
+                if len(done) >= wanted:
                     continue
-                echo(f"\n=== {cid}  (have {len(done)}/{jokes_per_conversation})")
+                echo(f"\n=== {cid}  (have {len(done)}/{wanted})")
                 messages = history(done)
 
-                for ordinal in range(len(done) + 1, jokes_per_conversation + 1):
+                for ordinal in range(len(done) + 1, wanted + 1):
                     prompt = event.first_prompt if ordinal == 1 else event.more_prompt
                     messages.append({"role": "user", "content": prompt})
                     t0 = time.monotonic()

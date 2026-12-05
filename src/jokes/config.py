@@ -19,6 +19,9 @@ class Event:
     first_prompt: str
     more_prompt: str
     max_share_per_friend: float
+    models: list[str]
+    conversations: int
+    jokes_per_conversation: int
 
 
 @dataclass(frozen=True)
@@ -46,6 +49,9 @@ def load(path: Path = CONFIG_PATH) -> Config:
     gen = raw.get("generation", {})
     rating = raw.get("rating", {})
     default_share = float(rating.get("max_share_per_friend", 0.5))
+    models = list(raw.get("models", []))
+    conversations = int(gen.get("conversations", 1))
+    jokes_per_conversation = int(gen.get("jokes_per_conversation", 5))
 
     events = {
         name: Event(
@@ -54,6 +60,9 @@ def load(path: Path = CONFIG_PATH) -> Config:
             first_prompt=ev["first_prompt"],
             more_prompt=ev["more_prompt"],
             max_share_per_friend=float(ev.get("max_share_per_friend", default_share)),
+            models=list(ev.get("models", models)),
+            conversations=int(ev.get("conversations", conversations)),
+            jokes_per_conversation=int(ev.get("jokes_per_conversation", jokes_per_conversation)),
         )
         for name, ev in raw.get("events", {}).items()
     }
@@ -63,9 +72,9 @@ def load(path: Path = CONFIG_PATH) -> Config:
         # LiteLLM may run without auth; the OpenAI client still wants a non-empty string.
         api_key=os.environ.get(llm.get("api_key_env", "LITELLM_API_KEY"), "") or "none",
         timeout_s=float(llm.get("timeout_s", 300)),
-        models=list(raw.get("models", [])),
-        conversations=int(gen.get("conversations", 1)),
-        jokes_per_conversation=int(gen.get("jokes_per_conversation", 5)),
+        models=models,
+        conversations=conversations,
+        jokes_per_conversation=jokes_per_conversation,
         batch_size=int(rating.get("batch_size", 5)),
         events=events,
     )

@@ -31,7 +31,7 @@ The web app runs behind the user's existing public reverse proxy (the server is 
 - `[litellm]`: `base_url`, `api_key_env` (key comes from the environment, never from a file), `timeout_s`.
 - `[generation]`: `conversations` per (model, event) and `jokes_per_conversation` (5 today).
 - `[rating]`: `batch_size = 5`, `max_share_per_friend` (default 0.5, overridable per event).
-- `[events.<name>]`: `language`, `first_prompt`, `more_prompt`.
+- `[events.<name>]`: `language`, `first_prompt`, `more_prompt`, and optional overrides of `models`, `conversations`, `jokes_per_conversation` and `max_share_per_friend`. `xmas-de` and `xmas-nl` use 8 models × 3 jokes (fewer raters expected). The `jokes generate` flags `-m`, `-k` and `--conversations` override all of these.
 
 ## Data and storage
 

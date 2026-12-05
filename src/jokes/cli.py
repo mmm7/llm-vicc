@@ -25,14 +25,17 @@ def check() -> None:
     except Exception as e:  # noqa: BLE001 - show any connection problem plainly
         raise SystemExit(f"Could not reach LiteLLM at {c.base_url}: {e}")
 
+    configured = list(dict.fromkeys(c.models + [m for e in c.events.values() for m in e.models]))
     typer.echo(f"LiteLLM at {c.base_url}: {len(available)} models")
     for m in available:
-        mark = "✔ in config" if m in c.models else ""
+        mark = "✔ in config" if m in configured else ""
         typer.echo(f"  {m:40} {mark}")
-    missing = [m for m in c.models if m not in available]
+    missing = [m for m in configured if m not in available]
     if missing:
         typer.echo(f"\nIn config but not served by LiteLLM: {', '.join(missing)}")
-    typer.echo(f"\nEvents: {', '.join(f'{e.name} ({e.language})' for e in c.events.values())}")
+    typer.echo("\nEvents:")
+    for e in c.events.values():
+        typer.echo(f"  {e.name} ({e.language}): {len(e.models)} models × {e.conversations} × {e.jokes_per_conversation} jokes")
 
 
 @app.command()
@@ -46,15 +49,14 @@ def generate(
     from jokes import generate as gen
 
     c = cfg.load()
-    models = model or c.models
     events = [c.event(e) for e in event] if event else list(c.events.values())
     gen.run(
         c,
         client(c),
-        models=models,
         events=events,
-        jokes_per_conversation=jokes or c.jokes_per_conversation,
-        conversations=conversations or c.conversations,
+        models=model,
+        jokes_per_conversation=jokes,
+        conversations=conversations,
         echo=typer.echo,
     )
     typer.echo(f"\nLog: {gen.LOG_PATH}")
