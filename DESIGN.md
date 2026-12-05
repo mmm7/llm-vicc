@@ -89,6 +89,7 @@ An LLM pass (proposing groups, classifying replies as joke / refusal / essay / n
   - *Priority* = `√(generations the joke represents) ÷ (ratings so far + 1)`, where "ratings so far" includes jokes waiting in open batches,, drawn by weighted random (not top-score), so jokes told by many models get proportionally more ratings (slightly: "atoms" ×8 gets ~2.8× a one-off).
   - *Diversity*: after the first pick, each candidate is multiplied by `1 ÷ (1 + λ·overlap)` (`λ ≈ 0.5`), where overlap is the number of models it shares with jokes already chosen. A soft nudge towards batches with many different models.
   - *Hard rules*: never a joke the friend has already been shown. Display order is shuffled at the end.
+  - *Size*: 5; but with fewer than 10 unseen jokes left (and more than 5), half of them, rounded up (6 → 3 + 3), so no unrankable remainder is stranded.
   - With fewer than 3 eligible jokes left the friend is done (a batch that small carries almost no ranking information).
   - `λ` and the exponent are tuned on simulated friends (rating spread, models per batch).
 - **Per-friend cap**: `max_share_per_friend` (default 0.5; German 0.6, Dutch 1.0) of an event's unique jokes, so one enthusiastic rater doesn't dominate. It is a threshold, not a ceiling: a friend who has been shown fewer than `share × pool` jokes gets a **full batch**, even if that passes the cap. After that: "you've done your share, thank you!".
