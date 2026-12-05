@@ -15,6 +15,7 @@ from pathlib import Path
 from jokes.config import DATA_DIR
 
 DB_PATH = DATA_DIR / "rating.db"
+LOG_NAME = "ratings.jsonl"
 
 SCHEMA = """
 -- Copy of data/friends.json (`jokes friends sync`), for fast token lookups.
@@ -101,3 +102,56 @@ def current_joke_id(catalog: sqlite3.Connection, event: str, row: sqlite3.Row) -
         if found:
             return found[0]
     return None
+
+
+def submit_batch(
+    conn: sqlite3.Connection, alias: str, event: str, batch_id: int, ranking: list[int], laughed: set[int]
+) -> bool:
+    """Store a friend's ranking (joke ids as assigned, funniest first) and laugh flags.
+
+    False if the batch was already submitted (a re-post changes nothing). ValueError if the
+    batch isn't this friend's, or the ranking isn't exactly its jokes.
+    Each accepted submission is also appended to ratings.jsonl next to the database.
+    """
+    with conn:
+        batch = conn.execute(
+            "SELECT * FROM batches WHERE id=? AND alias=? AND event=?", (batch_id, alias, event)
+        ).fetchone()
+        if batch is None:
+            raise ValueError(f"{alias} has no batch {batch_id} in {event}.")
+        if batch["submitted_at"] is not None:
+            return False
+        jokes = {r["joke_id"]: r for r in conn.execute("SELECT * FROM batch_jokes WHERE batch_id=?", (batch_id,))}
+        if sorted(ranking) != sorted(jokes):
+            raise ValueError(f"The ranking must list each of the jokes {sorted(jokes)} exactly once.")
+        if not set(laughed) <= set(jokes):
+            raise ValueError("Laugh flag on a joke that is not in the batch.")
+        # the WHERE makes a concurrent double submit lose here instead of overwriting
+        claimed = conn.execute(
+            """UPDATE batches SET submitted_at=strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+               WHERE id=? AND submitted_at IS NULL""",
+            (batch_id,),
+        )
+        if not claimed.rowcount:
+            return False
+        for rank, joke_id in enumerate(ranking, start=1):
+            conn.execute(
+                "UPDATE batch_jokes SET rank=?, laughed=? WHERE batch_id=? AND joke_id=?",
+                (rank, int(joke_id in laughed), batch_id, joke_id),
+            )
+    _log_submission(conn, batch_id)
+    return True
+
+
+def _log_submission(conn: sqlite3.Connection, batch_id: int) -> None:
+    """A self-contained second copy of one submission, in case rating.db is lost or damaged."""
+    db_file = conn.execute("PRAGMA database_list").fetchone()["file"]
+    if not db_file:  # in-memory database (simulations)
+        return
+    record = dict(conn.execute("SELECT * FROM batches WHERE id=?", (batch_id,)).fetchone())
+    record["ranking"] = [
+        {**dict(r), "member_keys": json.loads(r["member_keys"])}
+        for r in conn.execute("SELECT * FROM batch_jokes WHERE batch_id=? ORDER BY rank", (batch_id,))
+    ]
+    with Path(db_file).with_name(LOG_NAME).open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")

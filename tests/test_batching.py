@@ -1,5 +1,7 @@
+import json
 import random
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
@@ -35,7 +37,7 @@ def take_all(world, share, alias="Otter"):
         if not size:
             return sizes
         batch = rating.assign_batch(conn, catalog, alias, "ev", unseen[:size])
-        conn.execute("UPDATE batches SET submitted_at='now' WHERE id=?", (batch,))
+        assert rating.submit_batch(conn, alias, "ev", batch, unseen[:size], set())
         sizes.append(size)
 
 
@@ -95,9 +97,8 @@ def jokes_in(conn, batch):
     return [r[0] for r in conn.execute("SELECT joke_id FROM batch_jokes WHERE batch_id=? ORDER BY position", (batch,))]
 
 
-def submit(conn, batch):  # stand-in until 5b-3
-    conn.execute("UPDATE batches SET submitted_at='now' WHERE id=?", (batch,))
-    conn.commit()
+def submit(conn, batch):
+    assert rating.submit_batch(conn, "Otter", "ev", batch, jokes_in(conn, batch), set())
 
 
 def test_next_batch_until_done_without_repeats(world):
@@ -149,3 +150,53 @@ def test_pick_is_reproducible_and_has_no_repeats():
     a = batching.pick(list(range(10)), 5, models, Counter(), random.Random(7))
     assert a == batching.pick(list(range(10)), 5, models, Counter(), random.Random(7))
     assert len(set(a)) == 5
+
+
+def ratings(conn):
+    return [tuple(r) for r in conn.execute("SELECT joke_id, rank, laughed FROM batch_jokes ORDER BY joke_id")]
+
+
+def log_lines(conn):
+    path = Path(conn.execute("PRAGMA database_list").fetchone()["file"]).with_name("ratings.jsonl")
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def test_submit_stores_ranks_laughs_and_logs(world):
+    catalog, conn, _ = world
+    batch = rating.assign_batch(conn, catalog, "Otter", "ev", [1, 2, 3])
+    assert rating.submit_batch(conn, "Otter", "ev", batch, [3, 1, 2], {3})
+    assert ratings(conn) == [(1, 2, 0), (2, 3, 0), (3, 1, 1)]
+    assert batching.open_batch(conn, "Otter", "ev") is None
+    (record,) = log_lines(conn)
+    assert record["alias"] == "Otter" and record["submitted_at"]
+    assert [j["joke_id"] for j in record["ranking"]] == [3, 1, 2]
+    assert record["ranking"][0]["shown_text"] == "Joke number 3."
+
+
+def test_second_submit_changes_nothing(world):
+    catalog, conn, _ = world
+    batch = rating.assign_batch(conn, catalog, "Otter", "ev", [1, 2, 3])
+    rating.submit_batch(conn, "Otter", "ev", batch, [1, 2, 3], set())
+    before = ratings(conn)
+    assert rating.submit_batch(conn, "Otter", "ev", batch, [3, 2, 1], {1}) is False
+    assert ratings(conn) == before
+    assert len(log_lines(conn)) == 1
+
+
+@pytest.mark.parametrize("alias, event, ranking, laughed", [
+    ("Otter", "ev", [1, 2], set()),           # partial
+    ("Otter", "ev", [1, 2, 3, 4], set()),     # extra joke
+    ("Otter", "ev", [1, 2, 4], set()),        # wrong joke
+    ("Otter", "ev", [1, 1, 2, 3], set()),     # repeated
+    ("Otter", "ev", [1, 2, 3], {4}),          # laugh outside the batch
+    ("Fox", "ev", [1, 2, 3], set()),          # someone else's batch
+    ("Otter", "other", [1, 2, 3], set()),     # wrong event
+])
+def test_bad_submissions_are_rejected(world, alias, event, ranking, laughed):
+    catalog, conn, _ = world
+    batch = rating.assign_batch(conn, catalog, "Otter", "ev", [1, 2, 3])
+    with pytest.raises(ValueError):
+        rating.submit_batch(conn, alias, event, batch, ranking, laughed)
+    assert ratings(conn) == [(1, None, None), (2, None, None), (3, None, None)]
+    assert batching.open_batch(conn, "Otter", "ev") == batch
+    assert log_lines(conn) == []
