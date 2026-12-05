@@ -15,6 +15,11 @@ models = [
     "olmo2-13b",
     "glm4-9b",
     "command-r7b",
+    "command-r-35b",
+    "aya-expanse-32b",
+    "olmo-3.1-32b",         # olmo-3.1:32b-instruct
+    "eurollm-22b",          # hf.co/bartowski/utter-project_EuroLLM-22B-Instruct-2512-GGUF:Q4_K_M
+    "qwen-hun-27b",         # csabeszkukesz/qwen-hun-27b, community Hungarian fine-tune
     #"qwq-32b",
     #"qwen3-14b",
 ]
