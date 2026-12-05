@@ -1,4 +1,4 @@
-"""The rating page (5c-1: plain, English). See DESIGN.md, "Rating system".
+"""The rating page (English only so far). See DESIGN.md, "Rating system" and "Ranking page".
 
 GET never changes anything, so mail scanners and link previews assign no jokes; a batch is
 created only by a POST. Every POST answers with a redirect, so reloading is harmless.
@@ -14,6 +14,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.datastructures import FormData
 
@@ -21,6 +22,15 @@ from jokes import batching, db, rating
 from jokes.config import Config, Event
 
 TEMPLATES = Jinja2Templates(directory=Path(__file__).with_name("templates"))
+STATIC = Path(__file__).with_name("static")
+
+
+def static_url(name: str) -> str:
+    """Changes with the file, so a phone never runs an old script against a new page."""
+    return f"/static/{name}?v={int((STATIC / name).stat().st_mtime)}"
+
+
+TEMPLATES.env.globals["static"] = static_url
 HEADERS = {
     "Cache-Control": "no-store",  # the back button must show the current state
     "Referrer-Policy": "no-referrer",  # the URL is the friend's credential
@@ -32,6 +42,7 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
     catalog_path = Path(catalog_path or db.DB_PATH)
     rating_path = Path(rating_path or rating.DB_PATH)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     @contextmanager
     def friend(event: str, token: str) -> Iterator[tuple[sqlite3.Connection, str, Event]]:
@@ -115,8 +126,8 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
                 ids = {r[0] for r in conn.execute("SELECT joke_id FROM batch_jokes WHERE batch_id=?", (batch_id,))}
                 if set(ranks) != ids or sorted(ranks.values()) != list(range(1, len(ids) + 1)):
                     return batch_page(
-                        request, conn, ev, token, batch_id, status=422, ranks=ranks, laughed=laughed,
-                        error=f"Give every joke a different number from 1 to {len(ids)}.",
+                        request, conn, ev, token, batch_id, status=422, laughed=laughed,
+                        error="That ranking did not arrive complete. Please order the jokes and submit again.",
                     )
                 try:
                     rating.submit_batch(conn, alias, event, batch_id, sorted(ranks, key=ranks.get), laughed)

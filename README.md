@@ -92,7 +92,7 @@ uv run jokes serve                    # http://127.0.0.1:8000
 uv run jokes serve --host 0.0.0.0     # reachable from a phone on the same network
 ```
 
-Open a path printed by `jokes links` on that address. So far the page is plain and in English (step 5c-1). Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
+Open a path printed by `jokes links` on that address. So far the page is in English only (steps 5c-1 and 5c-2). Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
 
 ## Current state
 

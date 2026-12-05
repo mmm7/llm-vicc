@@ -54,6 +54,15 @@ def test_visiting_a_post_address_redirects_and_changes_nothing(site, action):
     assert count(conn, "batches") == 0
 
 
+def test_batch_page_loads_its_assets(site):
+    client, _ = site
+    html = client.post(URL + "/next").text
+    assets = re.findall(r'(?:src|href)="(/static/[^"]+)"', html)
+    assert len(assets) == 3
+    assert all(client.get(a).status_code == 200 for a in assets)
+    assert html.count('class="card"') == 5
+
+
 def test_submit_once(site):
     client, conn = site
     form, ids = form_of(client.post(URL + "/next").text)
@@ -72,8 +81,7 @@ def test_bad_ranking_is_refused_and_kept_on_screen(site):
     form, ids = form_of(client.post(URL + "/next").text)
     form[f"rank_{ids[1]}"] = "1"  # two jokes ranked first
     response = client.post(URL + "/submit", data=form)
-    assert response.status_code == 422 and "different number" in response.text
-    assert response.text.count("selected") == 5
+    assert response.status_code == 422 and "did not arrive complete" in response.text
     assert conn.execute("SELECT submitted_at FROM batches").fetchone()[0] is None
 
 
