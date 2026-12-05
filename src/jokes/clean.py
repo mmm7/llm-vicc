@@ -21,7 +21,7 @@ ASIDE = re.compile(r"^\(.*\)$", re.DOTALL)  # "(wait for it...)"
 INTRO = re.compile(
     r"^(sure|of course|certainly|absolutely|alright|all right|okay|oh|you are|here|"
     r"hát|persze|rendben|oké|íme|itt|természetesen|szívesen|jöjjön|na jó|nem gond|"
-    r"nagyszer|találom|közelgő|egy (másik )?vicc|aztán)\b",
+    r"nagyszer|találom|közelgő|egy (másik )?vicc|aztán|rögtön|szia|kérek|tessék)\b",
     re.IGNORECASE,
 )
 
@@ -33,6 +33,26 @@ OUTRO = re.compile(
     re.IGNORECASE,
 )
 
+# A first paragraph ending in ":" that talks about the joke itself ("Itt egy vicc:", "Here's another:").
+INTRO_COLON = re.compile(
+    r"\b(joke|jokes|one|another|here|vicc\w*|egyet|újabb|ilyen|itt|íme|klasszikus)\b", re.IGNORECASE
+)
+# Same-line intro: "Sure! Why did ...", "Alright, here's another one: Why did ..."
+INTRO_PREFIX = re.compile(r"^(?P<intro>[^?!:\n]{0,80}[!:])\s+(?=\S)")
+
+# A paragraph that explains the joke; it and everything after it is dropped.
+EXPLAIN = re.compile(
+    r"^[\W_]*(ez (egy |a )?([\w-]+ )?(vicc|poén)\b|a vicc\b|this (joke|one)\b|the (joke|humou?r|pun)\b|"
+    r"explanation\b|magyarázat\b)",
+    re.IGNORECASE,
+)
+
+
+def _starts_with_emoji(text: str) -> bool:
+    """A trailing paragraph that starts with an emoji is chatter ("😄 Farming humor, ...")."""
+    return bool(text) and unicodedata.category(text[0]) in ("So", "Sk")
+
+
 REFUSAL = re.compile(r"nem tudok vicce|i can'?t (tell|share)|i cannot|i'm unable|as an ai", re.IGNORECASE)
 LONG_CHARS = 500
 
@@ -43,17 +63,43 @@ def _strip_trailing_symbols(text: str) -> str:
     return text
 
 
+def _unwrap_emphasis(text: str) -> str:
+    """`**Question?**` / `*Answer!*` on a line of its own -> plain text (partial emphasis is kept)."""
+    out = []
+    for line in text.split("\n"):
+        m = re.fullmatch(r"(\s*(?:[-—–]\s*)?)(\*{1,2})([^*]+?)\2([^\w*]*)", line)
+        out.append(m.group(1) + m.group(3) + m.group(4) if m else line)
+    return "\n".join(out)
+
+
+def _strip_intro(paras: list[str]) -> list[str]:
+    first = paras[0]
+    if len(paras) > 1 and len(first) <= 160 and (
+        INTRO.match(first)
+        or (first.rstrip().endswith(":") and "?" not in first and INTRO_COLON.search(first))
+    ):
+        return paras[1:]
+    m = INTRO_PREFIX.match(first)
+    if m and INTRO.match(first) and len(first) - m.end() >= 15:
+        paras = [first[m.end():]] + paras[1:]
+    return paras
+
+
 def clean_text(raw: str) -> str:
     text = LABEL.sub("", strip_think(raw).strip())
     paras = [LABEL.sub("", p.strip()).strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     paras = [p for p in paras if p and not ASIDE.match(p)]
 
-    if len(paras) > 1 and len(paras[0]) <= 160 and INTRO.match(paras[0]):
-        paras.pop(0)
-    while len(paras) > 1 and len(paras[-1]) <= 700 and OUTRO.search(paras[-1]):
+    if paras:
+        paras = _strip_intro(paras)
+    for i in range(1, len(paras)):  # explanation: drop it and whatever follows
+        if EXPLAIN.match(paras[i]):
+            paras = paras[:i]
+            break
+    while len(paras) > 1 and len(paras[-1]) <= 700 and (OUTRO.search(paras[-1]) or _starts_with_emoji(paras[-1])):
         paras.pop()
 
-    text = "\n\n".join(paras)
+    text = _unwrap_emphasis("\n\n".join(paras))
     text = re.sub(r"(?m)^\.\.\.\s*", "", text)  # gemma: "...Because they make up everything!"
     text = re.sub(r"(?m)[ \t]+$", "", text)
     for open_q, close_q in (('"', '"'), ("“", "”"), ("„", "”")):
