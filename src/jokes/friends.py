@@ -1,0 +1,59 @@
+"""Who may rate: data/friends.json, `{"<alias>": {"<event>": "<token>"}}`.
+
+Tracked in git. Aliases are animals, never real names; the admin keeps the who-is-who
+note elsewhere. Each token is one friend's personal link to one event.
+"""
+
+from __future__ import annotations
+
+import json
+import secrets
+import sqlite3
+from pathlib import Path
+
+from jokes.config import DATA_DIR
+
+PATH = DATA_DIR / "friends.json"
+
+ANIMALS = (
+    "Otter Badger Hedgehog Fox Beaver Lynx Heron Owl Marmot Seal Puffin Raccoon Panda Koala Lemur "
+    "Walrus Falcon Stork Squirrel Dolphin Penguin Moose Bison Ibex Gecko Toad Newt Magpie Raven Swan "
+    "Mole Stoat Weasel Hare Deer Boar Wolf Bear Crane Pelican"
+).split()
+
+
+def load(path: Path | None = None) -> dict[str, dict[str, str]]:
+    path = path or PATH
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def save(data: dict, path: Path | None = None) -> None:
+    path = path or PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def add(data: dict, events: list[str], alias: str | None = None) -> str:
+    """Give a new or existing friend a token per event. Existing tokens never change."""
+    if alias is None:
+        unused = [a for a in ANIMALS if a not in data]
+        if not unused:
+            raise ValueError("All animal aliases are taken; add more to ANIMALS.")
+        alias = secrets.choice(unused)
+    else:
+        alias = alias.capitalize()
+        if alias not in ANIMALS:  # keeps real names out of the repo
+            raise ValueError(f"{alias!r} is not a known animal alias. Known: {', '.join(ANIMALS)}")
+    tokens = data.setdefault(alias, {})
+    for event in events:
+        tokens.setdefault(event, secrets.token_urlsafe(16))
+    return alias
+
+
+def sync(conn: sqlite3.Connection, data: dict) -> int:
+    """Make rating.db's friends table equal to friends.json. Batches are not touched."""
+    rows = [(token, alias, event) for alias, tokens in data.items() for event, token in tokens.items()]
+    with conn:
+        conn.execute("DELETE FROM friends")
+        conn.executemany("INSERT INTO friends (token, alias, event) VALUES (?,?,?)", rows)
+    return len(rows)

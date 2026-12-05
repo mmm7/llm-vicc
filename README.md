@@ -74,6 +74,17 @@ Identical texts merge automatically. `dupes` and `merge` take *joke* ids.
 
 **Ids:** a generation's id is its line number in `generations.jsonl`; a joke's id is the lowest generation id among its members. Both survive rebuilds. A merge keeps the lower number (the first id given still decides the wording); excluding or moving a joke's lowest member changes only that joke's id. Removing lines from the log (rolling back a test run) frees their numbers for reuse.
 
+### Raters
+
+```sh
+uv run jokes friends add -e xmas-hu -e xmas-en   # new friend, random animal alias
+uv run jokes friends add Otter -e xmas-de        # another event for Otter; old links keep working
+uv run jokes friends sync                        # activate (also revokes entries removed from the file)
+uv run jokes links -e xmas-de                    # personal URLs; set [rating] public_url first
+```
+
+The rating page itself is not built yet.
+
 ## Current state
 
 | Event | Replies | Rateable | Unique jokes |
@@ -140,6 +151,7 @@ All tracked in git unless noted. The repo stays private until the reveal.
 - `data/generations.jsonl`: append-only log of every reply.
 - `data/annotations.json`: manual decisions (exclusions, edits, moves, merge groups).
 - `data/jokes.db`: catalog (`generations`, `jokes`), rebuilt by `jokes clean`.
-- Planned: `data/friends.json`, and the git-ignored `data/rating.db` and `data/ratings.jsonl` (back these up).
+- `data/friends.json`: animal aliases and their link tokens.
+- `data/rating.db` (git-ignored, cannot be rebuilt, **back it up**): friends, batches, rankings. `data/ratings.jsonl` is planned.
 
 See `DESIGN.md` for how it works and what comes next.

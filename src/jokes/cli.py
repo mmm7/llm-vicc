@@ -252,5 +252,58 @@ def merge(
     typer.echo(f"{'Split' if undo else 'Merged'} → {annotations.PATH}; {n} unique jokes now")
 
 
+friends_app = typer.Typer(no_args_is_help=True, help="Raters and their personal links.")
+app.add_typer(friends_app, name="friends")
+
+
+@friends_app.command("add")
+def friends_add(
+    event: Annotated[list[str], typer.Option("--event", "-e", help="Events they may rate (repeatable).")],
+    alias: Annotated[str | None, typer.Argument(help="Animal alias; omitted = pick an unused one.")] = None,
+) -> None:
+    """Add a friend, or more events for an existing one. Run `friends sync` afterwards."""
+    from jokes import friends
+
+    c = cfg.load()
+    for e in event:
+        c.event(e)
+    data = friends.load()
+    try:
+        alias = friends.add(data, event, alias)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    friends.save(data)
+    typer.echo(f"{alias}: {', '.join(sorted(data[alias]))} → {friends.PATH}")
+    typer.echo("Run `uv run jokes friends sync` to activate the links.")
+
+
+@friends_app.command("sync")
+def friends_sync() -> None:
+    """Load data/friends.json into data/rating.db (removed entries stop working)."""
+    from jokes import friends, rating
+
+    n = friends.sync(rating.connect(), friends.load())
+    typer.echo(f"{n} links active → {rating.DB_PATH}")
+
+
+@app.command()
+def links(
+    event: Annotated[str | None, typer.Option("--event", "-e")] = None,
+    alias: Annotated[str | None, typer.Option("--alias", "-a")] = None,
+) -> None:
+    """Print the personal rating links, from data/friends.json."""
+    from jokes import friends
+
+    c = cfg.load()
+    if event:
+        c.event(event)
+    if not c.public_url:
+        typer.echo("warning: [rating] public_url is not set in config.toml; printing paths only", err=True)
+    for name, tokens in sorted(friends.load().items()):
+        for ev, token in sorted(tokens.items()):
+            if (event is None or ev == event) and (alias is None or name == alias.capitalize()):
+                typer.echo(f"{name:10} {ev:10} {c.public_url}/e/{ev}/{token}")
+
+
 if __name__ == "__main__":
     app()

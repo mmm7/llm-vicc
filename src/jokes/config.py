@@ -33,6 +33,7 @@ class Config:
     conversations: int
     jokes_per_conversation: int
     batch_size: int
+    public_url: str
     events: dict[str, Event]
 
     def event(self, name: str) -> Event:
@@ -76,5 +77,6 @@ def load(path: Path = CONFIG_PATH) -> Config:
         conversations=conversations,
         jokes_per_conversation=jokes_per_conversation,
         batch_size=int(rating.get("batch_size", 5)),
+        public_url=str(rating.get("public_url", "")).rstrip("/"),
         events=events,
     )

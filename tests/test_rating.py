@@ -1,0 +1,110 @@
+"""Rating data must survive catalog changes. Everything runs on temporary files."""
+
+import sqlite3
+
+import pytest
+from typer.testing import CliRunner
+
+from jokes import annotations, cli, db, friends, rating
+
+TEXTS = ["Atoms make everything up.", "Atoms make everything up!", "A gummy bear.", "An impasta.", "A stick."]
+KEYS = [f"xmas-en/m{i}/0#1" for i in range(len(TEXTS))]
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    """A small catalog (jokes 1 = two identical replies, 3, 4, 5) and an empty rating.db."""
+    decisions = {"generations": {}, "groups": []}
+    log = {
+        f"xmas-en/m{i}/0": [{"line": i + 1, "ordinal": 1, "event": "xmas-en", "language": "en",
+                             "model": f"m{i}", "response": text}]
+        for i, text in enumerate(TEXTS)
+    }
+    monkeypatch.setattr(annotations, "load", lambda *a: decisions)
+    monkeypatch.setattr(db, "load_log", lambda: log)
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "jokes.db")
+    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(rating, "DB_PATH", tmp_path / "rating.db")
+    monkeypatch.setattr(friends, "PATH", tmp_path / "friends.json")
+    catalog = db.connect()
+    db.rebuild(catalog)
+    return catalog, rating.connect(), decisions
+
+
+def rows(conn):
+    return [tuple(r) for r in conn.execute("SELECT * FROM batch_jokes ORDER BY batch_id, position")]
+
+
+def current(catalog, conn, position):
+    row = conn.execute("SELECT * FROM batch_jokes WHERE position=?", (position,)).fetchone()
+    return rating.current_joke_id(catalog, "xmas-en", row)
+
+
+def test_snapshot_survives_rebuild_and_edit(world):
+    catalog, conn, decisions = world
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1, 3, 4])
+    before = rows(conn)
+    decisions["generations"][KEYS[2]] = {"text": "A gummy bear, edited."}
+    db.rebuild(catalog)
+    assert rows(conn) == before
+    assert before[1][5] == "A gummy bear."
+    assert current(catalog, conn, 2) == 3
+
+
+def test_excluding_the_shown_reply_follows_another_member(world):
+    catalog, conn, decisions = world
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1, 3, 4])
+    decisions["generations"][KEYS[0]] = {"excluded": True}
+    db.rebuild(catalog)
+    assert current(catalog, conn, 1) == 2  # the joke now carries its other member's id
+
+
+def test_merge_follows_the_new_joke(world):
+    catalog, conn, decisions = world
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1, 3, 4])
+    decisions["groups"].append([KEYS[3], KEYS[2]])
+    db.rebuild(catalog)
+    assert current(catalog, conn, 2) == current(catalog, conn, 3) == 3
+
+
+def test_fully_excluded_joke_keeps_its_row_but_maps_to_nothing(world):
+    catalog, conn, decisions = world
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [3, 4, 5])
+    decisions["generations"][KEYS[2]] = {"excluded": True}
+    db.rebuild(catalog)
+    assert len(rows(conn)) == 3
+    assert current(catalog, conn, 1) is None
+
+
+def test_bad_batches_leave_nothing_behind(world):
+    catalog, conn, _ = world
+    with pytest.raises(ValueError):
+        rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1, 999])
+    with pytest.raises(sqlite3.IntegrityError):
+        rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1, 1])
+    assert rows(conn) == []
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1])
+    with pytest.raises(sqlite3.IntegrityError):  # one open batch per friend and event
+        rating.assign_batch(conn, catalog, "Otter", "xmas-en", [3])
+
+
+def test_friends_cli(world):
+    catalog, conn, _ = world
+    run = lambda *args: CliRunner().invoke(cli.app, list(args))
+    assert run("friends", "add", "otter", "-e", "xmas-en").exit_code == 0
+    token = friends.load()["Otter"]["xmas-en"]
+    assert run("friends", "add", "Otter", "-e", "xmas-en", "-e", "xmas-de").exit_code == 0
+    assert friends.load()["Otter"]["xmas-en"] == token
+    assert run("friends", "add", "Robert", "-e", "xmas-en").exit_code != 0
+    assert run("friends", "add", "Fox", "-e", "nope").exit_code != 0
+    assert run("friends", "add", "-e", "xmas-hu").exit_code == 0  # random alias
+    assert len(friends.load()) == 2
+    assert run("friends", "sync").exit_code == 0
+    assert conn.execute("SELECT COUNT(*) FROM friends").fetchone()[0] == 3
+    assert f"/e/xmas-en/{token}" in run("links", "-e", "xmas-en").output
+
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1])
+    friends.save({})  # revoking links keeps what was rated
+    assert run("friends", "sync").exit_code == 0
+    assert conn.execute("SELECT COUNT(*) FROM friends").fetchone()[0] == 0
+    assert len(rows(conn)) == 1
