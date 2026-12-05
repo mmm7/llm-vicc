@@ -83,6 +83,8 @@ uv run jokes friends sync                        # activate (also revokes entrie
 uv run jokes links -e xmas-de                    # personal URLs; set [rating] public_url first
 ```
 
+`uv run jokes simulate [--casual] [--lambda X] [--exponent X]` runs fake friends over the real catalog to check how ratings spread; it writes nothing.
+
 The rating page itself is not built yet.
 
 ## Current state

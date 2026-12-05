@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from jokes import annotations, batching, db, rating
+from jokes import annotations, batching, db, rating, simulate
+from jokes.config import Event
 
 N = 23
 
@@ -200,3 +201,12 @@ def test_bad_submissions_are_rejected(world, alias, event, ranking, laughed):
     assert ratings(conn) == [(1, None, None), (2, None, None), (3, None, None)]
     assert batching.open_batch(conn, "Otter", "ev") == batch
     assert log_lines(conn) == []
+
+
+def test_simulation_rates_everything_and_writes_nothing(world, tmp_path):
+    catalog, _, _ = world
+    event = Event("ev", "en", "", "", 1.0, [], 1, 1)
+    before = sorted(p.name for p in tmp_path.iterdir())
+    result = simulate.run_once(catalog, event, raters=3, batch_size=5, seed=1, casual=False)
+    assert (result["jokes"], result["min"], result["max"]) == (N, 3, 3)
+    assert sorted(p.name for p in tmp_path.iterdir()) == before

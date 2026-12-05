@@ -10,7 +10,7 @@ from jokes.rating import assign_batch, current_joke_id
 
 MIN_BATCH = 3  # fewer jokes than this carry almost no ranking information
 POPULARITY_EXPONENT = 0.5  # priority ~ generations ** this
-DIVERSITY_LAMBDA = 0.5  # penalty per model shared with the jokes already picked
+DIVERSITY_LAMBDA = 2.0  # penalty per model shared with the jokes already picked
 
 
 def shown_jokes(conn: sqlite3.Connection, catalog: sqlite3.Connection, alias: str, event: str) -> set[int]:

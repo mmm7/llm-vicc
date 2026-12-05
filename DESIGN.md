@@ -80,18 +80,18 @@ The canonical text is the first id given to `merge`, otherwise the shortest word
 
 An LLM pass (proposing groups, classifying replies as joke / refusal / essay / nonsense, splitting multi-joke replies verbatim) was designed but not built; so far this is done by hand.
 
-## Rating system (database, friends and batch selection and submitting done; web not built)
+## Rating system (database, friends and batch logic done; web not built)
 
 - `jokes friends add [alias] -e <event> …` creates a friend with one random token per listed event and writes `data/friends.json`; without an alias it picks an unused animal. `jokes friends sync` loads the file into `rating.db`. `jokes links [--event xmas-hu]` prints the personal URLs (`/e/<event>/<token>`) to paste into the emails. The token is the identity; no login. Per-event tokens mean a leaked link affects one event only, and closing an event disables its links.
 - **Intro screen**, shown while the friend has no batches for that event (no extra flag or cookie; each event has its own, in its language). Its "OK, let's rate" button is a form **POST**, which creates the first batch, so mail scanners and link previews that only open the URL assign nothing. A "How does this work?" link on the rating page shows it again. A closed event shows "results revealed soon" instead. Content, briefly: AI models wrote the jokes and which one is secret until the reveal; drag from funniest to least funny, tick "😂" only if actually laughed; many jokes are bad or in broken language, rank them as they are; stop any time and return with the same link; ratings are stored under an animal alias and raters are anonymous in the report. German and Dutch texts need a native check.
 - The page shows a batch of 5 jokes. The friend drags them from funniest to least funny, can tick an optional **"😂 actually made me laugh"** per joke (an absolute signal; rankings are only relative), and submits. Then "Another batch?" or "Done". Model names are never shown.
 - **Batching** picks 5 unique jokes the friend hasn't been shown:
-  - *Priority* = `√(generations the joke represents) ÷ (ratings so far + 1)`, where "ratings so far" includes jokes waiting in open batches,, drawn by weighted random (not top-score), so jokes told by many models get proportionally more ratings (slightly: "atoms" ×8 gets ~2.8× a one-off).
-  - *Diversity*: after the first pick, each candidate is multiplied by `1 ÷ (1 + λ·overlap)` (`λ ≈ 0.5`), where overlap is the number of models it shares with jokes already chosen. A soft nudge towards batches with many different models.
+  - *Priority* = `√(generations the joke represents) ÷ (ratings so far + 1)`, where "ratings so far" includes jokes waiting in open batches,, drawn by weighted random (not top-score). The boost for often-told jokes is small: a single draw favours a joke told 8 times by ~2.8×, but "fewer ratings first" evens that out, and over a whole rating period jokes told 4+ times get only about 1.1× the ratings of one-offs (simulated).
+  - *Diversity*: after the first pick, each candidate is multiplied by `1 ÷ (1 + λ·overlap)` (`λ = 2`), where overlap is the number of models it shares with jokes already chosen. A soft nudge towards batches with many different models.
   - *Hard rules*: never a joke the friend has already been shown. Display order is shuffled at the end.
   - *Size*: 5; but with fewer than 10 unseen jokes left (and more than 5), half of them, rounded up (6 → 3 + 3), so no unrankable remainder is stranded.
   - With fewer than 3 eligible jokes left the friend is done (a batch that small carries almost no ranking information).
-  - `λ` and the exponent are tuned on simulated friends (rating spread, models per batch).
+  - `λ` = 2 and exponent 0.5 were chosen with `jokes simulate`: `λ` mixes models better without affecting coverage. With the expected raters (English and Hungarian 15–20, German 5–10, Dutch 3), practically no joke stays unrated with 5+ raters; German ratings will be thin (about 3 per joke with 5 raters).
 - **Per-friend cap**: `max_share_per_friend` (default 0.5; German 0.6, Dutch 1.0) of an event's unique jokes, so one enthusiastic rater doesn't dominate. It is a threshold, not a ceiling: a friend who has been shown fewer than `share × pool` jokes gets a **full batch**, even if that passes the cap. After that: "you've done your share, thank you!".
 - **A batch is saved when it is assigned, not when it is submitted.** The intro button, and later "Another batch?", creates a `batches` row (friend, joke ids, status `open`) in `rating.db`. Reloading, or opening the link on another device, returns the same open batch; a new batch is only created after the open one is submitted. The cap counts *assigned* jokes, so refreshing cannot be used to browse the pool. On submit the server checks that the ranking contains exactly the assigned jokes, and a batch can be submitted only once (re-posting is ignored).
 - **Coming back**: links are permanent and state is server-side; friends can return later and continue with their open batch or request the next one.
@@ -130,7 +130,7 @@ Work happens interactively, in small steps, stopping after each for review.
      - 5b-1: what a friend can still get (no repeats, cap, split remainders) — done
      - 5b-2: picking a batch (priority, diversity, `next_batch`) — done
      - 5b-3: submitting (ranks, laugh flags, validation, `ratings.jsonl`) — done
-     - 5b-4: simulated friends, to tune the exponent and `λ`
+     - 5b-4: simulated friends, to tune the exponent and `λ` — done
    - 5c: web page (intro screen, drag-to-rank, four languages, closed phase), local test with fake friends
    - 5d: deploy behind the proxy, backups
 6. **Rating period** (friends rate, event phase `rating`, then `closed`)

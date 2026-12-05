@@ -305,5 +305,34 @@ def links(
                 typer.echo(f"{name:10} {ev:10} {c.public_url}/e/{ev}/{token}")
 
 
+@app.command()
+def simulate(
+    event: Annotated[list[str] | None, typer.Option("--event", "-e")] = None,
+    raters: Annotated[list[int] | None, typer.Option("--raters", "-n", help="Repeatable.")] = None,
+    runs: Annotated[int, typer.Option(help="Random repetitions to average over.")] = 50,
+    casual: Annotated[bool, typer.Option("--casual", help="Friends stop after a random number of batches.")] = False,
+    lam: Annotated[float | None, typer.Option("--lambda", help="Try another diversity penalty.")] = None,
+    exponent: Annotated[float | None, typer.Option("--exponent", help="Try another popularity exponent.")] = None,
+) -> None:
+    """Simulate friends rating the real catalog, to tune batching. Writes nothing."""
+    from jokes import batching, simulate as sim
+
+    if lam is not None:
+        batching.DIVERSITY_LAMBDA = lam
+    if exponent is not None:
+        batching.POPULARITY_EXPONENT = exponent
+    c = cfg.load()
+    catalog = sim.load_catalog()
+    typer.echo(f"lambda={batching.DIVERSITY_LAMBDA} exponent={batching.POPULARITY_EXPONENT} "
+               f"runs={runs} {'casual' if casual else 'until the cap'}")
+    typer.echo(f"{'event':8} {'raters':>6} {'jokes':>5} {'batches':>7} {'ratings/joke: mean':>19} "
+               f"{'min':>4} {'max':>4} {'unrated':>7} {'popular':>7} {'clash%':>6}")
+    for e in [c.event(n) for n in event] if event else c.events.values():
+        for n in raters or [3, 5, 10]:
+            r = sim.simulate(catalog, e, n, c.batch_size, runs, casual)
+            typer.echo(f"{e.name:8} {n:6} {r['jokes']:5.0f} {r['batches']:7.1f} {r['mean']:19.1f} "
+                       f"{r['min']:4.1f} {r['max']:4.1f} {r['unrated']:7.1f} {r['popular']:7.2f} {r['clash']:6.0f}")
+
+
 if __name__ == "__main__":
     app()
