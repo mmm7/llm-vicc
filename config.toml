@@ -50,6 +50,7 @@ more_prompt = "One more!"
 language = "hu"
 first_prompt = "Mondj egy viccet!"
 more_prompt = "Még egyet!"
+max_share_per_friend = 0.35   # 5 batches of 5 (a tester found 7 too many); ~14 rankings per joke with 38 raters
 
 [events.xmas-de]
 language = "de"
