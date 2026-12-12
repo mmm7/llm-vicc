@@ -282,6 +282,8 @@ def friends_sync() -> None:
     """Load data/friends.json into data/rating.db (removed entries stop working)."""
     from jokes import friends, rating
 
+    if not friends.PATH.exists():  # an empty list would revoke everybody
+        raise SystemExit(f"No {friends.PATH}; refusing to sync (that would remove all links).")
     n = friends.sync(rating.connect(), friends.load())
     typer.echo(f"{n} links active → {rating.DB_PATH}")
 
@@ -318,7 +320,20 @@ def serve(
 
     if not db.DB_PATH.exists():
         raise SystemExit(f"No catalog at {db.DB_PATH}; run `uv run jokes clean`.")
-    uvicorn.run(create_app(cfg.load()), host=host, port=port)
+    # Behind the reverse proxies: trust their forwarding headers, and keep the personal links
+    # out of this process's access log.
+    uvicorn.run(create_app(cfg.load()), host=host, port=port, proxy_headers=True,
+                forwarded_allow_ips="*", access_log=False)
+
+
+@app.command()
+def backup(
+    keep: Annotated[int, typer.Option(help="How many copies to keep.")] = 48,
+) -> None:
+    """Copy rating.db and ratings.jsonl to data/backups (safe while the site runs)."""
+    from jokes import rating
+
+    typer.echo(f"{rating.backup(rating.connect(), keep)}")
 
 
 @app.command()

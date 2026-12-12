@@ -108,3 +108,26 @@ def test_friends_cli(world):
     assert run("friends", "sync").exit_code == 0
     assert conn.execute("SELECT COUNT(*) FROM friends").fetchone()[0] == 0
     assert len(rows(conn)) == 1
+
+
+def test_backup_is_consistent_and_pruned(world):
+    import json
+
+    catalog, conn, _ = world
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1, 3, 4])
+    rating.submit_batch(conn, "Otter", "xmas-en", 1, [4, 1, 3], {1})
+    first = rating.backup(conn, keep=2)
+    copy = sqlite3.connect(first)
+    assert copy.execute("SELECT COUNT(*) FROM batch_jokes WHERE rank IS NOT NULL").fetchone()[0] == 3
+    folder = first.parent
+    assert len(list(folder.glob("ratings-*.jsonl"))) == 1
+    assert json.loads(next(folder.glob("ratings-*.jsonl")).read_text().splitlines()[0])["alias"] == "Otter"
+    for stamp in ("20200101T000000Z", "20200102T000000Z"):  # two older copies
+        (folder / f"rating-{stamp}.db").write_bytes(b"")
+    rating.backup(conn, keep=2)
+    assert len(list(folder.glob("rating-*.db"))) == 2
+
+
+def test_sync_refuses_without_friends_file(world):
+    result = CliRunner().invoke(cli.app, ["friends", "sync"])
+    assert result.exit_code != 0 and "refusing" in result.output

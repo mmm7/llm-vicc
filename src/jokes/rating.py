@@ -155,3 +155,29 @@ def _log_submission(conn: sqlite3.Connection, batch_id: int) -> None:
     ]
     with Path(db_file).with_name(LOG_NAME).open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def backup(conn: sqlite3.Connection, keep: int = 48) -> Path:
+    """A consistent copy of rating.db (safe while the site is running) and of ratings.jsonl.
+
+    Goes to a `backups` folder next to the database; only the newest `keep` copies are kept.
+    """
+    import datetime
+    import shutil
+
+    db_file = Path(conn.execute("PRAGMA database_list").fetchone()["file"])
+    folder = db_file.parent / "backups"
+    folder.mkdir(exist_ok=True)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    target = folder / f"rating-{stamp}.db"
+    copy = sqlite3.connect(target)
+    with copy:
+        conn.backup(copy)
+    copy.close()
+    log = db_file.with_name(LOG_NAME)
+    if log.exists():
+        shutil.copy2(log, folder / f"ratings-{stamp}.jsonl")
+    for pattern in ("rating-*.db", "ratings-*.jsonl"):
+        for old in sorted(folder.glob(pattern))[:-keep]:
+            old.unlink()
+    return target
