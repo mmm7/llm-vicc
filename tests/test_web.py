@@ -104,3 +104,36 @@ def test_rating_until_done(site):
 def test_healthz(site):
     client, _ = site
     assert client.get("/healthz").json() == {"ok": True}
+
+
+def test_closed_event_accepts_nothing(site):
+    client, conn = site
+    form, ids = form_of(client.post(URL + "/next").text)
+    rating.set_closed(conn, "xmas-en", True)
+    assert "Rating is closed" in client.get(URL).text
+    assert "Rating is closed" in client.post(URL + "/submit", data=form).text
+    assert conn.execute("SELECT submitted_at FROM batches").fetchone()[0] is None  # not accepted
+    rating.set_closed(conn, "xmas-en", False)
+    assert 'name="batch_id"' in client.get(URL).text  # the open batch is still there
+
+
+def test_closed_event_assigns_no_new_batch(site):
+    client, conn = site
+    rating.set_closed(conn, "xmas-en", True)
+    assert "Rating is closed" in client.post(URL + "/next").text
+    assert count(conn, "batches") == 0
+
+
+def test_phase_cli(site, tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from jokes import cli
+
+    _, conn = site
+    monkeypatch.setattr(rating, "DB_PATH", tmp_path / "rating.db")
+    run = lambda *a: CliRunner().invoke(cli.app, list(a))
+    assert run("phase", "xmas-en", "closed").exit_code == 0
+    assert rating.is_closed(conn, "xmas-en") and not rating.is_closed(conn, "xmas-hu")
+    assert "closed" in run("phase").output
+    assert run("phase", "xmas-en", "bogus").exit_code != 0
+    assert run("phase", "xmas-en", "open").exit_code == 0 and not rating.is_closed(conn, "xmas-en")

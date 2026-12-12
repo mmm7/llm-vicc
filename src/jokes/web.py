@@ -90,6 +90,8 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
     def show(request: Request, event: str, token: str):
         with friend(event, token) as (conn, alias, ev), catalog() as cat:
             base = f"/e/{event}/{token}"
+            if rating.is_closed(conn, event):
+                return page(request, "closed.html", base=base)
             batch_id = batching.open_batch(conn, alias, event)
             if batch_id is not None:
                 return batch_page(request, conn, ev, token, batch_id)
@@ -99,7 +101,7 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
             if not started:
                 return page(request, "intro.html", base=base)
             _, size = batching.available(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
-            return page(request, "thanks.html", base=base, more=size > 0)
+            return page(request, "thanks.html" if size > 0 else "done.html", base=base)
 
     @app.get("/e/{event}/{token}/next")
     @app.get("/e/{event}/{token}/submit")
@@ -110,7 +112,8 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
     @app.post("/e/{event}/{token}/next")
     def next_(event: str, token: str):
         with friend(event, token) as (conn, alias, ev), catalog() as cat:
-            batching.next_batch(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
+            if not rating.is_closed(conn, event):
+                batching.next_batch(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
         return back(event, token)
 
     async def form_data(request: Request) -> FormData:
@@ -125,6 +128,8 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
                 laughed = {int(v) for v in form.getlist("laugh")}
             except (KeyError, ValueError):
                 raise HTTPException(400, "Malformed submission.")
+            if rating.is_closed(conn, event):
+                return back(event, token)  # shows the closing page; nothing is accepted any more
             batch = conn.execute(
                 "SELECT submitted_at FROM batches WHERE id=? AND alias=? AND event=?", (batch_id, alias, event)
             ).fetchone()

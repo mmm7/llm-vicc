@@ -84,6 +84,8 @@ uv run jokes friends sync                        # activate (also revokes entrie
 uv run jokes links -e xmas-de                    # personal URLs; set [rating] public_url first
 ```
 
+`uv run jokes phase xmas-en closed` (or `open`; no arguments lists all) closes an event: its links show a closing page and take no more rankings. It is stored in `rating.db`, so on the VM `docker exec vicc jokes phase xmas-en closed` works at once. A friend who has rated everything they will get sees a "done" page.
+
 `uv run jokes simulate [--casual] [--lambda X] [--exponent X]` runs fake friends over the real catalog to check how ratings spread; it writes nothing.
 
 ### Rating page

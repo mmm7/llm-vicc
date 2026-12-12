@@ -36,6 +36,12 @@ CREATE TABLE IF NOT EXISTS batches (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_batch ON batches (alias, event) WHERE submitted_at IS NULL;
 
+-- An event listed here is closed: its links show a closing page and accept nothing.
+CREATE TABLE IF NOT EXISTS closed_events (
+    event     TEXT PRIMARY KEY,
+    closed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
 CREATE TABLE IF NOT EXISTS batch_jokes (
     batch_id    INTEGER NOT NULL REFERENCES batches(id),
     position    INTEGER NOT NULL,          -- display order, 1..n
@@ -59,6 +65,18 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     return conn
+
+
+def is_closed(conn: sqlite3.Connection, event: str) -> bool:
+    return conn.execute("SELECT 1 FROM closed_events WHERE event=?", (event,)).fetchone() is not None
+
+
+def set_closed(conn: sqlite3.Connection, event: str, closed: bool) -> None:
+    with conn:
+        if closed:
+            conn.execute("INSERT OR IGNORE INTO closed_events (event) VALUES (?)", (event,))
+        else:
+            conn.execute("DELETE FROM closed_events WHERE event=?", (event,))
 
 
 def assign_batch(

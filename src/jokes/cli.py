@@ -306,6 +306,30 @@ def friends_sync() -> None:
     typer.echo(f"{n} links active → {rating.DB_PATH}")
 
 
+@app.command()
+def phase(
+    event: Annotated[str | None, typer.Argument(help="Event name; omitted = list all.")] = None,
+    state: Annotated[str | None, typer.Argument(help="open or closed.")] = None,
+) -> None:
+    """Show, or set, whether an event still takes ratings. Takes effect at once, no restart."""
+    from jokes import rating
+
+    c = cfg.load()
+    conn = rating.connect()
+    if event is None:
+        for name in c.events:
+            typer.echo(f"{name:10} {'closed' if rating.is_closed(conn, name) else 'open'}")
+        return
+    c.event(event)
+    if state is None:
+        typer.echo("closed" if rating.is_closed(conn, event) else "open")
+    elif state in ("open", "closed"):
+        rating.set_closed(conn, event, state == "closed")
+        typer.echo(f"{event}: {state}")
+    else:
+        raise SystemExit("State must be `open` or `closed`.")
+
+
 @app.command("reset-ratings")
 def reset_ratings(
     test_alias: Annotated[list[str], typer.Option("--test-alias", "-a", help="Friends whose batches are test data (repeatable).")],
