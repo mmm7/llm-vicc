@@ -84,6 +84,26 @@ uv run jokes friends sync                        # activate (also revokes entrie
 uv run jokes links -e xmas-de                    # personal URLs; set [rating] public_url first
 ```
 
+**Who is who.** Keep real names in `data/people.csv`: git-ignored, never deployed, so keep a private copy. One row per friend:
+
+```csv
+name,languages,alias,note
+Anna K.,hu en,,
+Hans,de,,
+```
+
+The header must be exactly these columns (`alias` left empty; the import fills it in and stops if the column is missing). `languages` lists every language they can rate, main one first (a `;`-separated file from Excel works too). Then:
+
+```sh
+uv run jokes friends import              # data/people.csv: gives each row an animal (written back) and a link per language
+uv run jokes friends sync                # activate
+uv run jokes links --csv data/people.csv             # per person: name, alias, a link per language
+uv run jokes links --csv data/people.csv --message   # a greeting per person in their main language
+uv run jokes links --csv data/people.csv -a fox      # just one
+```
+
+The import is all or nothing (it lists every problem in the file first), can be repeated safely (aliases and links never change) and never removes anybody: use `jokes friends remove` and delete the row. Someone who speaks two languages gets two links and the greeting says one is enough. The greetings are in `people.py`; edit them freely.
+
 `uv run jokes phase xmas-en closed` (or `open`; no arguments lists all) closes an event: its links show a closing page and take no more rankings. It is stored in `rating.db`, so on the VM `docker exec vicc jokes phase xmas-en closed` works at once. A friend who has rated everything they will get sees a "done" page.
 
 `uv run jokes simulate [--casual] [--lambda X] [--exponent X]` runs fake friends over the real catalog to check how ratings spread; it writes nothing.
@@ -144,7 +164,7 @@ Do this once, in this order, before the real links go out.
 
 1. **Last look at the jokes.** Review the jokes in all four events (`jokes show`, `jokes dupes`), including native-speaker comments. Fix, then `uv run jokes clean`, run the tests and commit. Once friends are rating, avoid changes.
 2. **Test the deployment end to end with a throwaway friend** (`jokes friends add -e xmas-en`, `scripts/deploy.sh <host>`, open the link on a phone, rank a batch, submit, reload).
-3. **Real friends only in `friends.json`.** Remove the test aliases with `jokes friends remove` (tokens of existing aliases never change, so remove and re-add one to get a new link). Add the real friends, then `uv run jokes links` and check each link is short and uses `https://vicc.50.hu`.
+3. **Real friends only in `friends.json`.** Remove the test aliases with `jokes friends remove` (tokens of existing aliases never change, so remove and re-add one to get a new link). Fill `data/people.csv`, run `jokes friends import` and `jokes friends sync`, then `uv run jokes links --csv data/people.csv --message` and check each link is short and uses `https://vicc.50.hu`.
 4. **Wipe the test ratings:** `scripts/reset-ratings.sh <host>` shows what would go, asks you to type the host name, then deletes batches, `ratings.jsonl` and `backups/` on the VM. It refuses if anybody except the test friends (`TEST_ALIASES`, default Otter) has a batch, so it cannot wipe real ratings. Locally: `uv run jokes reset-ratings -a Otter --yes`. (The command runs inside the container, so deploy once after pulling this change.)
 5. **Deploy** (`scripts/deploy.sh <host>`) and check `https://vicc.50.hu/healthz`.
 6. **Check the VM is clean:** `docker exec vicc python -c "import sqlite3; c=sqlite3.connect('/data/rating.db'); print([c.execute(f'select count(*) from {t}').fetchone()[0] for t in ('friends','batches','batch_jokes')])"` should print your number of links and `0, 0`.
@@ -218,6 +238,7 @@ All tracked in git unless noted. The repo stays private until the reveal.
 - `data/annotations.json`: manual decisions (exclusions, edits, moves, merge groups).
 - `data/jokes.db`: catalog (`generations`, `jokes`), rebuilt by `jokes clean`.
 - `data/friends.json`: animal aliases and their link tokens.
+- `data/people.csv` (git-ignored, **keep a private copy**): the only record of who is which animal.
 - `data/rating.db` (git-ignored, cannot be rebuilt, **back it up**): friends, batches, rankings. Each submission is also appended to the git-ignored `data/ratings.jsonl`.
 
 See `DESIGN.md` for how it works and what comes next.

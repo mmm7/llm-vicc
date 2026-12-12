@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -277,6 +278,31 @@ def friends_add(
     typer.echo("Run `uv run jokes friends sync` to activate the links.")
 
 
+@friends_app.command("import")
+def friends_import(
+    path: Annotated[Path, typer.Argument(help="Private who-is-who CSV: name, languages, alias, note.")] = Path("data/people.csv"),
+) -> None:
+    """Give each person in the CSV an alias and a link per language. Run `friends sync` afterwards."""
+    from jokes import friends, people
+
+    c = cfg.load()
+    data = friends.load()
+    try:
+        table = people.read(path)
+        by_lang = people.events_by_language(c)
+        warnings = people.import_people(table, data, by_lang)
+    except (ValueError, OSError) as e:
+        raise SystemExit(str(e))
+    friends.save(data)
+    people.write(path, table)
+    for w in warnings:
+        typer.echo(f"warning: {w}", err=True)
+    for row in table.rows:
+        typer.echo(f"{row['name']:20} {row['alias']:10} {' '.join(by_lang[l] for l in people.languages(row))}")
+    typer.echo(f"{len(table.rows)} people → {friends.PATH}; aliases written back to {path}")
+    typer.echo("Run `uv run jokes friends sync` to activate the links.")
+
+
 @friends_app.command("remove")
 def friends_remove(
     alias: Annotated[str, typer.Argument(help="Animal alias.")],
@@ -392,11 +418,29 @@ def reset_ratings(
 def links(
     event: Annotated[str | None, typer.Option("--event", "-e")] = None,
     alias: Annotated[str | None, typer.Option("--alias", "-a")] = None,
+    csv_path: Annotated[Path | None, typer.Option("--csv", help="Group by person, with names, from the who-is-who CSV.")] = None,
+    message: Annotated[bool, typer.Option("--message", help="With --csv: a ready greeting per person.")] = False,
 ) -> None:
     """Print the personal rating links, from data/friends.json."""
-    from jokes import friends
+    from jokes import friends, people
 
     c = cfg.load()
+    if csv_path:
+        if not c.public_url:
+            raise SystemExit("Set [rating] public_url in config.toml first.")
+        data, by_lang = friends.load(), people.events_by_language(c)
+        for row in people.read(csv_path).rows:
+            if alias and row.get("alias", "").lower() != alias.lower():
+                continue
+            found = people.links(row, data, by_lang, c.public_url)
+            if message:
+                typer.echo(people.greeting(row["name"], found) or f"# {row['name']}: no links yet, run `friends import`")
+                typer.echo("\n" + "-" * 60 + "\n")
+            else:
+                typer.echo(f"{row['name']} ({row.get('alias') or 'no alias yet'})")
+                for lang, url in found:
+                    typer.echo(f"  {lang}  {url or 'missing: run `friends import`'}")
+        return
     if event:
         c.event(event)
     if not c.public_url:

@@ -164,3 +164,66 @@ def test_reset_ratings(world):
     assert run("reset-ratings", "-a", "otter", "--yes").exit_code == 0
     assert rows(conn) == []
     assert not (path / "ratings.jsonl").exists() and not (path / "backups").exists()
+
+
+def test_import_people_and_links(world, tmp_path):
+    from jokes import people
+
+    run = lambda *args: CliRunner().invoke(cli.app, list(args))
+    csv_path = tmp_path / "people.csv"
+    csv_path.write_text("﻿Name;Languages;Alias;Note\nAnna K.;hu en;;x\nHans;de;;\nFox's friend;nl, hu;;\n", encoding="utf-8")
+    result = run("friends", "import", str(csv_path))
+    assert result.exit_code == 0, result.output
+    data = friends.load()
+    table = people.read(csv_path)  # aliases were written back; delimiter, BOM and note kept
+    assert table.delimiter == ";" and table.bom and table.fields == ["name", "languages", "alias", "note"]
+    aliases = [r["alias"] for r in table.rows]
+    assert len(set(aliases)) == 3 and set(aliases) == set(data)
+    assert set(data[aliases[0]]) == {"xmas-hu", "xmas-en"} and set(data[aliases[1]]) == {"xmas-de"}
+    assert set(data[aliases[2]]) == {"xmas-nl", "xmas-hu"}
+
+    before = (csv_path.read_text(encoding="utf-8"), dict(data))
+    assert run("friends", "import", str(csv_path)).exit_code == 0  # again: nothing changes
+    assert (csv_path.read_text(encoding="utf-8"), friends.load()) == before
+
+    csv_path.write_text(csv_path.read_text(encoding="utf-8") + "Eva;hu fr;;\n", encoding="utf-8")
+    bad = run("friends", "import", str(csv_path))
+    assert bad.exit_code != 0 and "'fr'" in bad.output and "Eva" in bad.output
+    assert friends.load() == before[1]  # all or nothing
+
+    out = run("links", "--csv", str(csv_path)).output  # the real config has the public_url
+    assert f"hu  https://vicc.50.hu/e/xmas-hu/{data[aliases[0]]['xmas-hu']}" in out
+    assert f"en  https://vicc.50.hu/e/xmas-en/{data[aliases[0]]['xmas-en']}" in out
+    assert "Eva (no alias yet)" in out and "missing" in out
+    assert "Szia Anna K.!" in run("links", "--csv", str(csv_path), "--message").output
+
+
+def test_import_needs_an_alias_column(world, tmp_path):
+    csv_path = tmp_path / "people.csv"
+    csv_path.write_text("name,languages\nAnna,hu\n", encoding="utf-8")
+    result = CliRunner().invoke(cli.app, ["friends", "import", str(csv_path)])
+    assert result.exit_code != 0 and "alias" in result.output
+    assert csv_path.read_text(encoding="utf-8") == "name,languages\nAnna,hu\n" and friends.load() == {}
+
+
+def test_import_rejects_duplicate_and_unknown_aliases(world, tmp_path):
+    from jokes import people
+
+    table = people.Table(
+        [{"name": "A", "languages": "en", "alias": "otter"}, {"name": "B", "languages": "en", "alias": "Otter"},
+         {"name": "C", "languages": "en", "alias": "Robert"}],
+        ["name", "languages", "alias"],
+    )
+    with pytest.raises(ValueError) as e:
+        people.import_people(table, {}, {"en": "xmas-en"})
+    assert "already used by A" in str(e.value) and "Robert" in str(e.value)
+
+
+def test_greeting_in_the_main_language():
+    from jokes import people
+
+    one = people.greeting("Anna", [("hu", "https://x/e/xmas-hu/t")])
+    assert one.startswith("Szia Anna!") and "https://x/e/xmas-hu/t" in one and "másik link" not in one
+    two = people.greeting("Anna", [("de", "https://x/d"), ("en", "https://x/e")])
+    assert two.startswith("Hallo Anna!") and "English: https://x/e" in two and "freiwillig" in two
+    assert people.greeting("Anna", [("hu", None)]) == ""

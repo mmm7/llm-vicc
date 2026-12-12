@@ -5,6 +5,8 @@ out/
 .env
 
 # Rating data: friends, personal links (credentials), rankings. Not rebuildable; back up separately.
+# Who is who: real names. Never commit, never deploy; keep a private copy.
+data/people.csv
 data/rating.db
 data/ratings.jsonl
 data/backups/
