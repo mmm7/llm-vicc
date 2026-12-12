@@ -36,7 +36,7 @@ jokes_per_conversation = 5   # first prompt + (N-1) follow-ups
 
 [rating]
 batch_size = 5
-public_url = ""              # where friends reach the rating page, e.g. "https://jokes.example.org"
+public_url = "https://vicc.50.hu"   # where friends reach the rating page
 max_share_per_friend = 0.5   # can be overridden per event
 
 # One section per event. Each event has exactly one language.
