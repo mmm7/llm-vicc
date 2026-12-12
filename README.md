@@ -94,6 +94,31 @@ uv run jokes serve --host 0.0.0.0     # reachable from a phone on the same netwo
 
 Open a path printed by `jokes links` on that address. So far the page is in English only (steps 5c-1 and 5c-2). Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
 
+## Deployment
+
+`vicc.50.hu`: an outer Apache terminates TLS and forwards to the VM's Apache (`scripts/vicc.conf`), which proxies to a container on `127.0.0.1:8544`.
+
+- **The image holds code only** (`Dockerfile`, `.dockerignore`). Nothing from `data/` goes in, because the catalog names the model behind every joke and `friends.json` holds everybody's personal link. The image can therefore be moved without worry, but the study data must not.
+- **The VM's data directory** (`/srv/vicc/data`, mounted at `/data`) holds `jokes.db` (read-only catalog), `config.toml`, `friends.json`, and what the site writes: `rating.db`, `ratings.jsonl`, `backups/`. `generations.jsonl` and `annotations.json` stay on your machine.
+- `JOKES_DATA_DIR` and `JOKES_CONFIG` point the code at it.
+- On start the container runs `jokes friends sync` (so adding or revoking a friend means: edit `friends.json`, run the deploy script) and then `jokes serve`.
+
+```sh
+scripts/deploy.sh <ssh-host>   # build, copy image + catalog + friends + config, restart, health check
+```
+
+It uses `docker save | ssh ... docker load`, so no registry is involved. `rating.db` and `ratings.jsonl` are never overwritten. A new image is tagged with the commit, and the previous one stays on the VM for rollback (`docker run` it with the old tag).
+
+On the VM, once:
+
+```sh
+sudo a2enmod proxy proxy_http headers   # and put scripts/vicc.conf in sites-available
+sudo systemctl reload apache2
+docker exec vicc jokes backup           # try it; then add to cron, e.g. hourly
+```
+
+`jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (the newest 48 are kept). Pull them off the VM now and then, e.g. `rsync -a <host>:/srv/vicc/data/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
+
 ## Current state
 
 | Event | Replies | Rateable | Unique jokes |

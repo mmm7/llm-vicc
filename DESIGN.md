@@ -149,7 +149,7 @@ Work happens interactively, in small steps, stopping after each for review.
      - 5c-2: the ranking interaction from the chosen mock (see "Ranking page"), tested on a phone — done
      - 5c-3: texts in four languages, "How does this work?", "done" and "closed" pages (German and Dutch need a native check)
      - 5c-4: `jokes phase` and `jokes status`, then a run-through with fake friends
-   - 5d: deploy as a Docker image (code only; `data/` is a mounted volume) behind the existing reverse proxy, set `public_url`, backups
+   - 5d: deployment — files done, not yet tried on the VM (see README, "Deployment")
 6. **Rating period** (friends rate, event phase `rating`, then `closed`)
 7. **Analysis**: simulated rankings first, then the real ones
 8. **The paper**: Typst template, then the final PDF at reveal time
