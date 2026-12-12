@@ -227,3 +227,8 @@ def test_greeting_in_the_main_language():
     two = people.greeting("Anna", [("de", "https://x/d"), ("en", "https://x/e")])
     assert two.startswith("Hallo Anna!") and "English: https://x/e" in two and "freiwillig" in two
     assert people.greeting("Anna", [("hu", None)]) == ""
+
+
+def test_animal_aliases_are_unique_capitalized_words():
+    assert len(friends.ANIMALS) == 100 and len(set(friends.ANIMALS)) == 100
+    assert all(a.isalpha() and a == a.capitalize() for a in friends.ANIMALS)

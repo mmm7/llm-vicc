@@ -18,7 +18,13 @@ PATH = DATA_DIR / "friends.json"
 ANIMALS = (
     "Otter Badger Hedgehog Fox Beaver Lynx Heron Owl Marmot Seal Puffin Raccoon Panda Koala Lemur "
     "Walrus Falcon Stork Squirrel Dolphin Penguin Moose Bison Ibex Gecko Toad Newt Magpie Raven Swan "
-    "Mole Stoat Weasel Hare Deer Boar Wolf Bear Crane Pelican"
+    "Mole Stoat Weasel Hare Deer Boar Wolf Bear Crane Pelican "
+    "Alpaca Armadillo Capybara Cheetah Chinchilla Coyote Dormouse Ferret Finch Flamingo "
+    "Gazelle Giraffe Goose Iguana Jackal Kiwi Lark Llama Manatee Meerkat "
+    "Narwhal Ocelot Okapi Osprey Quokka Tapir Tortoise Wombat Yak Zebra "
+    "Aardvark Albatross Anteater Axolotl Bonobo Buffalo Caracal Chameleon Cockatoo Dingo "
+    "Egret Emu Gannet Gibbon Hamster Hyena Ibis Jaguar Kestrel Kingfisher "
+    "Lemming Mongoose Muskrat Orca Oryx Pangolin Puma Sloth Starling Wallaby"
 ).split()
 
 
