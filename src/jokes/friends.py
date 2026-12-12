@@ -1,7 +1,8 @@
 """Who may rate: data/friends.json, `{"<alias>": {"<event>": "<token>"}}`.
 
-Tracked in git. Aliases are animals, never real names; the admin keeps the who-is-who
-note elsewhere. Each token is one friend's personal link to one event.
+Git-ignored (the tokens are credentials) but deployed. Aliases are animals, never real names;
+the who-is-who is data/people.csv, from which `jokes friends import` fills this file.
+Each token is one friend's personal link to one event.
 """
 
 from __future__ import annotations

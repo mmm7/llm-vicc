@@ -232,12 +232,12 @@ From reading the replies; notes for the paper, not measurements. German and Dutc
 
 ## Data
 
-All tracked in git unless noted. The repo stays private until the reveal.
+All tracked in git unless noted. The repo stays private until the reveal; since the tokens and names are git-ignored, it can be published afterwards.
 
 - `data/generations.jsonl`: append-only log of every reply.
 - `data/annotations.json`: manual decisions (exclusions, edits, moves, merge groups).
 - `data/jokes.db`: catalog (`generations`, `jokes`), rebuilt by `jokes clean`.
-- `data/friends.json`: animal aliases and their link tokens.
+- `data/friends.json` (git-ignored, **keep a private copy**): animal aliases and their link tokens, i.e. everybody's credentials. It is copied to the VM by the deploy script, and every `rating.db` backup holds the same tokens in its `friends` table.
 - `data/people.csv` (git-ignored, **keep a private copy**): the only record of who is which animal.
 - `data/rating.db` (git-ignored, cannot be rebuilt, **back it up**): friends, batches, rankings. Each submission is also appended to the git-ignored `data/ratings.jsonl`.
 
