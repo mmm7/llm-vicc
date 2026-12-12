@@ -434,7 +434,7 @@ def links(
                 continue
             found = people.links(row, data, by_lang, c.public_url)
             if message:
-                typer.echo(people.greeting(row["name"], found) or f"# {row['name']}: no links yet, run `friends import`")
+                typer.echo(people.greeting(row["name"], row.get("alias", ""), found) or f"# {row['name']}: no links yet, run `friends import`")
                 typer.echo("\n" + "-" * 60 + "\n")
             else:
                 typer.echo(f"{row['name']} ({row.get('alias') or 'no alias yet'})")

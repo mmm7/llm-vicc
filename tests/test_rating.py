@@ -227,11 +227,13 @@ def test_import_rejects_duplicate_and_unknown_aliases(world, tmp_path):
 def test_greeting_in_the_main_language():
     from jokes import people
 
-    one = people.greeting("Anna", [("hu", "https://x/e/xmas-hu/t")])
-    assert one.startswith("Szia Anna!") and "https://x/e/xmas-hu/t" in one and "másik link" not in one
-    two = people.greeting("Anna", [("de", "https://x/d"), ("en", "https://x/e")])
-    assert two.startswith("Hallo Anna!") and "English: https://x/e" in two and "freiwillig" in two
-    assert people.greeting("Anna", [("hu", None)]) == ""
+    one = people.greeting("Anna", "Fox", [("hu", "https://x/e/xmas-hu/t")])
+    assert one.startswith("Szia Anna!") and "másik link" not in one
+    assert "\n\nhttps://x/e/xmas-hu/t\n\n" in one and "Fox néven szerepelsz" in one
+    two = people.greeting("Anna", "Fox", [("de", "https://x/d"), ("en", "https://x/e")])
+    assert two.startswith("Hallo Anna!") and "\n\nDeutsch: https://x/d\nEnglish: https://x/e\n\n" in two
+    assert "erscheinst du als Fox" in two and "freiwillig" in two
+    assert people.greeting("Anna", "Fox", [("hu", None)]) == ""
 
 
 def test_animal_aliases_are_unique_capitalized_words():

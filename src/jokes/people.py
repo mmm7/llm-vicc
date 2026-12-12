@@ -120,32 +120,40 @@ def links(row: dict[str, str], data: dict, by_lang: dict[str, str], public_url: 
     ]
 
 
-# A greeting in the friend's main language; edit freely.
+# A greeting in the friend's main language, to copy and paste; edit freely. The links stand
+# alone between blank lines, so they are easy to tap, and the alias lets everybody find
+# themselves in the report.
 GREETINGS = {
     "en": (
         "Hi {name}! I'm running a small double-blind study: AI models wrote jokes, and friends rank them "
         "without knowing which model wrote what. A batch of 5 jokes takes a few minutes; you can stop any "
-        "time and come back with the same link. The link is personal, please don't share it:\n{links}\n"
+        "time and come back with the same link. The link is personal, please don't share it:\n\n{links}\n\n"
+        "In the report you'll appear as {alias}, so you can find yourself there. "
         "The results come out at Christmas."
     ),
     "hu": (
         "Szia {name}! Egy kis dupla vak vizsgálatot csinálok: mesterséges intelligencia modellek írtak "
         "vicceket, és a barátaim sorba rakják őket anélkül, hogy tudnák, melyik modell melyiket írta. "
         "Egy ötös csomag pár perc; bármikor abbahagyhatod, és ugyanazzal a linkkel folytathatod. "
-        "A link személyes, kérlek ne oszd meg:\n{links}\nAz eredmények karácsonykor derülnek ki."
+        "A link személyes, kérlek ne oszd meg:\n\n{links}\n\n"
+        "A beszámolóban {alias} néven szerepelsz majd, így megtalálhatod magad. "
+        "Az eredmények karácsonykor derülnek ki."
     ),
     "de": (
         "Hallo {name}! Ich führe eine kleine Doppelblindstudie durch: KI-Modelle haben Witze geschrieben, "
         "und Freunde bringen sie in eine Reihenfolge, ohne zu wissen, welches Modell welchen Witz "
         "geschrieben hat. Ein Paket mit 5 Witzen dauert ein paar Minuten; du kannst jederzeit aufhören und "
-        "mit demselben Link weitermachen. Der Link ist persönlich, bitte gib ihn nicht weiter:\n{links}\n"
+        "mit demselben Link weitermachen. Der Link ist persönlich, bitte gib ihn nicht weiter:\n\n{links}\n\n"
+        "Im Bericht erscheinst du als {alias}, so kannst du dich dort wiederfinden. "
         "Die Ergebnisse gibt es an Weihnachten."
     ),
     "nl": (
         "Hoi {name}! Ik doe een klein dubbelblind onderzoek: AI-modellen hebben grappen geschreven en "
         "vrienden zetten ze op volgorde zonder te weten welk model welke grap schreef. Een pakketje van 5 "
         "grappen kost een paar minuten; je kunt altijd stoppen en met dezelfde link verdergaan. "
-        "De link is persoonlijk, deel hem alsjeblieft niet:\n{links}\nDe resultaten volgen met Kerst."
+        "De link is persoonlijk, deel hem alsjeblieft niet:\n\n{links}\n\n"
+        "In het verslag kom je voor als {alias}, zodat je jezelf kunt terugvinden. "
+        "De resultaten volgen met Kerst."
     ),
 }
 OPTIONAL = {
@@ -157,7 +165,7 @@ OPTIONAL = {
 LANGUAGE_NAMES = {"en": "English", "hu": "Magyar", "de": "Deutsch", "nl": "Nederlands"}
 
 
-def greeting(name: str, found: list[tuple[str, str | None]]) -> str:
+def greeting(name: str, alias: str, found: list[tuple[str, str | None]]) -> str:
     """The message for one person, in their main language; "" if they have no link yet."""
     ready = [(lang, url) for lang, url in found if url]
     if not ready:
@@ -165,7 +173,7 @@ def greeting(name: str, found: list[tuple[str, str | None]]) -> str:
     main = ready[0][0]
     if len(ready) == 1:
         block = ready[0][1]
-    else:
+    else:  # one link per line, each with its language
         block = "\n".join(f"{LANGUAGE_NAMES.get(lang, lang)}: {url}" for lang, url in ready)
-    text = GREETINGS.get(main, GREETINGS["en"]).format(name=name, links=block)
+    text = GREETINGS.get(main, GREETINGS["en"]).format(name=name, alias=alias, links=block)
     return text + (f" {OPTIONAL.get(main, OPTIONAL['en'])}" if len(ready) > 1 else "")
