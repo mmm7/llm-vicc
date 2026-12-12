@@ -78,6 +78,10 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
     def back(event: str, token: str) -> RedirectResponse:
         return RedirectResponse(f"/e/{event}/{token}", status_code=303, headers=HEADERS)
 
+    @app.get("/")
+    def home(request: Request):
+        return page(request, "home.html")
+
     @app.get("/healthz")
     def healthz():
         """Both databases open and have their tables; for the container's health check."""

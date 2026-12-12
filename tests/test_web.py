@@ -137,3 +137,10 @@ def test_phase_cli(site, tmp_path, monkeypatch):
     assert "closed" in run("phase").output
     assert run("phase", "xmas-en", "bogus").exit_code != 0
     assert run("phase", "xmas-en", "open").exit_code == 0 and not rating.is_closed(conn, "xmas-en")
+
+
+def test_main_page(site):
+    client, _ = site
+    response = client.get("/")
+    assert response.status_code == 200 and "ask for a rating link" in response.text
+    assert "@" not in response.text  # no contact details
