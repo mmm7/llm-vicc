@@ -78,6 +78,14 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
     def back(event: str, token: str) -> RedirectResponse:
         return RedirectResponse(f"/e/{event}/{token}", status_code=303, headers=HEADERS)
 
+    @app.get("/healthz")
+    def healthz():
+        """Both databases open and have their tables; for the container's health check."""
+        with catalog() as cat:
+            cat.execute("SELECT COUNT(*) FROM jokes").fetchone()
+        rating.connect(rating_path).execute("SELECT COUNT(*) FROM friends").fetchone()
+        return {"ok": True}
+
     @app.get("/e/{event}/{token}")
     def show(request: Request, event: str, token: str):
         with friend(event, token) as (conn, alias, ev), catalog() as cat:

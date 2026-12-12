@@ -99,3 +99,8 @@ def test_rating_until_done(site):
         if "Another batch" in html:
             html = client.post(URL + "/next").text
     assert "done your share" in html
+
+
+def test_healthz(site):
+    client, _ = site
+    assert client.get("/healthz").json() == {"ok": True}
