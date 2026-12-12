@@ -8,8 +8,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG_PATH = ROOT / "config.toml"
-DATA_DIR = ROOT / "data"
+# The container sets these: code in the image, everything else in a mounted directory.
+CONFIG_PATH = Path(os.environ.get("JOKES_CONFIG") or ROOT / "config.toml")
+DATA_DIR = Path(os.environ.get("JOKES_DATA_DIR") or ROOT / "data")
 
 
 @dataclass(frozen=True)
