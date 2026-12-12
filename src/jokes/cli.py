@@ -307,6 +307,46 @@ def friends_sync() -> None:
 
 
 @app.command()
+def status(
+    event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Only these events (repeatable).")] = None,
+    jokes_: Annotated[bool, typer.Option("--jokes", help="Also list the rankings per joke, fewest first.")] = False,
+    brief: Annotated[bool, typer.Option("--brief", help="No per-friend table.")] = False,
+) -> None:
+    """How the rating is going: friends, batches and rankings per joke. Read-only."""
+    import sqlite3
+
+    from jokes import db, rating, status as st
+
+    c = cfg.load()
+    if not db.DB_PATH.exists():
+        raise SystemExit(f"No catalog at {db.DB_PATH}.")
+    catalog = sqlite3.connect(f"{db.DB_PATH.resolve().as_uri()}?mode=ro", uri=True)
+    catalog.row_factory = sqlite3.Row
+    conn = rating.connect()
+    for name in event or list(c.events):
+        ev = c.event(name)
+        s = st.event_status(conn, catalog, ev, rating.is_closed(conn, name), c.batch_size)
+        n = len(s["friends"])
+        typer.echo(f"\n{name}  {'CLOSED' if s['closed'] else 'open'}  {s['pool']} jokes, cap {s['cap']:.0%}")
+        typer.echo(f"  friends:  {n} with links   " + ", ".join(f"{k} {v}" for k, v in sorted(s["states"].items())))
+        typer.echo(f"  batches:  {s['submitted']} submitted, {s['open']} open")
+        typer.echo(
+            f"  rankings per joke: min {s['min']}, median {s['median']:g}, max {s['max']};"
+            f" {s['unrated']} with none, {s['thin']} with fewer than {st.FEW}"
+        )
+        if not brief and s["friends"]:
+            typer.echo(f"  {'friend':12}{'state':13}{'batches':>8}{'seen':>6}{'share':>7}  last ranking (UTC)")
+            for f in s["friends"]:
+                when = f["open_since"] and f"open since {f['open_since']}" or f["last"] or ""
+                typer.echo(f"  {f['alias']:12}{f['state']:13}{f['batches']:>8}{f['seen']:>6}{f['share']:>7.0%}  {when}")
+        if jokes_:
+            typer.echo(f"  {'joke':>6}{'ranked':>8}{'open':>6}  text")
+            texts = {r[0]: r[1] for r in catalog.execute("SELECT id, canonical_text FROM jokes WHERE event=?", (name,))}
+            for joke_id, ranked, opened in sorted(s["jokes"], key=lambda t: (t[1], t[0])):
+                typer.echo(f"  {joke_id:>6}{ranked:>8}{opened:>6}  {' '.join(texts[joke_id].split())[:60]}")
+
+
+@app.command()
 def phase(
     event: Annotated[str | None, typer.Argument(help="Event name; omitted = list all.")] = None,
     state: Annotated[str | None, typer.Argument(help="open or closed.")] = None,

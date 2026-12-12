@@ -122,6 +122,22 @@ docker exec vicc jokes backup           # try it; then add to cron, e.g. hourly
 
 `jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (the newest 48 are kept). Pull them off the VM now and then, e.g. `rsync -a <host>:/srv/vicc/data/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
 
+### Day to day on the VM
+
+Everything runs inside the container, against the live data:
+
+```sh
+docker exec vicc jokes status                 # per event: friends, batches, rankings per joke
+docker exec vicc jokes status -e xmas-hu --jokes   # also every joke, fewest rankings first
+docker exec vicc jokes status --brief         # no per-friend table
+docker exec vicc jokes phase                  # which events are open or closed
+docker exec vicc jokes phase xmas-nl closed   # close one (open reopens); effective at once
+docker exec vicc jokes backup                 # also what cron runs
+docker logs --tail 50 vicc                    # startup (friend sync) and errors; requests are not logged
+```
+
+`status` is read-only and safe at any time. A friend's state is one of: `not started`, `rating` (has an open batch), `paused` (more to rate, no open batch), `done` (nothing more to give them, as the site decides it) or `revoked` (batches exist, but the link was removed). `seen` counts the jokes assigned to them, including an open batch, and `share` is that as a part of the pool, which is what the cap compares. "Fewer than 3" counts jokes with fewer than 3 submitted rankings.
+
 ### Pre-release cleanup
 
 Do this once, in this order, before the real links go out.

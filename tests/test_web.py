@@ -157,20 +157,53 @@ def test_every_language_has_the_same_texts():
         assert all(texts[k] for k in texts), lang
 
 
-@pytest.mark.parametrize("event,lang,expected", [("xmas-hu", "hu", "Értékelj vicceket"), ("xmas-de", "de", "Bewerte ein paar Witze"), ("xmas-nl", "nl", "Beoordeel een paar grappen")])
-def test_pages_speak_the_events_language(tmp_path, event, lang, expected):
+@pytest.mark.parametrize("event,lang", [("xmas-hu", "hu"), ("xmas-de", "de"), ("xmas-nl", "nl")])
+def test_pages_speak_the_events_language(tmp_path, event, lang):
     path = tmp_path / "rating.db"
     conn = rating.connect(path)
     friends.sync(conn, {"Otter": {event: "secret"}})
     client = TestClient(create_app(load(), rating_path=path))
     url = f"/e/{event}/secret"
     intro = client.get(url)
-    assert f'<html lang="{lang}">' in intro.text and expected in intro.text
-    batch = client.post(url + "/next").text
     from jokes.texts import TEXTS
 
+    assert f'<html lang="{lang}">' in intro.text and TEXTS[lang]["intro_title"] in intro.text
+    batch = client.post(url + "/next").text
     assert TEXTS[lang]["marker_top"] in batch and TEXTS[lang]["how_title"] in batch
     assert "Funniest" not in batch and "▲ collapse" not in batch and "Collapse all" not in batch
     form, ids = form_of(batch)
     form[f"rank_{ids[1]}"] = "1"
     assert TEXTS[lang]["error_incomplete"] in client.post(url + "/submit", data=form).text
+
+
+def test_status_follows_the_rating(site, tmp_path, monkeypatch):
+    import sqlite3
+
+    from typer.testing import CliRunner
+
+    from jokes import cli, db, status
+
+    client, conn = site
+    friends.sync(conn, {"Otter": {"xmas-en": "secret"}, "Fox": {"xmas-en": "other"}})
+    event = load().events["xmas-en"]
+
+    def get():
+        catalog = sqlite3.connect(f"{db.DB_PATH.resolve().as_uri()}?mode=ro", uri=True)
+        catalog.row_factory = sqlite3.Row
+        return status.event_status(conn, catalog, event, False, 5)
+
+    s = get()
+    assert s["pool"] == 33 and s["states"] == {"not started": 2} and s["unrated"] == 33
+    form, ids = form_of(client.post(URL + "/next").text)
+    s = get()
+    assert s["states"] == {"not started": 1, "rating": 1} and s["open"] == 1 and s["submitted"] == 0
+    client.post(URL + "/submit", data=form)
+    s = get()
+    otter = next(f for f in s["friends"] if f["alias"] == "Otter")
+    assert otter["state"] == "paused" and otter["batches"] == 1 and otter["seen"] == 5
+    assert s["submitted"] == 1 and s["unrated"] == 28 and s["max"] == 1
+
+    monkeypatch.setattr(rating, "DB_PATH", tmp_path / "rating.db")
+    result = CliRunner().invoke(cli.app, ["status", "-e", "xmas-en", "--jokes"])
+    assert result.exit_code == 0, result.output
+    assert "Otter" in result.output and "33 jokes" in result.output and "ranked" in result.output
