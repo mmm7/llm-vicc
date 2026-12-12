@@ -1,25 +1,29 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>Which one is funniest?</h1>
-<p class="hint">Drag the grip on the left, or use ▲ ▼, to put the jokes in order: <b>funniest on top</b>. Collapse long ones to make sorting easier.</p>
-<noscript><p class="error">Ranking needs JavaScript. Please enable it and reload.</p></noscript>
+<h1>{{ t.batch_title }}</h1>
+<p class="hint">{{ t.batch_hint|safe }}</p>
+<details class="how"><summary>{{ t.how_title }}</summary>
+  <ul>{% for line in t.intro_list %}<li>{{ line }}</li>{% endfor %}</ul>
+</details>
+<noscript><p class="error">{{ t.noscript }}</p></noscript>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <form method="post" action="{{ base }}/submit">
   <input type="hidden" name="batch_id" value="{{ batch_id }}">
-  <div class="marker">▲ Funniest ▲</div>
-  <div id="list">
+  <div class="marker">{{ t.marker_top }}</div>
+  <div id="list" data-collapse="{{ t.collapse }}" data-expand="{{ t.expand }}"
+       data-collapse-all="{{ t.collapse_all }}" data-expand-all="{{ t.expand_all }}">
     {% for joke in jokes %}
     <div class="card">
       <input type="hidden" name="rank_{{ joke.joke_id }}" value="">
       <div class="handle">
-        <button type="button" class="mv up" aria-label="Move up">▲</button>
+        <button type="button" class="mv up" aria-label="{{ t.move_up }}">▲</button>
         <div class="grip"><span>⠿</span><b class="pos">{{ loop.index }}</b></div>
-        <button type="button" class="mv down" aria-label="Move down">▼</button>
+        <button type="button" class="mv down" aria-label="{{ t.move_down }}">▼</button>
       </div>
       <div class="body">
         <div class="top">
-          <label class="laugh"><input type="checkbox" name="laugh" value="{{ joke.joke_id }}" {% if laughed and joke.joke_id in laughed %}checked{% endif %}>😂 made me laugh</label>
-          <button type="button" class="toggle" aria-expanded="true">▲ collapse</button>
+          <label class="laugh"><input type="checkbox" name="laugh" value="{{ joke.joke_id }}" {% if laughed and joke.joke_id in laughed %}checked{% endif %}>{{ t.laugh }}</label>
+          <button type="button" class="toggle" aria-expanded="true">{{ t.collapse }}</button>
         </div>
         <div class="text">{{ joke.shown_text }}</div>
         <div class="preview">{{ joke.shown_text.split()|join(' ') }}</div>
@@ -27,17 +31,17 @@
     </div>
     {% endfor %}
   </div>
-  <div class="marker bottom-end">▼ Least funny ▼</div>
+  <div class="marker bottom-end">{{ t.marker_bottom }}</div>
   <div class="bar"><div>
-    <button type="button" class="link" id="all">Collapse all</button>
-    <button type="button" class="primary" id="submit" disabled>Submit ranking</button>
+    <button type="button" class="link" id="all">{{ t.collapse_all }}</button>
+    <button type="button" class="primary" id="submit" disabled>{{ t.submit }}</button>
   </div></div>
   <dialog id="confirm">
-    <h2>Are you sure?</h2>
-    <p>Funniest on top. You can't change the ranking after submitting.</p>
+    <h2>{{ t.confirm_title }}</h2>
+    <p>{{ t.confirm_text }}</p>
     <div class="actions">
-      <button type="button" class="link" id="back">Keep sorting</button>
-      <button type="submit" class="primary" id="yes">Yes, submit</button>
+      <button type="button" class="link" id="back">{{ t.keep_sorting }}</button>
+      <button type="submit" class="primary" id="yes">{{ t.confirm_yes }}</button>
     </div>
   </dialog>
 </form>

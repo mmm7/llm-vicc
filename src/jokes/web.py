@@ -20,6 +20,7 @@ from starlette.datastructures import FormData
 
 from jokes import batching, db, rating
 from jokes.config import Config, Event
+from jokes.texts import TEXTS
 
 TEMPLATES = Jinja2Templates(directory=Path(__file__).with_name("templates"))
 STATIC = Path(__file__).with_name("static")
@@ -65,7 +66,8 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
         finally:
             conn.close()
 
-    def page(request: Request, name: str, status: int = 200, **context):
+    def page(request: Request, name: str, status: int = 200, lang: str = "en", **context):
+        context |= {"lang": lang, "t": TEXTS[lang]}
         return TEMPLATES.TemplateResponse(request, name, context, status_code=status, headers=HEADERS)
 
     def batch_page(request, conn, ev: Event, token: str, batch_id: int, **context):
@@ -73,7 +75,7 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
             "SELECT joke_id, shown_text FROM batch_jokes WHERE batch_id=? ORDER BY position", (batch_id,)
         ).fetchall()
         base = f"/e/{ev.name}/{token}"
-        return page(request, "batch.html", base=base, batch_id=batch_id, jokes=jokes, **context)
+        return page(request, "batch.html", lang=ev.language, base=base, batch_id=batch_id, jokes=jokes, **context)
 
     def back(event: str, token: str) -> RedirectResponse:
         return RedirectResponse(f"/e/{event}/{token}", status_code=303, headers=HEADERS)
@@ -95,7 +97,7 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
         with friend(event, token) as (conn, alias, ev), catalog() as cat:
             base = f"/e/{event}/{token}"
             if rating.is_closed(conn, event):
-                return page(request, "closed.html", base=base)
+                return page(request, "closed.html", lang=ev.language, base=base)
             batch_id = batching.open_batch(conn, alias, event)
             if batch_id is not None:
                 return batch_page(request, conn, ev, token, batch_id)
@@ -103,9 +105,9 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
                 "SELECT 1 FROM batches WHERE alias=? AND event=?", (alias, event)
             ).fetchone()
             if not started:
-                return page(request, "intro.html", base=base)
+                return page(request, "intro.html", lang=ev.language, base=base)
             _, size = batching.available(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
-            return page(request, "thanks.html" if size > 0 else "done.html", base=base)
+            return page(request, "thanks.html" if size > 0 else "done.html", lang=ev.language, base=base)
 
     @app.get("/e/{event}/{token}/next")
     @app.get("/e/{event}/{token}/submit")
@@ -144,7 +146,7 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
                 if set(ranks) != ids or sorted(ranks.values()) != list(range(1, len(ids) + 1)):
                     return batch_page(
                         request, conn, ev, token, batch_id, status=422, laughed=laughed,
-                        error="That ranking did not arrive complete. Please order the jokes and submit again.",
+                        error=TEXTS[ev.language]["error_incomplete"],
                     )
                 try:
                     rating.submit_batch(conn, alias, event, batch_id, sorted(ranks, key=ranks.get), laughed)

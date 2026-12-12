@@ -1,13 +1,8 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>Rate some jokes</h1>
+<h1>{{ t.intro_title }}</h1>
 <ul>
-  <li>AI models wrote these jokes. Which model wrote which stays secret until the reveal.</li>
-  <li>Put each batch in order, funniest on top: drag the jokes, or use ▲ ▼.</li>
-  <li>Tick "😂 made me laugh" only if you actually laughed.</li>
-  <li>Many jokes are bad or in broken language. Rank them as they are.</li>
-  <li>Stop any time and come back with the same link.</li>
-  <li>Ratings are stored under an animal alias; raters are anonymous in the report.</li>
-</ul>
-<form method="post" action="{{ base }}/next"><button class="primary">OK, let's rate</button></form>
+  {% for line in t.intro_list %}<li>{{ line }}</li>
+  {% endfor %}</ul>
+<form method="post" action="{{ base }}/next"><button class="primary">{{ t.intro_button }}</button></form>
 {% endblock %}

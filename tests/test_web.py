@@ -144,3 +144,33 @@ def test_main_page(site):
     response = client.get("/")
     assert response.status_code == 200 and "ask for a rating link" in response.text
     assert "@" not in response.text  # no contact details
+
+
+def test_every_language_has_the_same_texts():
+    from jokes.texts import TEXTS
+
+    config = load()
+    assert {ev.language for ev in config.events.values()} <= set(TEXTS)
+    for lang, texts in TEXTS.items():
+        assert texts.keys() == TEXTS["en"].keys(), lang
+        assert len(texts["intro_list"]) == len(TEXTS["en"]["intro_list"]), lang
+        assert all(texts[k] for k in texts), lang
+
+
+@pytest.mark.parametrize("event,lang,expected", [("xmas-hu", "hu", "Értékelj vicceket"), ("xmas-de", "de", "Bewerte ein paar Witze"), ("xmas-nl", "nl", "Beoordeel een paar grappen")])
+def test_pages_speak_the_events_language(tmp_path, event, lang, expected):
+    path = tmp_path / "rating.db"
+    conn = rating.connect(path)
+    friends.sync(conn, {"Otter": {event: "secret"}})
+    client = TestClient(create_app(load(), rating_path=path))
+    url = f"/e/{event}/secret"
+    intro = client.get(url)
+    assert f'<html lang="{lang}">' in intro.text and expected in intro.text
+    batch = client.post(url + "/next").text
+    from jokes.texts import TEXTS
+
+    assert TEXTS[lang]["marker_top"] in batch and TEXTS[lang]["how_title"] in batch
+    assert "Funniest" not in batch and "▲ collapse" not in batch and "Collapse all" not in batch
+    form, ids = form_of(batch)
+    form[f"rank_{ids[1]}"] = "1"
+    assert TEXTS[lang]["error_incomplete"] in client.post(url + "/submit", data=form).text

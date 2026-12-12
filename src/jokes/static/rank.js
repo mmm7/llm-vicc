@@ -2,6 +2,7 @@
 // hidden rank_<joke id> inputs, which is what the server reads. See DESIGN.md, "Ranking page".
 'use strict';
 const list = document.getElementById('list');
+const words = list.dataset;  // the page's texts, in the friend's language
 const cards = () => [...list.children];
 const all = document.getElementById('all');
 const submit = document.getElementById('submit');
@@ -17,11 +18,11 @@ function renumber() {
 function setClosed(card, closed) {
   card.classList.toggle('closed', closed);
   const toggle = card.querySelector('.toggle');
-  toggle.textContent = closed ? '▼ expand' : '▲ collapse';
+  toggle.textContent = closed ? words.expand : words.collapse;
   toggle.setAttribute('aria-expanded', String(!closed));
 }
 function syncAll() {
-  all.textContent = list.querySelector('.card:not(.closed)') ? 'Collapse all' : 'Expand all';
+  all.textContent = list.querySelector('.card:not(.closed)') ? words.collapseAll : words.expandAll;
 }
 function move(button) {
   const card = button.closest('.card');

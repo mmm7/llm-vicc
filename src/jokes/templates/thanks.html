@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>Thank you! 🎉</h1>
-<p>Your ranking is saved.</p>
-<form method="post" action="{{ base }}/next"><button class="primary">Another batch</button></form>
-<p>Or just close the page. Your link keeps working.</p>
+<h1>{{ t.thanks_title }}</h1>
+<p>{{ t.thanks_saved }}</p>
+<form method="post" action="{{ base }}/next"><button class="primary">{{ t.another_batch }}</button></form>
+<p>{{ t.thanks_close }}</p>
 {% endblock %}
