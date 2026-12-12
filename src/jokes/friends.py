@@ -50,6 +50,26 @@ def add(data: dict, events: list[str], alias: str | None = None) -> str:
     return alias
 
 
+def remove(data: dict, alias: str, events: list[str] | None = None) -> list[str]:
+    """Drop a friend, or only some of their events (the friend goes when none are left).
+
+    Returns the events removed. Ratings already made stay in rating.db.
+    """
+    alias = alias.capitalize()
+    if alias not in data:
+        raise ValueError(f"No friend {alias!r} in {PATH.name}.")
+    tokens = data[alias]
+    gone = sorted(tokens) if not events else list(events)
+    unknown = [e for e in gone if e not in tokens]
+    if unknown:
+        raise ValueError(f"{alias} has no link for: {', '.join(unknown)}")
+    for e in gone:
+        del tokens[e]
+    if not tokens:
+        del data[alias]
+    return gone
+
+
 def sync(conn: sqlite3.Connection, data: dict) -> int:
     """Make rating.db's friends table equal to friends.json. Batches are not touched."""
     rows = [(token, alias, event) for alias, tokens in data.items() for event, token in tokens.items()]

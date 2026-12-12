@@ -277,6 +277,24 @@ def friends_add(
     typer.echo("Run `uv run jokes friends sync` to activate the links.")
 
 
+@friends_app.command("remove")
+def friends_remove(
+    alias: Annotated[str, typer.Argument(help="Animal alias.")],
+    event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Only these events (repeatable).")] = None,
+) -> None:
+    """Remove a friend, or some of their links, from friends.json. Run `friends sync` afterwards."""
+    from jokes import friends
+
+    data = friends.load()
+    try:
+        gone = friends.remove(data, alias, event)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    friends.save(data)
+    typer.echo(f"{alias.capitalize()}: removed {', '.join(gone)} → {friends.PATH}")
+    typer.echo("Run `uv run jokes friends sync` to revoke the links.")
+
+
 @friends_app.command("sync")
 def friends_sync() -> None:
     """Load data/friends.json into data/rating.db (removed entries stop working)."""
@@ -286,6 +304,24 @@ def friends_sync() -> None:
         raise SystemExit(f"No {friends.PATH}; refusing to sync (that would remove all links).")
     n = friends.sync(rating.connect(), friends.load())
     typer.echo(f"{n} links active → {rating.DB_PATH}")
+
+
+@app.command("reset-ratings")
+def reset_ratings(
+    test_alias: Annotated[list[str], typer.Option("--test-alias", "-a", help="Friends whose batches are test data (repeatable).")],
+    yes: Annotated[bool, typer.Option("--yes", help="Really delete. Without it only reports.")] = False,
+) -> None:
+    """Wipe test ratings (batches, ratings.jsonl, backups). Refuses if anybody else has batches."""
+    from jokes import rating
+
+    conn = rating.connect()
+    try:
+        counts = rating.reset(conn, {a.capitalize() for a in test_alias}, dry_run=not yes)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    total = sum(counts.values())
+    typer.echo(f"{total} batches ({', '.join(f'{a}: {n}' for a, n in sorted(counts.items())) or 'none'}) in {rating.DB_PATH}")
+    typer.echo("Deleted, with ratings.jsonl and backups." if yes else "Nothing deleted; add --yes to delete.")
 
 
 @app.command()

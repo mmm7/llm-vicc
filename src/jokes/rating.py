@@ -181,3 +181,27 @@ def backup(conn: sqlite3.Connection, keep: int = 48) -> Path:
         for old in sorted(folder.glob(pattern))[:-keep]:
             old.unlink()
     return target
+
+
+def reset(conn: sqlite3.Connection, test_aliases: set[str], dry_run: bool = True) -> dict[str, int]:
+    """Delete all batches and rankings, but only if they all belong to the given test friends.
+
+    Returns the number of batches per alias. Raises ValueError, and deletes nothing, if anybody
+    else has a batch. Also removes ratings.jsonl and backups/ next to the database.
+    """
+    import shutil
+
+    per_alias = {r["alias"]: r["n"] for r in conn.execute("SELECT alias, COUNT(*) n FROM batches GROUP BY alias")}
+    others = sorted(set(per_alias) - test_aliases)
+    if others:
+        raise ValueError(f"Refusing: {', '.join(others)} also has batches, which look real.")
+    if not dry_run:
+        with conn:
+            conn.execute("DELETE FROM batch_jokes")
+            conn.execute("DELETE FROM batches")
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE name='sqlite_sequence'").fetchone():
+                conn.execute("DELETE FROM sqlite_sequence WHERE name IN ('batches', 'batch_jokes')")
+        db_file = Path(conn.execute("PRAGMA database_list").fetchone()["file"])
+        db_file.with_name(LOG_NAME).unlink(missing_ok=True)
+        shutil.rmtree(db_file.parent / "backups", ignore_errors=True)
+    return per_alias

@@ -131,3 +131,36 @@ def test_backup_is_consistent_and_pruned(world):
 def test_sync_refuses_without_friends_file(world):
     result = CliRunner().invoke(cli.app, ["friends", "sync"])
     assert result.exit_code != 0 and "refusing" in result.output
+
+
+def test_friends_remove():
+    data = {"Otter": {"xmas-en": "a", "xmas-hu": "b"}, "Fox": {"xmas-en": "c"}}
+    assert friends.remove(data, "otter", ["xmas-hu"]) == ["xmas-hu"]
+    assert data["Otter"] == {"xmas-en": "a"}
+    assert friends.remove(data, "Otter") == ["xmas-en"]
+    assert "Otter" not in data and "Fox" in data
+    with pytest.raises(ValueError):
+        friends.remove(data, "Otter")
+    with pytest.raises(ValueError):
+        friends.remove(data, "Fox", ["xmas-nl"])
+    assert data["Fox"] == {"xmas-en": "c"}
+
+
+def test_reset_ratings(world):
+    catalog, conn, _ = world
+    run = lambda *args: CliRunner().invoke(cli.app, list(args))
+    rating.assign_batch(conn, catalog, "Otter", "xmas-en", [1, 3, 4])
+    rating.submit_batch(conn, "Otter", "xmas-en", 1, [4, 1, 3], {1})
+    rating.assign_batch(conn, catalog, "Fox", "xmas-en", [1])
+    path = rating.DB_PATH.parent
+    rating.backup(conn)
+    assert run("reset-ratings", "-a", "Otter", "--yes").exit_code != 0  # Fox's batch looks real
+    assert len(rows(conn)) == 4 and (path / "ratings.jsonl").exists()
+    conn.execute("DELETE FROM batch_jokes WHERE batch_id=2")
+    conn.execute("DELETE FROM batches WHERE id=2")
+    conn.commit()
+    assert "Nothing deleted" in run("reset-ratings", "-a", "otter").output
+    assert len(rows(conn)) == 3
+    assert run("reset-ratings", "-a", "otter", "--yes").exit_code == 0
+    assert rows(conn) == []
+    assert not (path / "ratings.jsonl").exists() and not (path / "backups").exists()

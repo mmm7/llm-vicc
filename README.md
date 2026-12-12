@@ -79,6 +79,7 @@ Identical texts merge automatically. `dupes` and `merge` take *joke* ids.
 ```sh
 uv run jokes friends add -e xmas-hu -e xmas-en   # new friend, random animal alias
 uv run jokes friends add Otter -e xmas-de        # another event for Otter; old links keep working
+uv run jokes friends remove Otter [-e xmas-de]   # drop a friend (or only some links); ratings already made stay
 uv run jokes friends sync                        # activate (also revokes entries removed from the file)
 uv run jokes links -e xmas-de                    # personal URLs; set [rating] public_url first
 ```
@@ -118,6 +119,19 @@ docker exec vicc jokes backup           # try it; then add to cron, e.g. hourly
 ```
 
 `jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (the newest 48 are kept). Pull them off the VM now and then, e.g. `rsync -a <host>:/srv/vicc/data/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
+
+### Pre-release cleanup
+
+Do this once, in this order, before the real links go out.
+
+1. **Last look at the jokes.** Review the jokes in all four events (`jokes show`, `jokes dupes`), including native-speaker comments. Fix, then `uv run jokes clean`, run the tests and commit. Once friends are rating, avoid changes.
+2. **Test the deployment end to end with a throwaway friend** (`jokes friends add -e xmas-en`, `scripts/deploy.sh <host>`, open the link on a phone, rank a batch, submit, reload).
+3. **Real friends only in `friends.json`.** Remove the test aliases with `jokes friends remove` (tokens of existing aliases never change, so remove and re-add one to get a new link). Add the real friends, then `uv run jokes links` and check each link is short and uses `https://vicc.50.hu`.
+4. **Wipe the test ratings:** `scripts/reset-ratings.sh <host>` shows what would go, asks you to type the host name, then deletes batches, `ratings.jsonl` and `backups/` on the VM. It refuses if anybody except the test friends (`TEST_ALIASES`, default Otter) has a batch, so it cannot wipe real ratings. Locally: `uv run jokes reset-ratings -a Otter --yes`. (The command runs inside the container, so deploy once after pulling this change.)
+5. **Deploy** (`scripts/deploy.sh <host>`) and check `https://vicc.50.hu/healthz`.
+6. **Check the VM is clean:** `docker exec vicc python -c "import sqlite3; c=sqlite3.connect('/data/rating.db'); print([c.execute(f'select count(*) from {t}').fetchone()[0] for t in ('friends','batches','batch_jokes')])"` should print your number of links and `0, 0`.
+7. **Set up backups** (hourly cron `docker exec vicc jokes backup`) and make sure you can copy `backups/` off the VM.
+8. **Tell the friends** how it works and that the links are personal. The repo stays private until the reveal.
 
 ## Current state
 
