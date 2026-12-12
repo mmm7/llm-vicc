@@ -472,7 +472,7 @@ def serve(
 
 @app.command()
 def backup(
-    keep: Annotated[int, typer.Option(help="How many copies to keep.")] = 48,
+    keep: Annotated[int | None, typer.Option(min=1, help="Keep only the newest N copies (default: keep all).")] = None,
 ) -> None:
     """Copy rating.db and ratings.jsonl to data/backups (safe while the site runs)."""
     from jokes import rating

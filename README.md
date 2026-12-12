@@ -140,7 +140,7 @@ sudo systemctl reload apache2
 docker exec vicc jokes backup           # try it; then add to cron, e.g. hourly
 ```
 
-`jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (the newest 48 are kept). Pull them off the VM now and then, e.g. `rsync -a <host>:/srv/vicc/data/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
+`jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (all are kept; `--keep N` keeps only the newest N). Pull them off the VM now and then, e.g. `rsync -a <host>:/srv/vicc/data/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
 
 ### Day to day on the VM
 

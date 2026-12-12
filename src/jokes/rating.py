@@ -175,14 +175,17 @@ def _log_submission(conn: sqlite3.Connection, batch_id: int) -> None:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-def backup(conn: sqlite3.Connection, keep: int = 48) -> Path:
+def backup(conn: sqlite3.Connection, keep: int | None = None) -> Path:
     """A consistent copy of rating.db (safe while the site is running) and of ratings.jsonl.
 
-    Goes to a `backups` folder next to the database; only the newest `keep` copies are kept.
+    Goes to a `backups` folder next to the database. All copies are kept, unless `keep` says to
+    keep only the newest that many.
     """
     import datetime
     import shutil
 
+    if keep is not None and keep < 1:
+        raise ValueError("keep must be at least 1, or None to keep everything")
     db_file = Path(conn.execute("PRAGMA database_list").fetchone()["file"])
     folder = db_file.parent / "backups"
     folder.mkdir(exist_ok=True)
@@ -195,9 +198,10 @@ def backup(conn: sqlite3.Connection, keep: int = 48) -> Path:
     log = db_file.with_name(LOG_NAME)
     if log.exists():
         shutil.copy2(log, folder / f"ratings-{stamp}.jsonl")
-    for pattern in ("rating-*.db", "ratings-*.jsonl"):
-        for old in sorted(folder.glob(pattern))[:-keep]:
-            old.unlink()
+    if keep is not None:
+        for pattern in ("rating-*.db", "ratings-*.jsonl"):
+            for old in sorted(folder.glob(pattern))[: max(0, len(list(folder.glob(pattern))) - keep)]:
+                old.unlink()
     return target
 
 

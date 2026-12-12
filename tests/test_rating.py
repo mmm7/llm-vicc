@@ -126,6 +126,11 @@ def test_backup_is_consistent_and_pruned(world):
         (folder / f"rating-{stamp}.db").write_bytes(b"")
     rating.backup(conn, keep=2)
     assert len(list(folder.glob("rating-*.db"))) == 2
+    (folder / "rating-20200103T000000Z.db").write_bytes(b"")  # a third old copy
+    with pytest.raises(ValueError):
+        rating.backup(conn, keep=0)
+    rating.backup(conn)  # by default nothing is deleted
+    assert len(list(folder.glob("rating-*.db"))) == 3
 
 
 def test_sync_refuses_without_friends_file(world):
