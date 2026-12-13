@@ -59,6 +59,33 @@ def available(
     return unseen, size
 
 
+def progress(
+    conn: sqlite3.Connection,
+    catalog: sqlite3.Connection,
+    alias: str,
+    event: str,
+    max_share: float,
+    batch_size: int,
+) -> tuple[int, int]:
+    """(batches the friend has been given, batches they will have been given in total).
+
+    Plays `available` forward: batch sizes depend only on counts, so the total is exact
+    unless the catalog changes meanwhile.
+    """
+    pool = {r[0] for r in catalog.execute("SELECT id FROM jokes WHERE event=?", (event,))}
+    seen = len(shown_jokes(conn, catalog, alias, event) & pool)
+    left = len(pool) - seen
+    given = conn.execute("SELECT COUNT(*) FROM batches WHERE alias=? AND event=?", (alias, event)).fetchone()[0]
+    total = given
+    while True:
+        size = next_size(left, batch_size)
+        if size < MIN_BATCH or seen >= max_share * len(pool):
+            return given, total
+        total += 1
+        seen += size
+        left -= size
+
+
 def times_assigned(conn: sqlite3.Connection, catalog: sqlite3.Connection, event: str) -> Counter[int]:
     """How often each joke was handed to anyone: submitted ratings plus open batches."""
     rows = conn.execute(

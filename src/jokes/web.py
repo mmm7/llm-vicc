@@ -75,7 +75,14 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
             "SELECT joke_id, shown_text FROM batch_jokes WHERE batch_id=? ORDER BY position", (batch_id,)
         ).fetchall()
         base = f"/e/{ev.name}/{token}"
-        return page(request, "batch.html", lang=ev.language, base=base, batch_id=batch_id, jokes=jokes, **context)
+        alias = conn.execute("SELECT alias FROM batches WHERE id=?", (batch_id,)).fetchone()[0]
+        with catalog() as cat:
+            number, total = batching.progress(conn, cat, alias, ev.name, ev.max_share_per_friend, config.batch_size)
+        progress = TEXTS[ev.language]["progress"].format(n=number, total=total)
+        return page(
+            request, "batch.html", lang=ev.language, base=base, batch_id=batch_id, jokes=jokes,
+            progress=progress, **context,
+        )
 
     def back(event: str, token: str) -> RedirectResponse:
         return RedirectResponse(f"/e/{event}/{token}", status_code=303, headers=HEADERS)

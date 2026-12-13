@@ -207,3 +207,25 @@ def test_status_follows_the_rating(site, tmp_path, monkeypatch):
     result = CliRunner().invoke(cli.app, ["status", "-e", "xmas-en", "--jokes"])
     assert result.exit_code == 0, result.output
     assert "Otter" in result.output and "33 jokes" in result.output and "ranked" in result.output
+
+
+def test_progress_counts_batches_and_the_total_never_moves(site):
+    client, _ = site
+    html = client.post(URL + "/next").text
+    seen = []
+    while 'name="batch_id"' in html:
+        seen.append(re.search(r'class="progress">([^<]*)<', html)[1])
+        html = client.post(URL + "/submit", data=form_of(html)[0]).text
+        if "Another batch" in html:
+            html = client.post(URL + "/next").text
+    total = len(seen)
+    assert seen == [f"Page {n} of {total}" for n in range(1, total + 1)]
+    assert total == 4  # xmas-en: 33 jokes, cap 0.5
+
+
+def test_progress_is_in_the_events_language(tmp_path):
+    path = tmp_path / "rating.db"
+    conn = rating.connect(path)
+    friends.sync(conn, {"Otter": {"xmas-hu": "secret"}})
+    html = TestClient(create_app(load(), rating_path=path)).post("/e/xmas-hu/secret/next").text
+    assert re.search(r'class="progress">Oldal: 1 / 5<', html)  # xmas-hu: cap 0.35
