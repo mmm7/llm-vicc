@@ -2,6 +2,7 @@
 {% block body %}
 <h1>{{ t.thanks_title }}</h1>
 <p>{{ t.thanks_saved }}</p>
+<p class="progress">{{ progress }}</p>
 <form method="post" action="{{ base }}/next"><button class="primary">{{ t.another_batch }}</button></form>
 <p>{{ t.thanks_close }}</p>
 {% endblock %}

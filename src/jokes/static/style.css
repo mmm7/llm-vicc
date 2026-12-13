@@ -4,7 +4,8 @@ body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.45 system-u
 main { max-width:520px; margin:0 auto; padding:16px 14px 100px; }
 h1 { font-size:20px; margin:4px 0 2px; }
 .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
-.progress { color:var(--muted); font-size:14px; margin:-6px 0 8px; }
+.progress { color:var(--muted); font-size:14px; margin:0 0 8px; }
+h1 + .progress { margin-top:-6px; }
 .error { color:var(--accent); font-weight:600; }
 .how { margin:0 0 14px; color:var(--muted); font-size:15px; }
 .how summary { cursor:pointer; padding:4px 0; }

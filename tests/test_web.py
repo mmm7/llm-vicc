@@ -229,3 +229,10 @@ def test_progress_is_in_the_events_language(tmp_path):
     friends.sync(conn, {"Otter": {"xmas-hu": "secret"}})
     html = TestClient(create_app(load(), rating_path=path)).post("/e/xmas-hu/secret/next").text
     assert re.search(r'class="progress">Oldal: 1 / 5<', html)  # xmas-hu: cap 0.35
+
+
+def test_thanks_page_shows_how_many_pages_are_done(site):
+    client, _ = site
+    html = client.post(URL + "/next").text
+    html = client.post(URL + "/submit", data=form_of(html)[0]).text
+    assert re.search(r'class="progress">1 of 4 pages done<', html)

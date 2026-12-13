@@ -114,7 +114,11 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
             if not started:
                 return page(request, "intro.html", lang=ev.language, base=base)
             _, size = batching.available(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
-            return page(request, "thanks.html" if size > 0 else "done.html", lang=ev.language, base=base)
+            if size == 0:
+                return page(request, "done.html", lang=ev.language, base=base)
+            done, total = batching.progress(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
+            progress = TEXTS[ev.language]["progress_done"].format(n=done, total=total)
+            return page(request, "thanks.html", lang=ev.language, base=base, progress=progress)
 
     @app.get("/e/{event}/{token}/next")
     @app.get("/e/{event}/{token}/submit")
