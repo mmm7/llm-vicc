@@ -57,7 +57,7 @@ uv run jokes move 921 922 -e xmas-hu     # rate in another event's pool (--undo)
 
 These commands take *generation* ids, as printed by `show`.
 
-- `clean` is mechanical. It strips reasoning, chatty intros and outros, explanations of the joke, labels such as `**Joke:**` / `**Witz:**`, asides, markdown bold/italics, wrapping quotes and trailing emoji (rules for English, Hungarian, German and Dutch).
+- `clean` is mechanical. It strips reasoning, chatty intros and outros, explanations of the joke, labels such as `**Joke:**` / `**Witz:**`, asides, markdown bold/italics, wrapping quotes and trailing emoji (rules for English, Hungarian, German, Dutch and Czech).
 - It never decides whether something is a joke. `exclude`, `edit` and `move` do; they are saved in `data/annotations.json` by stable key and survive rebuilds.
 - After changing a rule in `clean.py`, diff the `cleaned` column before and after (copy `data/jokes.db` first), so that good texts don't change.
 - Flags (`refusal`, `long`, `loop`, `short`, `empty`) are hints only.
@@ -179,6 +179,7 @@ Do this once, in this order, before the real links go out.
 | `xmas-hu` | 85 + 5 moved in | 69 | 67 |
 | `xmas-de` | 24 | 24 | 23 |
 | `xmas-nl` | 24 | 23 | 21 |
+| `xmas-cs` | 28 | 27 | 26 |
 
 (`xmas-en`'s 5 non-rateable replies are the ones moved to `xmas-hu`.)
 
@@ -192,9 +193,9 @@ Do this once, in this order, before the real links go out.
 | `gpt-oss-20b` | OpenAI | all | thinks first |
 | `gemma3-27b` | Google | en, hu | no longer served |
 | `gemma4-31b` | Google | all | thinks first |
-| `deepseek-r1-32b` | DeepSeek | en, hu | thinks first; slow; Qwen-based distill |
+| `deepseek-r1-32b` | DeepSeek | en, hu, cs | thinks first; slow; Qwen-based distill |
 | `llama3.1-8b` | Meta | all | |
-| `llama3.2-3b` | Meta | en, hu | the underdog |
+| `llama3.2-3b` | Meta | en, hu, cs | the underdog |
 | `mistral-small-24b` | Mistral | all | |
 | `phi4-14b` | Microsoft | all | |
 | `olmo2-13b` | AI2 | en, hu | English-centric |
@@ -206,11 +207,11 @@ Do this once, in this order, before the real links go out.
 | `eurollm-22b` | UTTER project | all | EU languages; community GGUF |
 | `qwen-hun-27b` | community | en, hu | Hungarian fine-tune of Qwen; thinks first |
 
-English and Hungarian have 5 jokes per model. German and Dutch have 3 jokes from 8 models, because fewer raters are expected. Weak and small models stay in on purpose: they make a "does size matter?" figure and a multilingual robustness section possible. Generic aliases (`chat-default`, …) are avoided because they hide the model.
+English and Hungarian have 5 jokes per model. German and Dutch have 3 jokes from 8 models, and Czech 3 jokes from 10, because fewer raters are expected. Weak and small models stay in on purpose: they make a "does size matter?" figure and a multilingual robustness section possible. Generic aliases (`chat-default`, …) are avoided because they hide the model.
 
 ## Findings so far
 
-From reading the replies; notes for the paper, not measurements. German and Dutch were judged without a native speaker.
+From reading the replies; notes for the paper, not measurements. German, Dutch and Czech were judged without a native speaker.
 
 **English**
 - The same stock jokes everywhere (scarecrow, impasta, atoms): 80 replies, 33 unique jokes.
@@ -227,6 +228,10 @@ From reading the replies; notes for the paper, not measurements. German and Dutc
 - `gemma4-31b` looks strongest.
 - `mistral-small-24b` told the same Dutch joke three times; `phi4-14b` once wrote an essay about the Dutch prompt.
 - `llama3.1-8b` is mostly incoherent.
+
+**Czech**
+- `gemma4-31b` and `qwen3.8-27B` write recognizable jokes; many others are in broken Czech. `llama3.2-3b` is close to nonsense.
+- `mistral-small-24b` told one long, muddled story; its second request timed out twice, so it has one reply instead of three.
 
 **Decisions:** weak jokes stay in, because failing to be funny is what is measured. Refusals and clear non-jokes are excluded but still count as failures. A few oddities are kept for fun. Edits only cut or pick text; they don't fix grammar.
 

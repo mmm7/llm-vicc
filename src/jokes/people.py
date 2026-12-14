@@ -155,14 +155,22 @@ GREETINGS = {
         "In het verslag kom je voor als {alias}, zodat je jezelf kunt terugvinden. "
         "De resultaten volgen met Kerst."
     ),
+    "cs": (
+        "Ahoj {name}! Dělám malou dvojitě zaslepenou studii: modely umělé inteligence napsaly vtipy a "
+        "přátelé je řadí, aniž by věděli, který model napsal který. Sada pěti vtipů zabere pár minut; "
+        "kdykoli můžeš přestat a stejným odkazem pokračovat. Odkaz je osobní, prosím nesdílej ho:\n\n{links}\n\n"
+        "V reportu budeš vystupovat jako {alias}, takže se tam najdeš. "
+        "Výsledky přijdou o Vánocích."
+    ),
 }
 OPTIONAL = {
     "en": "One language is enough; the other link is optional.",
     "hu": "Elég az egyik nyelv; a másik link nem kötelező.",
     "de": "Eine Sprache genügt; der andere Link ist freiwillig.",
     "nl": "Eén taal is genoeg; de andere link is optioneel.",
+    "cs": "Stačí jeden jazyk; druhý odkaz je dobrovolný.",
 }
-LANGUAGE_NAMES = {"en": "English", "hu": "Magyar", "de": "Deutsch", "nl": "Nederlands"}
+LANGUAGE_NAMES = {"en": "English", "hu": "Magyar", "de": "Deutsch", "nl": "Nederlands", "cs": "Čeština"}
 
 
 def greeting(name: str, alias: str, found: list[tuple[str, str | None]]) -> str:

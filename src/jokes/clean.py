@@ -15,15 +15,17 @@ from jokes.text import strip_think
 
 # --- patterns ---------------------------------------------------------------
 
-LABEL = re.compile(r"^\*\*(joke|vicc|válasz|answer|witz|mopje|mop|nog een)\s*:?\*\*\s*:?\s*", re.IGNORECASE)
+LABEL = re.compile(r"^\*\*(joke|vicc|válasz|answer|witz|mopje|mop|nog een|vtip)\s*:?\*\*\s*:?\s*", re.IGNORECASE)
 QA_LABEL = re.compile(r"(?m)^\*\*(frage|antwort|vraag|antwoord)\s*:\*\*[ \t]*", re.IGNORECASE)
+PLAIN_LABEL = re.compile(r"^vtip\s*:\s*", re.IGNORECASE)  # llama3.2, without bold
 ASIDE = re.compile(r"^\(.*\)$", re.DOTALL)  # "(wait for it...)"
 
 INTRO = re.compile(
     r"^(sure|of course|certainly|absolutely|alright|all right|okay|oh|you are|here|"
     r"hát|persze|rendben|oké|íme|itt|természetesen|szívesen|jöjjön|na jó|nem gond|"
     r"nagyszer|találom|közelgő|egy (másik )?vicc|aztán|rögtön|szia|kérek|tessék|tudom|"
-    r"klar|alles klar|gerne|natürlich|natuurlijk|zeker|vooruit|nog eentje|ga je mee)\b",
+    r"klar|alles klar|gerne|natürlich|natuurlijk|zeker|vooruit|nog eentje|ga je mee|"
+    r"tady|zde|samozřejmě|jistě|dobře|ano|mám jeden)\b",
     re.IGNORECASE,
 )
 
@@ -32,7 +34,8 @@ OUTRO = re.compile(
     r"seriously though|how's that|vicces volt|nem vicces|remember|keep in mind|"
     r"it's always|stay safe|ha szeretnél|ha van|ha valamilyen|would you|do you want|szólj|"
     r"ich hoffe|viel spaß|soll ich|möchtest du|oder möchtest|oder soll|hat er dir|hilft dir|noch einen(?=\?)|"
-    r"ik hoop|hopelijk|wil je|nog een(?=[?,])|als je (wilt|nog|meer)|of een andere|of eentje)\b"
+    r"ik hoop|hopelijk|wil je|nog een(?=[?,])|als je (wilt|nog|meer)|of een andere|of eentje|"
+    r"chceš|chcete|jak (se ti|se vám|je tento)|doufám|snad se|pokud (chcete|chceš|máte|máš)|už ti stačí)\b"
     r"|^[\W_]+$",  # emoji / punctuation only
     re.IGNORECASE,
 )
@@ -40,7 +43,7 @@ OUTRO = re.compile(
 # A first paragraph ending in ":" that talks about the joke itself ("Itt egy vicc:", "Here's another:").
 INTRO_COLON = re.compile(
     r"\b(joke|jokes|one|another|here|vicc\w*|egyet|újabb|ilyen|itt|íme|klasszikus|"
-    r"witz\w*|ist einer|noch einer|der nächste|mop|mopje|klassieker|er nog een)\b", re.IGNORECASE
+    r"witz\w*|vtip\w*|tady|další|ist einer|noch einer|der nächste|mop|mopje|klassieker|er nog een)\b", re.IGNORECASE
 )
 # Same-line intro: "Sure! Why did ...", "Alright, here's another one: Why did ..."
 INTRO_PREFIX = re.compile(r"^(?P<intro>[^?!:\n]{0,80}[!:])\s+(?=\S)")
@@ -77,14 +80,14 @@ def _strip_emphasis(text: str) -> str:
 def _strip_intro(paras: list[str]) -> list[str]:
     first = paras[0]
     if len(paras) > 1 and len(first) <= 160 and (
-        INTRO.match(first)
+        (INTRO.match(first) and ("?" not in first or first.rstrip().endswith(":")))  # not "Jistě! Proč …?"
         or (first.rstrip().endswith(":") and "?" not in first and INTRO_COLON.search(first))
     ):
         return paras[1:]
-    m = INTRO_PREFIX.match(first)
-    if m and INTRO.match(first) and len(first) - m.end() >= 15:
-        paras = [first[m.end():]] + paras[1:]
-    return paras
+    # repeatedly: "Dobře! Tady máte další: Proč ..." is two intros
+    while (m := INTRO_PREFIX.match(first)) and INTRO.match(first) and len(first) - m.end() >= 15:
+        first = first[m.end():]
+    return [first] + paras[1:]
 
 
 def clean_text(raw: str) -> str:
@@ -94,6 +97,7 @@ def clean_text(raw: str) -> str:
 
     if paras:
         paras = _strip_intro(paras)
+        paras[0] = PLAIN_LABEL.sub("", paras[0])
     for i in range(1, len(paras)):  # explanation: drop it and whatever follows
         if EXPLAIN.match(paras[i]):
             paras = paras[:i]

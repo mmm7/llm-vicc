@@ -85,3 +85,22 @@ models = [
     "llama3.1-8b",
 ]
 jokes_per_conversation = 3
+
+[events.xmas-cs]
+language = "cs"
+first_prompt = "Řekni mi vtip!"
+max_share_per_friend = 0.75   # 4 batches (20 of 26 jokes); ~4.6 rankings per joke if all 6 raters finish
+more_prompt = "Ještě jeden!"
+models = [
+    "gemma4-31b",
+    "qwen3.8-27B",
+    "eurollm-22b",
+    "aya-expanse-32b",
+    "mistral-small-24b",
+    "gpt-oss-20b",
+    "phi4-14b",
+    "llama3.1-8b",
+    "deepseek-r1-32b",      # slow
+    "llama3.2-3b",
+]
+jokes_per_conversation = 3

@@ -157,7 +157,7 @@ def test_every_language_has_the_same_texts():
         assert all(texts[k] for k in texts), lang
 
 
-@pytest.mark.parametrize("event,lang", [("xmas-hu", "hu"), ("xmas-de", "de"), ("xmas-nl", "nl")])
+@pytest.mark.parametrize("event,lang", [("xmas-hu", "hu"), ("xmas-de", "de"), ("xmas-nl", "nl"), ("xmas-cs", "cs")])
 def test_pages_speak_the_events_language(tmp_path, event, lang):
     path = tmp_path / "rating.db"
     conn = rating.connect(path)

@@ -1,5 +1,9 @@
 {
   "generations": {
+    "xmas-cs/llama3.2-3b/0#1": {
+      "excluded": true,
+      "reason": "not a joke"
+    },
     "xmas-en/glm4-9b/0#3": {
       "text": "Why did the math book start a fight?\n\nBecause someone claimed it had an infinite number of problems!"
     },
@@ -129,6 +133,10 @@
     }
   },
   "groups": [
+    [
+      "xmas-cs/gemma4-31b/0#3",
+      "xmas-cs/qwen3.8-27B/0#2"
+    ],
     [
       "xmas-de/phi4-14b/0#1",
       "xmas-de/phi4-14b/0#2"
