@@ -9,6 +9,7 @@
 </head>
 <body>
 <main>
+{% if alias %}<p class="alias">{{ alias }}</p>{% endif %}
 {% block body %}{% endblock %}
 </main>
 {% block scripts %}{% endblock %}

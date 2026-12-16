@@ -6,6 +6,8 @@ h1 { font-size:20px; margin:4px 0 2px; }
 .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
 .progress { color:var(--muted); font-size:14px; margin:0 0 8px; }
 h1 + .progress { margin-top:-6px; }
+.alias { color:var(--muted); font-size:14px; font-weight:600; text-align:right; margin:0 0 4px; }
+.hello { font-size:26px; font-weight:700; margin:4px 0; }
 .error { color:var(--accent); font-weight:600; }
 .how { margin:0 0 14px; color:var(--muted); font-size:15px; }
 .how summary { cursor:pointer; padding:4px 0; }

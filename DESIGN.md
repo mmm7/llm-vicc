@@ -96,6 +96,7 @@ An LLM pass (proposing groups, classifying replies as joke / refusal / essay / n
 - **A batch is saved when it is assigned, not when it is submitted.** The intro button, and later "Another batch?", creates a `batches` row (friend, joke ids, status `open`) in `rating.db`. Reloading, or opening the link on another device, returns the same open batch; a new batch is only created after the open one is submitted. The cap counts *assigned* jokes, so refreshing cannot be used to browse the pool. On submit the server checks that the ranking contains exactly the assigned jokes, and a batch can be submitted only once (re-posting is ignored).
 - **Coming back**: links are permanent and state is server-side; friends can return later and continue with their open batch or request the next one.
 - **Per-event phase** (`rating` / `closed`): `jokes phase xmas-hu closed`; a closed event shows "results revealed soon".
+- Every page behind a personal link shows the friend's alias: the English animal name in every language (as in the invitation message), no emoji: small in the corner, and also large on the welcome, thank-you, done and closed pages.
 - **Admin view**: `jokes status` shows full progress and live standings (the admin is not blinded). An optional `/admin` page can mirror it.
 - Stored per submission: friend, batch id, joke ids in ranked order, laugh flags, timestamp. Re-submitting is idempotent.
 

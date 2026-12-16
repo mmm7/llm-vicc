@@ -80,7 +80,7 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
             number, total = batching.progress(conn, cat, alias, ev.name, ev.max_share_per_friend, config.batch_size)
         progress = TEXTS[ev.language]["progress"].format(n=number, total=total)
         return page(
-            request, "batch.html", lang=ev.language, base=base, batch_id=batch_id, jokes=jokes,
+            request, "batch.html", lang=ev.language, alias=alias, base=base, batch_id=batch_id, jokes=jokes,
             progress=progress, **context,
         )
 
@@ -104,7 +104,7 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
         with friend(event, token) as (conn, alias, ev), catalog() as cat:
             base = f"/e/{event}/{token}"
             if rating.is_closed(conn, event):
-                return page(request, "closed.html", lang=ev.language, base=base)
+                return page(request, "closed.html", lang=ev.language, alias=alias, base=base)
             batch_id = batching.open_batch(conn, alias, event)
             if batch_id is not None:
                 return batch_page(request, conn, ev, token, batch_id)
@@ -112,13 +112,13 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
                 "SELECT 1 FROM batches WHERE alias=? AND event=?", (alias, event)
             ).fetchone()
             if not started:
-                return page(request, "intro.html", lang=ev.language, base=base)
+                return page(request, "intro.html", lang=ev.language, alias=alias, base=base)
             _, size = batching.available(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
             if size == 0:
-                return page(request, "done.html", lang=ev.language, base=base)
+                return page(request, "done.html", lang=ev.language, alias=alias, base=base)
             done, total = batching.progress(conn, cat, alias, event, ev.max_share_per_friend, config.batch_size)
             progress = TEXTS[ev.language]["progress_done"].format(n=done, total=total)
-            return page(request, "thanks.html", lang=ev.language, base=base, progress=progress)
+            return page(request, "thanks.html", lang=ev.language, alias=alias, base=base, progress=progress)
 
     @app.get("/e/{event}/{token}/next")
     @app.get("/e/{event}/{token}/submit")

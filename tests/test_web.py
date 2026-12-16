@@ -236,3 +236,21 @@ def test_thanks_page_shows_how_many_pages_are_done(site):
     html = client.post(URL + "/next").text
     html = client.post(URL + "/submit", data=form_of(html)[0]).text
     assert re.search(r'class="progress">1 of 4 pages done<', html)
+
+
+def test_every_personal_page_shows_the_alias(site):
+    client, conn = site
+    name = '<p class="alias">Otter</p>'
+    html = client.get(URL).text
+    assert name in html and "Hi Otter!" in html  # welcome
+    html = client.post(URL + "/next").text
+    assert name in html  # ranking
+    html = client.post(URL + "/submit", data=form_of(html)[0]).text
+    assert "Another batch" in html and name in html and "Thank you, Otter!" in html  # pause
+    while "done your share" not in html:
+        html = client.post(URL + "/submit", data=form_of(client.post(URL + "/next").text)[0]).text
+    assert name in html and "Thank you, Otter!" in html  # done
+    rating.set_closed(conn, "xmas-en", True)
+    html = client.get(URL).text
+    assert "Rating is closed" in html and name in html and "Hi Otter!" in html  # closed
+    assert 'class="alias"' not in client.get("/").text  # the public main page

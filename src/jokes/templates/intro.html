@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
+<p class="hello">{{ t.hello.format(alias=alias) }}</p>
 <h1>{{ t.intro_title }}</h1>
 <ul>
   {% for line in t.intro_list %}<li>{{ line }}</li>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
+<p class="hello">{{ t.hello.format(alias=alias) }}</p>
 <h1>{{ t.closed_title }}</h1>
 <p>{{ t.closed_text }}</p>
 <p>{{ t.reveal }}</p>

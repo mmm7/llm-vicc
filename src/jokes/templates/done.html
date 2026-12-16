@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>{{ t.thanks_title }}</h1>
+<h1>{{ t.thanks_title.format(alias=alias) }}</h1>
 <p>{{ t.done_text }}</p>
 <p>{{ t.reveal }}</p>
 {% endblock %}
