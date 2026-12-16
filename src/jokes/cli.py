@@ -360,6 +360,7 @@ def status(
             f"  rankings per joke: min {s['min']}, median {s['median']:g}, max {s['max']};"
             f" {s['unrated']} with none, {s['thin']} with fewer than {st.FEW}"
         )
+        typer.echo(f"  made me laugh: {s['laughs']} presses; {s['funny']} of {s['pool']} jokes with at least one")
         if not brief and s["friends"]:
             typer.echo(f"  {'friend':12}{'state':13}{'batches':>8}{'seen':>6}{'share':>7}  last ranking (UTC)")
             for f in s["friends"]:

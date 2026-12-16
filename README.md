@@ -147,7 +147,7 @@ docker exec vicc jokes backup           # try it; then add to cron, e.g. hourly
 Everything runs inside the container, against the live data:
 
 ```sh
-docker exec vicc jokes status                 # per event: friends, batches, rankings per joke
+docker exec vicc jokes status                 # per event: friends, batches, rankings per joke, laughs
 docker exec vicc jokes status -e xmas-hu --jokes   # also every joke, fewest rankings first
 docker exec vicc jokes status --brief         # no per-friend table
 docker exec vicc jokes phase                  # which events are open or closed

@@ -254,3 +254,31 @@ def test_every_personal_page_shows_the_alias(site):
     html = client.get(URL).text
     assert "Rating is closed" in html and name in html and "Hi Otter!" in html  # closed
     assert 'class="alias"' not in client.get("/").text  # the public main page
+
+
+def test_status_counts_laughs(site, tmp_path, monkeypatch):
+    import sqlite3
+
+    from typer.testing import CliRunner
+
+    from jokes import cli, db, status
+
+    client, conn = site
+    catalog = sqlite3.connect(f"{db.DB_PATH.resolve().as_uri()}?mode=ro", uri=True)
+    catalog.row_factory = sqlite3.Row
+    get = lambda: status.event_status(conn, catalog, load().events["xmas-en"], False, 5)
+
+    form, ids = form_of(client.post(URL + "/next").text)
+    assert (get()["laughs"], get()["funny"]) == (0, 0)
+    client.post(URL + "/submit", data=form | {"laugh": ids[:2]})
+    assert (get()["laughs"], get()["funny"]) == (2, 2)
+
+    # a second friend laughing at one of the same jokes: one more press, no new joke
+    friends.sync(conn, {"Otter": {"xmas-en": "secret"}, "Fox": {"xmas-en": "other"}})
+    batch_id = rating.assign_batch(conn, catalog, "Fox", "xmas-en", [int(j) for j in ids])
+    rating.submit_batch(conn, "Fox", "xmas-en", batch_id, [int(j) for j in ids], {int(ids[0])})
+    assert (get()["laughs"], get()["funny"]) == (3, 2)
+
+    monkeypatch.setattr(rating, "DB_PATH", tmp_path / "rating.db")
+    result = CliRunner().invoke(cli.app, ["status", "-e", "xmas-en"])
+    assert "made me laugh: 3 presses; 2 of 33 jokes with at least one" in result.output
