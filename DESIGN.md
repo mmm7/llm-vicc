@@ -124,6 +124,20 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
 - **Storage.** `data/judgments.jsonl` (tracked, append-only, like the generation log): judge, event, batch, repeat, order shown, prompt, raw reply, reasoning, tokens, latency, parsed ranking and laughs. Resumable per (judge, event, batch, repeat); API errors are not logged and are retried on the next run.
 - **Running.** Local models one after the other (loading one takes up to ~15 s); `--workers` for APIs; `--limit` is a spending cap; `--repeats` asks each batch again, to measure self-consistency. Frontier models are LiteLLM aliases (e.g. via OpenRouter), used like any local model.
 - **Pilot first**: one language, small K, a small and a large local model and one frontier model. `jokes judge status` shows unreadable answers, laugh rate and position bias (how often the joke shown first is ranked first; chance is 20%). K is then chosen where two runs of one judge give the same ranking.
+- **Frontier judges** are OpenRouter models behind LiteLLM: alias `or-<name>`, `model: "openrouter/<lab>/<model>"` (the `openrouter/` prefix selects LiteLLM's provider; the rest is OpenRouter's id; no `api_base` needed), `api_key: os.environ/OPENROUTER_API_KEY` in LiteLLM's own environment, and `model_info` costs per token (= $/M ÷ 1,000,000) so LiteLLM tracks spend. Check that the alias, the model line and the costs name the same model. The ladder, tested with one real batch each on 2026-12-19 (prices from OpenRouter's list that day; cost per 1,000 English calls extrapolated from that single call, so rough):
+
+  | Alias | OpenRouter id | $/M in / out | Tokens in / out | Reasoning shown | ≈ $ per 1,000 calls |
+  |---|---|---|---|---|---|
+  | `or-gpt-6-luna` | `openai/gpt-6-luna` | 0.10 / 0.50 | 194 / 122 | yes | 0.08 |
+  | `or-deepseek-v4.1-flash` | `deepseek/deepseek-v4.1-flash-1214` | 0.03 / 0.60 | 222 / 200 | yes | 0.13 |
+  | `or-claude-haiku-5.5` | `anthropic/claude-haiku-5.5` | 0.10 / 0.50 | 285 / 342 | no (hidden, billed) | 0.20 |
+  | `or-gpt-6.2-sol` | `openai/gpt-6.2-sol` | 2 / 10 | 194 / 22 | no | 0.61 |
+  | `or-claude-sonnet-5.5` | `anthropic/claude-sonnet-5.5` | 2 / 10 | 285 / 32 | no | 0.89 |
+  | `or-claude-opus-5.5` | `anthropic/claude-opus-5.5` | 4 / 20 | 285 / 112 | yes | 3.40 |
+  | `or-gemini-4-hydrogen` | `google/gemini-4-hydrogen` | 1.50 / 7.50 | 238 / 645 | yes | 5.20 |
+  | `or-gemini-4-neon` | `google/gemini-4-neon` | 3 / 15 | 238 / 672 | yes | 10.80 |
+
+  Within a lab the tiers are ordered by price; the names don't say which model is larger. Reasoning tokens dominate the cost (Sonnet answered in 32 tokens, Gemini used ~650), so cost follows the tokens column of `jokes judge status`, not the price per token; Hungarian prompts are longer. Hidden reasoning is billed but not logged. All answers parsed. Free test aliases: `or-gemma4-26b-free` (a fixed model, but rate-limited upstream) and `or-free-router`, which lets OpenRouter pick the model: `served_model` only echoes the alias, so never use it in the study. Put a spending limit on the OpenRouter key.
 - **Analysis** (not built): per-judge Plackett-Luce strengths against the human ones, with the humans' split-half agreement as the ceiling; laugh rate against the human rate; judging skill against joke-writing skill; self-preference; stock against original jokes.
 
 ## Analysis (`jokes analyze`; not built yet)
