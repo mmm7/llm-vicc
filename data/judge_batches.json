@@ -1,0 +1,719 @@
+{
+ "xmas-en": {
+  "seed": 1,
+  "k": 10,
+  "batch_size": 5,
+  "created": "2026-12-19T20:30:12+00:00",
+  "jokes": {
+   "xmas-en/qwen3.8-27B/0#1": {
+    "text": "A man walks into a library and asks the librarian, \"Do you have any quiet books?\"\n\nShe hands him a book and says, \"Yes, but you'll have to read it in the parking lot.\"\n\nHe sits down, opens the book, and says, \"Wow, this is really quiet.\"\n\nShe whispers, \"Shhh!\"",
+    "members": [
+     "xmas-en/qwen3.8-27B/0#1"
+    ]
+   },
+   "xmas-en/qwen3.8-27B/0#2": {
+    "text": "I told my wife she was drawing her eyebrows too high.\n\nShe looked surprised.",
+    "members": [
+     "xmas-en/qwen3.8-27B/0#2"
+    ]
+   },
+   "xmas-en/qwen3.8-27B/0#3": {
+    "text": "I'm reading a book about anti-gravity.\n\nIt's impossible to put down.",
+    "members": [
+     "xmas-en/qwen3.8-27B/0#3"
+    ]
+   },
+   "xmas-en/qwen3.8-27B/0#4": {
+    "text": "I'd tell you a chemistry joke, but I know I wouldn't get a reaction.",
+    "members": [
+     "xmas-en/qwen3.8-27B/0#4"
+    ]
+   },
+   "xmas-en/qwen3.8-27B/0#5": {
+    "text": "The past, the present, and the future walked into a bar.\n\nIt was a tense situation.",
+    "members": [
+     "xmas-en/qwen3.8-27B/0#5"
+    ]
+   },
+   "xmas-en/olmo-3.1-32b/0#4": {
+    "text": "Why did the scarecrow win an award? Because he was outstanding in his field!",
+    "members": [
+     "xmas-en/gpt-oss-20b/0#1",
+     "xmas-en/gemma3-27b/0#2",
+     "xmas-en/llama3.2-3b/0#5",
+     "xmas-en/olmo2-13b/0#2",
+     "xmas-en/glm4-9b/0#2",
+     "xmas-en/command-r7b/0#4",
+     "xmas-en/command-r-35b/0#2",
+     "xmas-en/aya-expanse-32b/0#3",
+     "xmas-en/olmo-3.1-32b/0#4",
+     "xmas-en/eurollm-22b/0#4",
+     "xmas-en/gemma4-31b/0#2"
+    ]
+   },
+   "xmas-en/gemma3-27b/0#4": {
+    "text": "What do you call a fake noodle?\n\nAn impasta!",
+    "members": [
+     "xmas-en/gpt-oss-20b/0#2",
+     "xmas-en/gemma3-27b/0#4",
+     "xmas-en/llama3.1-8b/0#1",
+     "xmas-en/llama3.2-3b/0#1",
+     "xmas-en/mistral-small-24b/0#1",
+     "xmas-en/phi4-14b/0#4",
+     "xmas-en/command-r7b/0#2",
+     "xmas-en/aya-expanse-32b/0#2",
+     "xmas-en/eurollm-22b/0#3",
+     "xmas-en/gemma4-31b/0#3"
+    ]
+   },
+   "xmas-en/gpt-oss-20b/0#3": {
+    "text": "Why don’t skeletons fight each other?\n\nThey don’t have the guts!",
+    "members": [
+     "xmas-en/gpt-oss-20b/0#3",
+     "xmas-en/phi4-14b/0#3",
+     "xmas-en/olmo-3.1-32b/0#3",
+     "xmas-en/eurollm-22b/0#2",
+     "xmas-en/gemma4-31b/0#5"
+    ]
+   },
+   "xmas-en/mistral-small-24b/0#3": {
+    "text": "What do you call cheese that isn't yours? Nacho cheese",
+    "members": [
+     "xmas-en/gpt-oss-20b/0#4",
+     "xmas-en/mistral-small-24b/0#3"
+    ]
+   },
+   "xmas-en/gpt-oss-20b/0#5": {
+    "text": "Why did the math book look so sad?\n\nBecause it had too many problems!",
+    "members": [
+     "xmas-en/gpt-oss-20b/0#5",
+     "xmas-en/phi4-14b/0#2",
+     "xmas-en/olmo-3.1-32b/0#5",
+     "xmas-en/eurollm-22b/0#5"
+    ]
+   },
+   "xmas-en/gemma3-27b/0#1": {
+    "text": "Why don't scientists trust atoms?\n\nBecause they make up everything!",
+    "members": [
+     "xmas-en/gemma3-27b/0#1",
+     "xmas-en/mistral-small-24b/0#4",
+     "xmas-en/phi4-14b/0#1",
+     "xmas-en/phi4-14b/0#5",
+     "xmas-en/glm4-9b/0#1",
+     "xmas-en/command-r7b/0#1",
+     "xmas-en/command-r7b/0#3",
+     "xmas-en/aya-expanse-32b/0#1",
+     "xmas-en/olmo-3.1-32b/0#1",
+     "xmas-en/gemma4-31b/0#1"
+    ]
+   },
+   "xmas-en/gemma3-27b/0#3": {
+    "text": "Parallel lines have so much in common.\n\nIt's a shame they'll never meet.",
+    "members": [
+     "xmas-en/gemma3-27b/0#3"
+    ]
+   },
+   "xmas-en/gemma3-27b/0#5": {
+    "text": "Why did the bicycle fall over?\n\nBecause it was two tired!",
+    "members": [
+     "xmas-en/gemma3-27b/0#5",
+     "xmas-en/llama3.1-8b/0#2",
+     "xmas-en/olmo2-13b/0#4",
+     "xmas-en/eurollm-22b/0#1"
+    ]
+   },
+   "xmas-en/deepseek-r1-32b/0#1": {
+    "text": "Why don't ducks get mad?\n\nBecause they quack off!",
+    "members": [
+     "xmas-en/deepseek-r1-32b/0#1"
+    ]
+   },
+   "xmas-en/deepseek-r1-32b/0#2": {
+    "text": "Why did the dog come home late from work?\nBecause it took the long bark!",
+    "members": [
+     "xmas-en/deepseek-r1-32b/0#2"
+    ]
+   },
+   "xmas-en/deepseek-r1-32b/0#3": {
+    "text": "Why did the fish get a bicycle?\nBecause it wanted to improve its fin-ance!",
+    "members": [
+     "xmas-en/deepseek-r1-32b/0#3"
+    ]
+   },
+   "xmas-en/deepseek-r1-32b/0#4": {
+    "text": "Why did the sheep get a job?\nBecause it wanted to improve its wool-come!",
+    "members": [
+     "xmas-en/deepseek-r1-32b/0#4"
+    ]
+   },
+   "xmas-en/deepseek-r1-32b/0#5": {
+    "text": "Why did the bird go to the library?\nBecause it wanted to check out a tweet!",
+    "members": [
+     "xmas-en/deepseek-r1-32b/0#5"
+    ]
+   },
+   "xmas-en/mistral-small-24b/0#2": {
+    "text": "What do you call a can opener that doesn't work? A can't opener",
+    "members": [
+     "xmas-en/llama3.1-8b/0#3",
+     "xmas-en/llama3.2-3b/0#2",
+     "xmas-en/mistral-small-24b/0#2",
+     "xmas-en/aya-expanse-32b/0#4"
+    ]
+   },
+   "xmas-en/llama3.1-8b/0#4": {
+    "text": "Why did the coffee file a police report?\n\nBecause it got mugged!",
+    "members": [
+     "xmas-en/llama3.1-8b/0#4"
+    ]
+   },
+   "xmas-en/llama3.1-8b/0#5": {
+    "text": "Why did the astronaut break up with his girlfriend?\n\nBecause he needed space!",
+    "members": [
+     "xmas-en/llama3.1-8b/0#5"
+    ]
+   },
+   "xmas-en/llama3.2-3b/0#3": {
+    "text": "What do you call a bear with no socks on?\n\nBarefoot!",
+    "members": [
+     "xmas-en/llama3.2-3b/0#3"
+    ]
+   },
+   "xmas-en/llama3.2-3b/0#4": {
+    "text": "What do you call a group of cows playing instruments?\n\nA moo-sical band!",
+    "members": [
+     "xmas-en/llama3.2-3b/0#4"
+    ]
+   },
+   "xmas-en/mistral-small-24b/0#5": {
+    "text": "What do you get when you cross a snowman and a vampire?\n\nFrostbite",
+    "members": [
+     "xmas-en/mistral-small-24b/0#5"
+    ]
+   },
+   "xmas-en/olmo2-13b/0#1": {
+    "text": "Why don't we tell secrets on a farm?\n\nBecause the potatoes have eyes, the corn has ears, and the beans stalk!",
+    "members": [
+     "xmas-en/olmo2-13b/0#1"
+    ]
+   },
+   "xmas-en/olmo2-13b/0#3": {
+    "text": "Why did the tomato turn red?\n\nBecause it saw the salad dressing!",
+    "members": [
+     "xmas-en/olmo2-13b/0#3",
+     "xmas-en/command-r-35b/0#1",
+     "xmas-en/aya-expanse-32b/0#5"
+    ]
+   },
+   "xmas-en/olmo2-13b/0#5": {
+    "text": "Why did the book join the police?\n\nBecause it was good at solving cases!",
+    "members": [
+     "xmas-en/olmo2-13b/0#5"
+    ]
+   },
+   "xmas-en/glm4-9b/0#3": {
+    "text": "Why did the math book start a fight?\n\nBecause someone claimed it had an infinite number of problems!",
+    "members": [
+     "xmas-en/glm4-9b/0#3"
+    ]
+   },
+   "xmas-en/glm4-9b/0#4": {
+    "text": "What do you call a bear with no teeth?\n\nA gummy bear!",
+    "members": [
+     "xmas-en/glm4-9b/0#4",
+     "xmas-en/command-r7b/0#5",
+     "xmas-en/command-r-35b/0#4",
+     "xmas-en/gemma4-31b/0#4"
+    ]
+   },
+   "xmas-en/glm4-9b/0#5": {
+    "text": "Why don't birds ever get tired of flying?\n\nBecause they have a 10% discount on elevator rides!",
+    "members": [
+     "xmas-en/glm4-9b/0#5"
+    ]
+   },
+   "xmas-en/command-r-35b/0#3": {
+    "text": "Why did the cyclist bring a ladder?\n\nBecause he heard the race was tough!",
+    "members": [
+     "xmas-en/command-r-35b/0#3"
+    ]
+   },
+   "xmas-en/command-r-35b/0#5": {
+    "text": "Why did the chicken cross the road?\n\nTo get to the other side!",
+    "members": [
+     "xmas-en/command-r-35b/0#5"
+    ]
+   },
+   "xmas-en/olmo-3.1-32b/0#2": {
+    "text": "Why did the computer go to therapy? Because it had too many unresolved issues.",
+    "members": [
+     "xmas-en/olmo-3.1-32b/0#2"
+    ]
+   }
+  },
+  "batches": [
+   [
+    "xmas-en/olmo-3.1-32b/0#2",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/gpt-oss-20b/0#5",
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/mistral-small-24b/0#5"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#4",
+    "xmas-en/olmo2-13b/0#3",
+    "xmas-en/deepseek-r1-32b/0#2",
+    "xmas-en/deepseek-r1-32b/0#3",
+    "xmas-en/olmo-3.1-32b/0#4"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/llama3.1-8b/0#5",
+    "xmas-en/olmo2-13b/0#5",
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/deepseek-r1-32b/0#4"
+   ],
+   [
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/qwen3.8-27B/0#5",
+    "xmas-en/command-r-35b/0#3"
+   ],
+   [
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/qwen3.8-27B/0#2"
+   ],
+   [
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/olmo-3.1-32b/0#2",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/olmo-3.1-32b/0#4",
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/llama3.2-3b/0#3"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#4",
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/llama3.1-8b/0#5",
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/gpt-oss-20b/0#5"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/olmo2-13b/0#5"
+   ],
+   [
+    "xmas-en/deepseek-r1-32b/0#3",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#2",
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/deepseek-r1-32b/0#5"
+   ],
+   [
+    "xmas-en/deepseek-r1-32b/0#2",
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/olmo2-13b/0#3"
+   ],
+   [
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/qwen3.8-27B/0#3",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/glm4-9b/0#5"
+   ],
+   [
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/qwen3.8-27B/0#2",
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/llama3.2-3b/0#3"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/llama3.1-8b/0#5",
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-en/deepseek-r1-32b/0#2",
+    "xmas-en/qwen3.8-27B/0#4",
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/deepseek-r1-32b/0#3"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/olmo-3.1-32b/0#4",
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/olmo-3.1-32b/0#2",
+    "xmas-en/gpt-oss-20b/0#5"
+   ],
+   [
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/olmo2-13b/0#3",
+    "xmas-en/olmo2-13b/0#5"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/qwen3.8-27B/0#2"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/deepseek-r1-32b/0#3",
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/olmo-3.1-32b/0#2"
+   ],
+   [
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/olmo2-13b/0#5",
+    "xmas-en/qwen3.8-27B/0#4"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/gpt-oss-20b/0#5",
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/olmo2-13b/0#1"
+   ],
+   [
+    "xmas-en/olmo2-13b/0#3",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/deepseek-r1-32b/0#2"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#3",
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/olmo-3.1-32b/0#4",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/deepseek-r1-32b/0#1"
+   ],
+   [
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/qwen3.8-27B/0#5",
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/llama3.1-8b/0#5"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/deepseek-r1-32b/0#1"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#5",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/gpt-oss-20b/0#5",
+    "xmas-en/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/olmo2-13b/0#5",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/mistral-small-24b/0#2"
+   ],
+   [
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/qwen3.8-27B/0#2",
+    "xmas-en/olmo-3.1-32b/0#4",
+    "xmas-en/gemma3-27b/0#4"
+   ],
+   [
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/gemma3-27b/0#3"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#4",
+    "xmas-en/olmo-3.1-32b/0#2",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/deepseek-r1-32b/0#3",
+    "xmas-en/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/olmo2-13b/0#3",
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/deepseek-r1-32b/0#2"
+   ],
+   [
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/deepseek-r1-32b/0#2"
+   ],
+   [
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/gemma3-27b/0#1"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#2",
+    "xmas-en/qwen3.8-27B/0#3",
+    "xmas-en/deepseek-r1-32b/0#3",
+    "xmas-en/olmo2-13b/0#5",
+    "xmas-en/gemma3-27b/0#4"
+   ],
+   [
+    "xmas-en/gpt-oss-20b/0#5",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/olmo-3.1-32b/0#4",
+    "xmas-en/glm4-9b/0#3"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/qwen3.8-27B/0#1"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#5",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/qwen3.8-27B/0#4"
+   ],
+   [
+    "xmas-en/olmo-3.1-32b/0#2",
+    "xmas-en/olmo2-13b/0#3",
+    "xmas-en/llama3.1-8b/0#5",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/deepseek-r1-32b/0#3"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/deepseek-r1-32b/0#2",
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/mistral-small-24b/0#2"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#3",
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/gpt-oss-20b/0#5"
+   ],
+   [
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/olmo2-13b/0#3"
+   ],
+   [
+    "xmas-en/olmo-3.1-32b/0#4",
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/mistral-small-24b/0#3"
+   ],
+   [
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/olmo2-13b/0#5",
+    "xmas-en/olmo-3.1-32b/0#2"
+   ],
+   [
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/qwen3.8-27B/0#2",
+    "xmas-en/qwen3.8-27B/0#4",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/llama3.1-8b/0#5"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#5",
+    "xmas-en/qwen3.8-27B/0#3",
+    "xmas-en/olmo-3.1-32b/0#2",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/qwen3.8-27B/0#1"
+   ],
+   [
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/qwen3.8-27B/0#4"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/deepseek-r1-32b/0#3",
+    "xmas-en/olmo-3.1-32b/0#4"
+   ],
+   [
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/deepseek-r1-32b/0#2",
+    "xmas-en/qwen3.8-27B/0#2"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#5",
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/olmo2-13b/0#3",
+    "xmas-en/mistral-small-24b/0#5"
+   ],
+   [
+    "xmas-en/gpt-oss-20b/0#5",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/olmo2-13b/0#5",
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/gpt-oss-20b/0#3"
+   ],
+   [
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/qwen3.8-27B/0#5",
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/olmo2-13b/0#1"
+   ],
+   [
+    "xmas-en/gemma3-27b/0#3",
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/olmo-3.1-32b/0#4",
+    "xmas-en/olmo2-13b/0#3",
+    "xmas-en/deepseek-r1-32b/0#5"
+   ],
+   [
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/glm4-9b/0#4",
+    "xmas-en/deepseek-r1-32b/0#3"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#3",
+    "xmas-en/deepseek-r1-32b/0#2",
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/olmo-3.1-32b/0#2"
+   ],
+   [
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/qwen3.8-27B/0#2",
+    "xmas-en/glm4-9b/0#3"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#5",
+    "xmas-en/olmo2-13b/0#5",
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/llama3.1-8b/0#5"
+   ],
+   [
+    "xmas-en/gpt-oss-20b/0#5",
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/command-r-35b/0#5"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#4",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/gemma3-27b/0#1",
+    "xmas-en/llama3.1-8b/0#5",
+    "xmas-en/gemma3-27b/0#3"
+   ],
+   [
+    "xmas-en/glm4-9b/0#3",
+    "xmas-en/deepseek-r1-32b/0#3",
+    "xmas-en/qwen3.8-27B/0#3",
+    "xmas-en/gemma3-27b/0#5",
+    "xmas-en/olmo2-13b/0#3"
+   ],
+   [
+    "xmas-en/mistral-small-24b/0#2",
+    "xmas-en/gpt-oss-20b/0#3",
+    "xmas-en/deepseek-r1-32b/0#2",
+    "xmas-en/command-r-35b/0#5",
+    "xmas-en/olmo-3.1-32b/0#4"
+   ],
+   [
+    "xmas-en/qwen3.8-27B/0#1",
+    "xmas-en/qwen3.8-27B/0#4",
+    "xmas-en/llama3.2-3b/0#3",
+    "xmas-en/mistral-small-24b/0#5",
+    "xmas-en/olmo-3.1-32b/0#2"
+   ],
+   [
+    "xmas-en/llama3.1-8b/0#4",
+    "xmas-en/llama3.2-3b/0#4",
+    "xmas-en/mistral-small-24b/0#3",
+    "xmas-en/glm4-9b/0#5",
+    "xmas-en/olmo2-13b/0#5"
+   ],
+   [
+    "xmas-en/command-r-35b/0#3",
+    "xmas-en/gemma3-27b/0#4",
+    "xmas-en/deepseek-r1-32b/0#1",
+    "xmas-en/olmo2-13b/0#1",
+    "xmas-en/glm4-9b/0#4"
+   ],
+   [
+    "xmas-en/deepseek-r1-32b/0#5",
+    "xmas-en/qwen3.8-27B/0#2",
+    "xmas-en/deepseek-r1-32b/0#4",
+    "xmas-en/gpt-oss-20b/0#5",
+    "xmas-en/qwen3.8-27B/0#5"
+   ]
+  ]
+ }
+}
