@@ -512,3 +512,87 @@ def simulate(
 
 if __name__ == "__main__":
     app()
+
+
+judge_app = typer.Typer(no_args_is_help=True, help="LLMs as raters: the same task as the friends, stored apart.")
+app.add_typer(judge_app, name="judge")
+
+
+def _judge_events(c: cfg.Config, names: list[str] | None, design: dict | None = None) -> dict[str, str]:
+    """event -> language: the named ones, else every event that has a judging prompt (and a design)."""
+    from jokes import judge
+
+    if names:
+        chosen = [c.event(n) for n in names]
+    else:
+        chosen = [e for e in c.events.values() if e.language in judge.PROMPTS and (design is None or e.name in design)]
+    return {e.name: e.language for e in chosen}
+
+
+@judge_app.command("design")
+def judge_design(
+    event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Default: en, hu, de.")] = None,
+    k: Annotated[int, typer.Option("-k", help="Appearances of each joke.")] = 20,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 1,
+    force: Annotated[bool, typer.Option("--force", help="Replace an existing design (its judgments become stale).")] = False,
+) -> None:
+    """Draw the batches every judge will see: each joke K times, never twice in a batch."""
+    from jokes import db, judge
+
+    c = cfg.load()
+    catalog = judge.open_catalog(db.DB_PATH)
+    for name, language in _judge_events(c, event).items():
+        if language not in judge.PROMPTS:
+            raise SystemExit(f"No judging prompt for {language!r} ({name}).")
+        try:
+            d = judge.make_design(catalog, name, k, c.batch_size, seed, force=force)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        typer.echo(f"{name}: {len(d['jokes'])} jokes × {k} → {len(d['batches'])} batches of {c.batch_size}")
+    typer.echo(f"Saved in {judge.DESIGN_PATH}")
+
+
+@judge_app.command("run")
+def judge_run(
+    model: Annotated[list[str], typer.Option("--model", "-m", help="Judge (repeatable); runs one after the other.")],
+    event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Default: every designed event.")] = None,
+    repeats: Annotated[int, typer.Option(help="Run every batch this many times (to measure self-consistency).")] = 1,
+    workers: Annotated[int, typer.Option(help="Parallel calls per judge. 1 for local models, more for APIs.")] = 1,
+    limit: Annotated[int | None, typer.Option(help="Stop after this many new judgments (a spending cap).")] = None,
+    retry_failed: Annotated[bool, typer.Option("--retry-failed", help="Ask again where the answer could not be read.")] = False,
+) -> None:
+    """Show the designed batches to a model and log its rankings. Resumable."""
+    from jokes import judge
+
+    c = cfg.load()
+    design = judge.load_design()
+    events = _judge_events(c, event, design)
+    missing = [e for e in events if e not in design]
+    if missing or not events:
+        raise SystemExit(f"No design for {', '.join(missing) or 'any event'}; run `jokes judge design` first.")
+    try:
+        added = judge.run(
+            client(c), model, events, design, repeats=repeats, workers=workers, limit=limit,
+            retry_failed=retry_failed, echo=typer.echo,
+        )
+    except RuntimeError as e:
+        raise SystemExit(str(e))
+    typer.echo(f"\n{added} judgments added to {judge.LOG_PATH}")
+
+
+@judge_app.command("status")
+def judge_status() -> None:
+    """Progress per judge and event, and the numbers to watch: unreadable answers, laugh rate, position bias."""
+    from jokes import judge
+
+    rows = judge.status(judge.load_design(), judge.read_log())
+    if not rows:
+        typer.echo("No judgments yet.")
+        return
+    typer.echo(f"{'judge':22}{'event':9}{'done':>12}{'unread.':>8}{'stale':>6}{'laughs':>8}{'1st→top':>9}{'sec':>7}{'tokens':>9}")
+    for r in rows:
+        typer.echo(
+            f"{r['judge']:22}{r['event']:9}{f'{r['ok']}/{r['total']}':>12}{r['failed']:>8}{r['stale']:>6}"
+            f"{r['laugh_rate']:>8.0%}{r['first_on_top']:>9.0%}{r['latency']:>7.1f}{r['tokens']:>9}"
+        )
+    typer.echo("\n1st→top: how often the joke shown first was ranked first; chance is 20%.")

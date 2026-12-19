@@ -171,6 +171,17 @@ Do this once, in this order, before the real links go out.
 7. **Set up backups** (hourly cron `docker exec vicc jokes backup`) and make sure you can copy `backups/` off the VM.
 8. **Tell the friends** how it works and that the links are personal. The repo stays private until the reveal.
 
+### LLM judges
+
+```sh
+uv run jokes judge design -k 20                       # once: the batches every judge sees (en, hu, de)
+uv run jokes judge run -m llama3.1-8b -e xmas-en --limit 20     # small pilot
+uv run jokes judge run -m MODEL --workers 8 --limit 500        # an API model with a spending cap
+uv run jokes judge status                             # progress, unreadable answers, laugh rate, position bias
+```
+
+A judge sees only the joke texts. The results go to `data/judgments.jsonl`, never to `rating.db`. See `DESIGN.md`, "LLM judges".
+
 ## Current state
 
 | Event | Replies | Rateable | Unique jokes |

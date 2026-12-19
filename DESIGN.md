@@ -113,6 +113,19 @@ The spec is `mocks/drag-collapsible.html` (mocks have no server and store nothin
 - **Afterwards:** a thank-you screen with "Another batch" and "I'm done".
 - SortableJS is shipped with the app (the mock loads it from a CDN).
 
+## LLM judges (`jokes judge`)
+
+Can a model recognize a good joke? The humans are the gold standard; models do the same task, stored apart from `rating.db`.
+
+- **Same task, many more batches.** Batches of 5 in the event's language: rank funniest first, and say which jokes made you laugh. Small batches keep the task identical to the humans' (so the Plackett-Luce fit is too) and easy for small models; models that are asked to order 67 jokes at once mostly measure list handling.
+- **A fixed design.** `jokes judge design` draws the batches once per event into `data/judge_batches.json`: each joke K times, never twice in a batch, random positions. Every judge sees the same batches, so judges are compared like for like and position bias averages out. Jokes are stored with their text and generation keys, so a later catalog change can't alter or mislabel a design. Judgments carry the batch's hash; after `--force` they show as stale.
+- **A fixed prompt** (`PROMPTS` in `judge.py`; en, hu, de). It is written before any result is looked at, and changing it starts a new study. Jokes are labelled A–E, never by id. The answer is JSON; an unreadable one is logged as an error, not retried, unless `--retry-failed`.
+- **Blind.** A judge sees joke texts only: no model names, aliases or human ratings. Authorship is joined in only at analysis time.
+- **Storage.** `data/judgments.jsonl` (tracked, append-only, like the generation log): judge, event, batch, repeat, order shown, prompt, raw reply, reasoning, tokens, latency, parsed ranking and laughs. Resumable per (judge, event, batch, repeat); API errors are not logged and are retried on the next run.
+- **Running.** Local models one after the other (loading one takes up to ~15 s); `--workers` for APIs; `--limit` is a spending cap; `--repeats` asks each batch again, to measure self-consistency. Frontier models are LiteLLM aliases (e.g. via OpenRouter), used like any local model.
+- **Pilot first**: one language, small K, a small and a large local model and one frontier model. `jokes judge status` shows unreadable answers, laugh rate and position bias (how often the joke shown first is ranked first; chance is 20%). K is then chosen where two runs of one judge give the same ranking.
+- **Analysis** (not built): per-judge Plackett-Luce strengths against the human ones, with the humans' split-half agreement as the ceiling; laugh rate against the human rate; judging skill against joke-writing skill; self-preference; stock against original jokes.
+
 ## Analysis (`jokes analyze`; not built yet)
 
 - Per event: Plackett-Luce joke strengths from the rankings (`choix`), 95% intervals by bootstrapping over submissions.
