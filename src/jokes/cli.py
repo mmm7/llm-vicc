@@ -533,6 +533,7 @@ def _judge_events(c: cfg.Config, names: list[str] | None, design: dict | None = 
 def judge_design(
     event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Default: en, hu, de.")] = None,
     k: Annotated[int, typer.Option("-k", help="Appearances of each joke.")] = 20,
+    add_k: Annotated[int | None, typer.Option("--add-k", help="Add batches so that every joke appears this many more times; nothing already judged changes.")] = None,
     seed: Annotated[int, typer.Option(help="Random seed.")] = 1,
     force: Annotated[bool, typer.Option("--force", help="Replace an existing design (its judgments become stale).")] = False,
 ) -> None:
@@ -540,6 +541,17 @@ def judge_design(
     from jokes import db, judge
 
     c = cfg.load()
+    if add_k is not None:
+        if force:
+            raise SystemExit("--add-k and --force don't go together: --add-k keeps what exists.")
+        for name in _judge_events(c, event, judge.load_design()):
+            try:
+                d = judge.extend_design(name, add_k)
+            except ValueError as e:
+                raise SystemExit(str(e))
+            typer.echo(f"{name}: +{add_k} appearances of each of {len(d['jokes'])} jokes → {len(d['batches'])} batches, k={d['k']}")
+        typer.echo(f"Saved in {judge.DESIGN_PATH}")
+        return
     catalog = judge.open_catalog(db.DB_PATH)
     for name, language in _judge_events(c, event).items():
         if language not in judge.PROMPTS:

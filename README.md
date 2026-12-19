@@ -175,6 +175,7 @@ Do this once, in this order, before the real links go out.
 
 ```sh
 uv run jokes judge design -k 20                       # once: the batches every judge sees (en, hu, de)
+uv run jokes judge design --add-k 10                  # later: more batches; what is judged stays valid
 uv run jokes judge run -m llama3.1-8b -e xmas-en --limit 20     # small pilot
 uv run jokes judge run -m MODEL --workers 8 --limit 500        # an API model with a spending cap
 uv run jokes judge status                             # progress, unreadable answers, laugh rate, position bias

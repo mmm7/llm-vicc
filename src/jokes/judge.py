@@ -144,9 +144,35 @@ def make_design(
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "jokes": jokes, "batches": batches,
     }
+    save_design(designs, path)
+    return designs[event]
+
+
+def save_design(designs: dict, path: Path | None = None) -> None:
+    path = Path(path or DESIGN_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(designs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return designs[event]
+
+
+def extend_design(event: str, add_k: int, path: Path | None = None) -> dict:
+    """Append batches in which every joke of the design appears `add_k` more times.
+
+    The existing batches are not touched, so judgments already made stay valid and `run`
+    just continues with the new ones. Each new block is balanced on its own.
+    """
+    designs = load_design(path)
+    if event not in designs:
+        raise ValueError(f"{event} has no design yet; make one first.")
+    d = designs[event]
+    block = draw_batches(list(d["jokes"]), add_k, d["batch_size"], random.Random(f"{d['seed']}/{event}/{d['k']}"))
+    d.setdefault("extended", []).append({
+        "first_batch": len(d["batches"]), "added_k": add_k,
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
+    d["batches"] += block
+    d["k"] += add_k
+    save_design(designs, path)
+    return d
 
 
 # ---- prompt and answer -----------------------------------------------------------------------

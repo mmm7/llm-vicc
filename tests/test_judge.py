@@ -179,3 +179,42 @@ def test_cli(catalog, tmp_path, monkeypatch):
     assert result.exit_code == 0 and "5 judgments added" in result.output
     out = call("status").output
     assert "m1" in out and "5/14" in out and "1st→top" in out
+
+
+def test_extending_a_design_keeps_every_batch_and_judgment(catalog, tmp_path):
+    path = tmp_path / "d.json"
+    first = judge.make_design(catalog, "xmas-en", 2, 5, 1, path=path)
+    old = [b[:] for b in first["batches"]]
+    d = judge.extend_design("xmas-en", 3, path=path)
+    assert d["k"] == 5 and d["batches"][: len(old)] == old and len(d["batches"]) == len(old) + 20    # 33 × 3 = 99 → 100 → 20 batches
+    assert judge.load_design(path)["xmas-en"]["batches"] == d["batches"]
+    assert d["extended"][0]["first_batch"] == len(old) and d["extended"][0]["added_k"] == 3
+    new_block = Counter(k for b in d["batches"][len(old):] for k in b)
+    assert set(new_block) == set(d["jokes"]) and min(new_block.values()) == 3 and max(new_block.values()) <= 4
+    assert all(len(b) == 5 == len(set(b)) for b in d["batches"])
+    assert judge.extend_design("xmas-en", 3, path=path)["batches"][: len(d["batches"])] == d["batches"]  # again
+    with pytest.raises(ValueError, match="no design"):
+        judge.extend_design("xmas-hu", 3, path=path)
+
+
+def test_judgments_survive_an_extension(design, tmp_path):
+    n = len(design["xmas-en"]["batches"])
+    log = tmp_path / "log.jsonl"
+    judge.run(Fake(in_order), ["m1"], {"xmas-en": "en"}, design, log_path=log, echo=lambda s: None)
+    path = tmp_path / "d.json"  # the `design` fixture saved here
+    bigger = judge.extend_design("xmas-en", 2, path=path)
+    client = Fake(in_order)
+    added = judge.run(client, ["m1"], {"xmas-en": "en"}, judge.load_design(path), log_path=log, echo=lambda s: None)
+    assert added == len(bigger["batches"]) - n == client.calls  # only the new batches
+    row = judge.status(judge.load_design(path), judge.read_log(log))[0]
+    assert (row["ok"], row["stale"], row["total"]) == (len(bigger["batches"]), 0, len(bigger["batches"]))
+
+
+def test_cli_add_k(catalog, tmp_path, monkeypatch):
+    monkeypatch.setattr(judge, "DESIGN_PATH", tmp_path / "d.json")
+    call = lambda *a: CliRunner().invoke(cli.app, ["judge", *a])
+    assert call("design", "--add-k", "2", "-e", "xmas-en").exit_code != 0
+    call("design", "-e", "xmas-en", "-k", "2")
+    out = call("design", "--add-k", "3", "-e", "xmas-en").output
+    assert "+3 appearances" in out and "34 batches, k=5" in out
+    assert call("design", "--add-k", "3", "--force", "-e", "xmas-en").exit_code != 0
