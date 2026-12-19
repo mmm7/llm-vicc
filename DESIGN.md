@@ -138,7 +138,7 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
   | `or-gemini-4-neon` | `google/gemini-4-neon` | 3 / 15 | 238 / 672 | yes | 10.80 |
 
   Within a lab the tiers are ordered by price; the names don't say which model is larger. Reasoning tokens dominate the cost (Sonnet answered in 32 tokens, Gemini used ~650), so cost follows the tokens column of `jokes judge status`, not the price per token; Hungarian prompts are longer. Hidden reasoning is billed but not logged. All answers parsed. Free test aliases: `or-gemma4-26b-free` (a fixed model, but rate-limited upstream) and `or-free-router`, which lets OpenRouter pick the model: `served_model` only echoes the alias, so never use it in the study. Put a spending limit on the OpenRouter key.
-- **Pilot, 2026-12-19** (English, K=10 → 66 batches, seed 1, prompt as in `judge.py`; two passes per judge except gemma). Kept as the first half of the study: `--add-k` extends it. Self-agreement is the mean Kendall tau between a judge's two passes over the same batch.
+- **Pilot, 2026-12-19** (English, K=10 → 66 batches, seed 1, prompt as in `judge.py`; two passes per judge). Kept as the first half of the study: `--add-k` extends it. Self-agreement is the mean Kendall tau between a judge's two passes over the same batch.
 
   | Judge | Calls | Unreadable | First shown → ranked 1st (chance 20%) | Sec per call | Self-agreement tau | Same #1 joke | Said "laughed" |
   |---|---|---|---|---|---|---|---|
@@ -146,9 +146,21 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
   | `phi4-14b` | 131 | 1 | 19% | 1.1 | +0.63 | 69% | 38% |
   | `or-claude-haiku-5.5` | 132 | 0 | 13% | 2.2 | +0.78 | 68% | 0% |
   | `or-gpt-6-luna` | 132 | 0 | 24% | 2.9 | +0.84 | 85% | 0% |
-  | `gemma4-26b` (one pass) | 66 | 0 | 30% | 14.2 | – | – | 0% |
+  | `gemma4-26b` | 132 | 0 | 30% | 14.4 | +0.75 | 80% | 0% |
 
-  Notes: `gemma4-26b` thinks (~1,950 tokens per call), which is why it ran once. OpenRouter limits new accounts to 20 requests a minute per model, so `or-gpt-6-luna` needs `--workers 1`; calls that fail on the API aren't logged, so a rerun continues. Haiku and Luna almost never say a joke made them laugh, so the laughed field says little for them. A judge that disagrees with itself (llama) cannot agree with the humans either. Costs for the API models were cents.
+  Notes: `gemma4-26b` thinks (~2,000 tokens per call, ~30 minutes for both passes). OpenRouter limits new accounts to 20 requests a minute per model, so `or-gpt-6-luna` needs `--workers 1`; calls that fail on the API aren't logged, so a rerun continues. Haiku and Luna almost never say a joke made them laugh, so the laughed field says little for them. A judge that disagrees with itself (llama) cannot agree with the humans either. Costs for the API models were cents.
+
+  **Against the friends** (`jokes analyze judges -e xmas-en`; 23 friends, 90 batches, ~14 rankings per joke; humans' split-half r = 0.77, whole-sample reliability 0.87; ρ = Spearman of Plackett-Luce strengths; the 90% range only reflects resampling the judge's rankings, with the humans held fixed, so it is too narrow):
+
+  | Judge | ρ with the friends | 90% range | Friends' top 5 in the judge's top 5 |
+  |---|---|---|---|
+  | `or-gpt-6-luna` | 0.72 | 0.70 – 0.75 | 0 |
+  | `gemma4-26b` | 0.49 | 0.43 – 0.53 | 1 |
+  | `or-claude-haiku-5.5` | 0.42 | 0.35 – 0.45 | 1 |
+  | `llama3.1-8b` | 0.38 | 0.16 – 0.47 | 0 |
+  | `phi4-14b` | 0.35 | 0.28 – 0.42 | 1 |
+
+  The cheap `or-gpt-6-luna` comes close to the ceiling, yet its top 5 are the friends' ranks 6–17: it separates the bad jokes from the rest but does not pick the best. With 33 jokes, differences of 0.05–0.1 between judges mean nothing. Gemma's correlation did not change between one and two passes (0.49), so it is a property of the model, not noise.
 - **Analysis** (not built): per-judge Plackett-Luce strengths against the human ones, with the humans' split-half agreement as the ceiling; laugh rate against the human rate; judging skill against joke-writing skill; self-preference; stock against original jokes.
 
 ## Analysis (`jokes analyze`; not built yet)
