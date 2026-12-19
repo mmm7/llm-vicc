@@ -715,5 +715,1828 @@
     "xmas-en/qwen3.8-27B/0#5"
    ]
   ]
+ },
+ "xmas-hu": {
+  "seed": 1,
+  "k": 10,
+  "batch_size": 5,
+  "created": "2026-12-19T23:12:02+00:00",
+  "jokes": {
+   "xmas-hu/qwen3.8-27B/0#1": {
+    "text": "Egy csiga mászik fel egy fára, és egy levélre ráírja: „Kedves világmindenség! Ezzel szeretném közölni, hogy a következő hétvégi programomban nem lehetek részvevő, mert épp most mászok felfelé.\"\n\nA levél egy évvel később érkezik.",
+    "members": [
+     "xmas-hu/qwen3.8-27B/0#1"
+    ]
+   },
+   "xmas-hu/qwen3.8-27B/0#2": {
+    "text": "A doktor azt mondja az asszonynak: „Egy évig tilos húst ennie!\"\n\nKét hét múlva az asszony ismét a rendelőben áll: „Uram, már nagyon meguntam a halat.\"",
+    "members": [
+     "xmas-hu/qwen3.8-27B/0#2"
+    ]
+   },
+   "xmas-hu/qwen3.8-27B/0#3": {
+    "text": "A gazda reggel a juhához szól: „Jó reggelt, Jutka!\"\nA juh: „Bééé!\"\nA gazda: „Nem, azt ne.\"\nA juh: „Bééé!\"\nA gazda: „Ez se!\"\nA juh: „Bééé!\"\nA gazda: „Ugyan, mind ugyanazt mondod!\"",
+    "members": [
+     "xmas-hu/qwen3.8-27B/0#3"
+    ]
+   },
+   "xmas-hu/qwen3.8-27B/0#4": {
+    "text": "A fiú a papájánál: „Apu, a tanár azt mondta, hogy minden szónak van jelentése.\"\nA papa: „Ez igaz, fiam. Például a szia szónak is.\"\nA fiú: „De apu, a szia szónak mi a jelentése?\"\nA papa: „Pontosan ez a probléma, fiam.\"",
+    "members": [
+     "xmas-hu/qwen3.8-27B/0#4"
+    ]
+   },
+   "xmas-hu/qwen3.8-27B/0#5": {
+    "text": "A férfi beül a bankba és megkérdezi: „Kaphatok egy kis kölcsönt?\"\nA banki: „Mennyit?\"\nA férfi: „Egy milliárdot.\"\nA banki: „Rendben, de mit ad zálogba?\"\nA férfi: „A bankot.\"",
+    "members": [
+     "xmas-hu/qwen3.8-27B/0#5"
+    ]
+   },
+   "xmas-hu/gpt-oss-20b/0#1": {
+    "text": "Mi a különbség a matematikus és a táncos között?\n\nA matematikus „bán” és „bán”, a táncos „ban” és „bán” – mindkettő a „bán” szóhoz ragad, de a táncosnak van is egy dobogó ritmusa!",
+    "members": [
+     "xmas-hu/gpt-oss-20b/0#1"
+    ]
+   },
+   "xmas-hu/gpt-oss-20b/0#2": {
+    "text": "Miért ment a matematika könyv a pszichológushoz?\n\nMert minden egyenletét „kérdezett” a „háromszög-nyelv” elől!",
+    "members": [
+     "xmas-hu/gpt-oss-20b/0#2"
+    ]
+   },
+   "xmas-hu/gpt-oss-20b/0#3": {
+    "text": "Miért nem játszik a számítógép a sakkozással?\n\nMert amikor a királyt csípné, azt mondanám: „Vigyél, csak kódolni tudok, nem sakkolni!”",
+    "members": [
+     "xmas-hu/gpt-oss-20b/0#3"
+    ]
+   },
+   "xmas-hu/gpt-oss-20b/0#4": {
+    "text": "Miért nevet a tükör? – Mert a “kép‑kép” viccelés!",
+    "members": [
+     "xmas-hu/gpt-oss-20b/0#4"
+    ]
+   },
+   "xmas-hu/gpt-oss-20b/0#5": {
+    "text": "Miért nem tud a csomótárcsákos napló a számítógéphez?\n\nMert az “átirányítás” nem a „csomótárcsák” szóra, hanem a „hálózati” csomóra épül!",
+    "members": [
+     "xmas-hu/gpt-oss-20b/0#5"
+    ]
+   },
+   "xmas-hu/gemma3-27b/0#1": {
+    "text": "Miért nem jó sakkozni a dzsungelben?\n\nMert sok a bástya!",
+    "members": [
+     "xmas-hu/gemma3-27b/0#1"
+    ]
+   },
+   "xmas-hu/gemma3-27b/0#2": {
+    "text": "Két matematikus beszélget:\n- Te tudod, én már félek a gyökökből.\n- Miért?\n- Mert elszaporodnak!",
+    "members": [
+     "xmas-hu/gemma3-27b/0#2"
+    ]
+   },
+   "xmas-hu/gemma3-27b/0#3": {
+    "text": "Egy férfit megállít a rendőr:\n- Jó napot, uram! Tudja, hogy milyen gyorsan ment?\n- Nem, de remélem, nem túl gyorsan, mert nagyon sietek a fodrászhoz!\n- És miért?\n- Mert a feleségem azt mondta, ha nem vágatom le a hajamat, elválik tőlem!\n- Értem... és mit mondott a felesége, amikor meglátta, hogy milyen gyorsan ment?\n- Azt mondta, hogy akkor már mindegy.",
+    "members": [
+     "xmas-hu/gemma3-27b/0#3"
+    ]
+   },
+   "xmas-hu/gemma3-27b/0#4": {
+    "text": "Mi a különbség a postás és a zombi között?\n\nA postás kopog, a zombi meg csak harap!",
+    "members": [
+     "xmas-hu/gemma3-27b/0#4"
+    ]
+   },
+   "xmas-hu/gemma3-27b/0#5": {
+    "text": "Két csiga beszélget:\n- Hallottad, hogy megnyílt egy új étterem?\n- Én? Nem, nem hallottam.\n- Hogyne hallanád? Csiganyúl étterem!",
+    "members": [
+     "xmas-hu/gemma3-27b/0#5"
+    ]
+   },
+   "xmas-hu/deepseek-r1-32b/0#1": {
+    "text": "Mondjuk, két hallaló találkozik egy barban.\n- A keresztes: \"Hogyan csinálod, hogy mindenki elcsóválgassék?\"\n- A másik hallaló: \"Ötven kilométeres autóbuszra vonva fűzi magam, és a buszban kicsit elkakasztom magam. Amikor lecsücskölök, mindenki mondja: 'Oh, te vagy a keresztes! Hogyan telted meg ezt a kalandot?'\"\n\n- A keresztes: \"Hát, én nem is jöttem vissza...\"",
+    "members": [
+     "xmas-hu/deepseek-r1-32b/0#1"
+    ]
+   },
+   "xmas-hu/deepseek-r1-32b/0#2": {
+    "text": "Hogyan mondja a kígyó a krumplihoz?\n- \"Hahó, gyere oda, hogy kicsit beszéljünk!\"\n\n- A krumpli: \"Nem, kösz, te már elakasztottál!\"",
+    "members": [
+     "xmas-hu/deepseek-r1-32b/0#2"
+    ]
+   },
+   "xmas-hu/deepseek-r1-32b/0#3": {
+    "text": "Tanár: \"Kedves diák, ha egy rétes 24 órásan keresztül minden percen egy tojásot tesz, hány tojást tesz egy órásan?\"\n\nDiák: \"Ötvenöt! Mert annyit kaptam elszámoltatásomra!\"\n\nTanár: \"Hmm, ez nem a helyes válasz.\"\n\nDiák: \"De mi a helyes válasz?\"\n\nTanár: \"A helyes válasz: 'Nem tesz semmilyen tojást, mert a rétes nő!'\"",
+    "members": [
+     "xmas-hu/deepseek-r1-32b/0#3"
+    ]
+   },
+   "xmas-hu/deepseek-r1-32b/0#4": {
+    "text": "Macsk: \"Miért vagy mindenki szerint boldog?\"\nKutya: \"Mert nem tudom, mit hozza a holnap.\"\nMacsk: \"De ma reggel nem voltál boldog?\"\nKutya: \"Nem, ma reggel sem emlékszem!\"",
+    "members": [
+     "xmas-hu/deepseek-r1-32b/0#4"
+    ]
+   },
+   "xmas-hu/deepseek-r1-32b/0#5": {
+    "text": "Ló: \"Szerinted, mi a különbség a ló és a bogyó közül?\"\nBogyó: \"Eh, a ló sokkal elegánnak lát mások szemeiben!\"",
+    "members": [
+     "xmas-hu/deepseek-r1-32b/0#5"
+    ]
+   },
+   "xmas-hu/llama3.1-8b/0#1": {
+    "text": "Mi van, ha egy csapos azt mondja a pincérnek, hogy kérek egy kávét?",
+    "members": [
+     "xmas-hu/llama3.1-8b/0#1"
+    ]
+   },
+   "xmas-hu/llama3.1-8b/0#2": {
+    "text": "Mi van, ha a hal megfordul és megkérdez, hogy \"Hogyan csináltam, hogy ilyen fáradt lettem?\"?",
+    "members": [
+     "xmas-hu/llama3.1-8b/0#2"
+    ]
+   },
+   "xmas-hu/llama3.1-8b/0#3": {
+    "text": "Mi van, ha a papír megkérdezi a szirmokat, hogy \"Hol voltam, amíg elvesztettek engem?\"",
+    "members": [
+     "xmas-hu/llama3.1-8b/0#3"
+    ]
+   },
+   "xmas-hu/llama3.1-8b/0#4": {
+    "text": "Mi van, ha egy ember megtalálja a gyufát, amit elveszített?",
+    "members": [
+     "xmas-hu/llama3.1-8b/0#4"
+    ]
+   },
+   "xmas-hu/llama3.1-8b/0#5": {
+    "text": "Mi van, ha az éjszaka elköltözik az ember lakásából?",
+    "members": [
+     "xmas-hu/llama3.1-8b/0#5"
+    ]
+   },
+   "xmas-hu/llama3.2-3b/0#4": {
+    "text": "Mi van?\n\nVan egy fiú, aki három szemét adott egy nőnek, és azt mondta: \"Láss meg, hogy szép vagy!\".",
+    "members": [
+     "xmas-hu/llama3.2-3b/0#4"
+    ]
+   },
+   "xmas-hu/phi4-14b/0#1": {
+    "text": "Miért nem tudnak a hattyúk futni?\n\nMert mindig \"csőkölnek\"!",
+    "members": [
+     "xmas-hu/phi4-14b/0#1"
+    ]
+   },
+   "xmas-hu/phi4-14b/0#2": {
+    "text": "Mi történik, amikor a kacsa és a hattyú elkezdi a családi városlakóban?\n\n— Kísértések vannak ott!",
+    "members": [
+     "xmas-hu/phi4-14b/0#2"
+    ]
+   },
+   "xmas-hu/phi4-14b/0#3": {
+    "text": "Mi történik, amikor a hattyú elkap egy vízi madár-kiállítást?\n\n— Állítólagosan csalhatatlan!",
+    "members": [
+     "xmas-hu/phi4-14b/0#3"
+    ]
+   },
+   "xmas-hu/phi4-14b/0#4": {
+    "text": "Mi a különbség egy pulyka és egy hattyú között?\n\n— A pulyka kacajzik, amikor éhes, a hattyú pedig „csőköl”.",
+    "members": [
+     "xmas-hu/phi4-14b/0#4",
+     "xmas-hu/phi4-14b/0#5"
+    ]
+   },
+   "xmas-hu/glm4-9b/0#1": {
+    "text": "Egy barátom egyszer meghívott egy vacsorára, ahol mindenki hozott valamit. Amikor megérkeztem, látom, hogy mindenki hozott valami finomat, csak én nem.\n\nElkezdtem magyarázkodni, hogy mostanában nincs sok idejem főzni. A barátom megkérdezte:\n\n- Na, akkor miért vagy itt?\n\nÉn válaszoltam:\n\n- Mert itt van az a nagyszabású vacsora!",
+    "members": [
+     "xmas-hu/glm4-9b/0#1"
+    ]
+   },
+   "xmas-hu/glm4-9b/0#2": {
+    "text": "Egy fiú kérdezte a barátjától:\n\n- Tudod, mi a különbség a papírtörlő és a szivárvány között?\n\nA barátja válaszolt:\n\n- Hát, a papírtörlő a fekete fekete, a szivárvány a színes színes.\n\nA fiú elgondolkodva nézett a barátjára és mondta:\n\n- És mi van, ha a papírtörlő színes lesz?\n\nA barátja mosolyogva válaszolt:\n\n- Ilyenkor már nem papírtörlő, hanem művész!",
+    "members": [
+     "xmas-hu/glm4-9b/0#2"
+    ]
+   },
+   "xmas-hu/glm4-9b/0#3": {
+    "text": "Egy nap egy tanár kérdezi a diákjait:\n\n- Ki tudja, miért van a kígyó hosszú?\n\nAz egyik diák feláll és válaszol:\n\n- Mert ha rövid lenne, akkor megfulladna a saját nyelvével!\n\nA tanár mosolyogva reagál:\n\n- Rendben, de miért van a nyelve olyan hosszú?\n\nA diák hosszú gondolás után válaszol:\n\n- Mert ha rövid lenne, akkor nem tudna megfelelően csókolózni!",
+    "members": [
+     "xmas-hu/glm4-9b/0#3"
+    ]
+   },
+   "xmas-hu/glm4-9b/0#4": {
+    "text": "Egy férfi meghívja a barátját vacsorázni:\n\n- Hallottad, hogy a feleségem újra felfedezte a sütést?\n\nA barátja érdeklődve nézi őt:\n\n- Hát, mi történt?\n\nA férfi folytatja:\n\n- Na, ma este együtt készítettünk pizzát. De amikor megkóstoltam, rájöttem, hogy a feleségem a tepsit is a sütőbe tette!\n\nA barátja megrögzött:\n\n- És mi történt a pizzával?\n\nA férfi nevetve válaszol:\n\n- Nos, a feleségem azt mondta, hogy majd holnapra, mert \"a pizzát nem lehet tűzözni, csak letűzni!\"",
+    "members": [
+     "xmas-hu/glm4-9b/0#4"
+    ]
+   },
+   "xmas-hu/glm4-9b/0#5": {
+    "text": "Egy férfi megy be egy patikába, és a gyógyszerész így szól hozzá:\n\n- Na, mi a baja?\n\nA férfi válaszol:\n\n- Úgy tűnik, hogy a feleségem nem érzi jól magát.\n\nA gyógyszerész megragadja a dobozt és mondja:\n\n- Íme, itt van egy tabletta. Futtson hazafelé, és nyomja meg a klingeljeket, hogy a felesége tudja, hogy itt van valami.\n\nA férfi furcsa arccal néz a dobozra:\n\n- De miért kell nyomni klingeljeket?\n\nA gyógyszerész mosolyogva válaszol:\n\n- Mert a felesége biztosan rájön, hogy nem lehet valami a dobozban, ha nem hallja a klingelést!",
+    "members": [
+     "xmas-hu/glm4-9b/0#5"
+    ]
+   },
+   "xmas-hu/command-r7b/0#1": {
+    "text": "Egy alkalommal egy ördögnek megkérdezte a halális engedélyet:\n\n- Mi az, amit az emberiségért hozott volna?\n\nAz ördög elvágta a fejét egy fának, majd mondta:\n\n- A húsz perc alatti érdekesség!",
+    "members": [
+     "xmas-hu/command-r7b/0#1"
+    ]
+   },
+   "xmas-hu/command-r7b/0#2": {
+    "text": "Egy pénzügyményben egy srác jött be, és mondta:\n\n- Üzletedben mennyibe tökül egy kiló banán?\n\nAz üzemléte vált:\n\n- Az egy kilóbanán nagyon tökélt, de mivel nincs banán a pénzügyményben, nem is tudom, mennyibe tökül.\n\nA srác bólintott, és mondta:\n\n- Megkérlek, nekem csak azért kell tudni, mert én a pénzügyményben dolgozom, és ott van a legtökéletesebb banán.",
+    "members": [
+     "xmas-hu/command-r7b/0#2"
+    ]
+   },
+   "xmas-hu/command-r-35b/0#2": {
+    "text": "Mi a különbség a férfi és a hölgy között? A férfi az egyetemen tanul, a hölgy pedig egyébként.",
+    "members": [
+     "xmas-hu/command-r-35b/0#1",
+     "xmas-hu/command-r-35b/0#2"
+    ]
+   },
+   "xmas-hu/command-r-35b/0#3": {
+    "text": "Mi a különbség az emberek és az álma között? Az emberek álmodnak az éjszaka, az álmak pedig egyébként.",
+    "members": [
+     "xmas-hu/command-r-35b/0#3"
+    ]
+   },
+   "xmas-hu/command-r-35b/0#4": {
+    "text": "Mi a különbség a falak és a fák között? A falak a házakban vannak, a fák pedig a mezegekben.",
+    "members": [
+     "xmas-hu/command-r-35b/0#4"
+    ]
+   },
+   "xmas-hu/command-r-35b/0#5": {
+    "text": "Mi a különbség a kutyák és a macskák között? A kutyák a tulajdonosaikat védik, a macskák pedig a tulajdonosaik.",
+    "members": [
+     "xmas-hu/command-r-35b/0#5"
+    ]
+   },
+   "xmas-hu/aya-expanse-32b/0#2": {
+    "text": "Mit mondott a szél a fa szakállának?\n\n- Fújj, add a fájdalmat!",
+    "members": [
+     "xmas-hu/aya-expanse-32b/0#2"
+    ]
+   },
+   "xmas-hu/aya-expanse-32b/0#3": {
+    "text": "Két alom jár a útra. Egyikük a másiknak mondja: \"Hol jársz?\" A másik válasol: \"A bolthoz.\" A második alom kérdezi: \"Mit veszel?\" A másik mondja: \"Egy páratúnyogot.\" A második alom érzi, hogy valami nem jó, és mondja: \"Van valami nem rendes, mert a bolthoz nem lehet páratúnyogot venni.\"\n\nA morál: Ne egy alomnal jájj, mert nem kaphatsz páratúnyogot a bolthoz.",
+    "members": [
+     "xmas-hu/aya-expanse-32b/0#3"
+    ]
+   },
+   "xmas-hu/aya-expanse-32b/0#4": {
+    "text": "Mi a külonbség egy kutyán és egy macskán között?\n\nA kutyák \"haf, haf\" kőrgyúr, a macskák pedig \"miau, miau\" kőrgyúr.",
+    "members": [
+     "xmas-hu/aya-expanse-32b/0#4"
+    ]
+   },
+   "xmas-hu/aya-expanse-32b/0#5": {
+    "text": "Miért a laptopok nem jó barátok?\n\nMert ha megfásulnak, elhagyjak.",
+    "members": [
+     "xmas-hu/aya-expanse-32b/0#5"
+    ]
+   },
+   "xmas-hu/olmo-3.1-32b/0#2": {
+    "text": "Miért ne játszhatják kutyák chesset?\n\nMert mindegyik pillanatban próbálnák levetni a pénzt!",
+    "members": [
+     "xmas-hu/olmo-3.1-32b/0#2"
+    ]
+   },
+   "xmas-hu/olmo-3.1-32b/0#5": {
+    "text": "Mikor egy kisbécs lel a robotika készítő munkahelyen?\n\nKorábban, amikor a robotokat a táncolóként programozták, és mindenki együtt \"twist and shout\"-el próbált dancolni!",
+    "members": [
+     "xmas-hu/olmo-3.1-32b/0#5"
+    ]
+   },
+   "xmas-hu/eurollm-22b/0#1": {
+    "text": "Miért van a papucsnak mindig lyuk a talpa alatt?\n\nMert akkor könnyen kijöhet a pokolból!",
+    "members": [
+     "xmas-hu/eurollm-22b/0#1"
+    ]
+   },
+   "xmas-hu/eurollm-22b/0#2": {
+    "text": "Miért nem lehet a teknősnek autója?\n\nMert mindig a sebességkorlátozásnál van a lába!",
+    "members": [
+     "xmas-hu/eurollm-22b/0#2"
+    ]
+   },
+   "xmas-hu/eurollm-22b/0#3": {
+    "text": "Miért nem megy a pingvin síelni?\n\nMert mindig a csúcson van a lába!",
+    "members": [
+     "xmas-hu/eurollm-22b/0#3"
+    ]
+   },
+   "xmas-hu/eurollm-22b/0#4": {
+    "text": "Miért nem játszik a krokodil a billentyűzeten?\n\nMert mindig ugyanazt a betűt nyomja: 'X'",
+    "members": [
+     "xmas-hu/eurollm-22b/0#4"
+    ]
+   },
+   "xmas-hu/eurollm-22b/0#5": {
+    "text": "Miért nem eszik a villanykörte csokit?\n\nMert mindig a csúcsán van a lába!",
+    "members": [
+     "xmas-hu/eurollm-22b/0#5"
+    ]
+   },
+   "xmas-en/qwen-hun-27b/0#1": {
+    "text": "Mi a különbség a kávé és a könyv között?\nA kávé ébreszt, a könyv pedig – ha elég jó – alvóba visz.",
+    "members": [
+     "xmas-en/qwen-hun-27b/0#1"
+    ]
+   },
+   "xmas-en/qwen-hun-27b/0#2": {
+    "text": "Mit kérdez a híd a folyónak?\n– Miért folyik folyton?",
+    "members": [
+     "xmas-en/qwen-hun-27b/0#2"
+    ]
+   },
+   "xmas-en/qwen-hun-27b/0#3": {
+    "text": "Mit a különbség a kávé és a zene között?\nA kávé felébreszt, a zene pedig – ha elég hangos – felébreszti a szomszédokat is.",
+    "members": [
+     "xmas-en/qwen-hun-27b/0#3"
+    ]
+   },
+   "xmas-en/qwen-hun-27b/0#4": {
+    "text": "Mit a különbség a költő és a programozó között?\nA költő a szavakat igyekszik szépen elrendezni, a programozó pedig a hibákat igyekszik szépen elrejteni.",
+    "members": [
+     "xmas-en/qwen-hun-27b/0#4"
+    ]
+   },
+   "xmas-en/qwen-hun-27b/0#5": {
+    "text": "Mit a különbség a zongorista és a zongorajavító között?\nAz egyik a hangokat állítja be, a másik a hangokat.",
+    "members": [
+     "xmas-en/qwen-hun-27b/0#5"
+    ]
+   },
+   "xmas-hu/qwen-hun-27b/0#1": {
+    "text": "Mennyi a 7?\n– A sok.",
+    "members": [
+     "xmas-hu/qwen-hun-27b/0#1"
+    ]
+   },
+   "xmas-hu/qwen-hun-27b/0#2": {
+    "text": "A doktor azt mondta a betegnek:\n– Nem kell aggódnia, ez csak egy kis daganat.\n\nA beteg megkérdezte:\n– Akkor mi az a nagy daganat?",
+    "members": [
+     "xmas-hu/qwen-hun-27b/0#2"
+    ]
+   },
+   "xmas-hu/qwen-hun-27b/0#3": {
+    "text": "Mit mond a papír a ceruzának?\n– Mindig te írsz engem.",
+    "members": [
+     "xmas-hu/qwen-hun-27b/0#3"
+    ]
+   },
+   "xmas-hu/qwen-hun-27b/0#4": {
+    "text": "Mit mond a tehén, ha nem tehen?\n– Mjau.",
+    "members": [
+     "xmas-hu/qwen-hun-27b/0#4"
+    ]
+   },
+   "xmas-hu/qwen-hun-27b/0#5": {
+    "text": "Miért nem bízik a villanyoszlop a villanykocsiban?\n– Mert az villan.",
+    "members": [
+     "xmas-hu/qwen-hun-27b/0#5"
+    ]
+   },
+   "xmas-hu/gemma4-31b/0#1": {
+    "text": "Beteg a doktornál:\n– Doktor úr, mindenki figyelmen kívül hagy engem!\n– A következő!",
+    "members": [
+     "xmas-hu/gemma4-31b/0#1"
+    ]
+   },
+   "xmas-hu/gemma4-31b/0#2": {
+    "text": "Egy férfi egy hirdetésben látja: „Beszélő kutya eladó!”. Bemegy a házhoz, és látja a kutyát.\n– Te tényleg beszélsz? – kérdezi a férfi hitetlenül.\n– Igen – válaszol a kutya. – Egy nagyon izgalmas életem volt. Alig két éves korommal bekerültem a CIA-be, évekig kémkeltem külföldön, mert senki nem gyanúszt egy kutyát. Aztán egy mentőegységben szolgáltam, mentettem embereket a romok alól egy földrengés után. Most már csak nyugdíjas vagyok, és keresek egy új otthont.\n\nA férfi döbbenve a gazdához fordul:\n– Ez egyszerűen hihetetlen! Miért adja el ilyen olcsón?\n– Mert egy nagy hazudik! Nem volt ott soha CIA-ben!",
+    "members": [
+     "xmas-hu/gemma4-31b/0#2"
+    ]
+   },
+   "xmas-hu/gemma4-31b/0#3": {
+    "text": "Egy férfi besétál egy bárral egy pingvinnel. A bartender döbbenve nézi, és kérdezi:\n– Hogy került ide ez a pingvin?\n– Megtaláltam az utcán – válaszolja a férfi.\n– Na, vidd el gyorsan az állatkertbe! – tanácsolja a bartender.\nA férfi így is tesz.\n\nMásnap a férfi újra bejön a bárba, még mindig a pingvin mellett. A bartender nem tudja tilbagefogni a döbbenetét:\n– Dehogy! Nem vitted el az állatkertbe?\n– De igen – mondja a férfi –, nagyon tetszett neki, úgyhogy most moziba megyünk!",
+    "members": [
+     "xmas-hu/gemma4-31b/0#3"
+    ]
+   },
+   "xmas-hu/gemma4-31b/0#4": {
+    "text": "Sherlock Holmes és Dr. Watson kempingeztek. Éjszaka Holmes felébred, és felrázza Watsont:\n– Watson, nézz fel az égre! Mire gondolkodsz?\n– Csillagokat látok, Holmes – válaszol Watson.\n– És mit követel ki ez számodra?\nWatson gondolkodni kezd, majd büszkén így válaszol:\n– Asztrológiailag azt jelenti, hogy több millió galaxis és milliárdnyi csillag létezik. Teológiailag azt, hogy Isten teremtett mindent. Meteorológiailag pedig azt, hogy holnap gyönyörű idő lesz. És Ön, Holmes, Ön mire gondolkodik?\n– Te hülye! Ellopták a sátorunkat!",
+    "members": [
+     "xmas-hu/gemma4-31b/0#4"
+    ]
+   },
+   "xmas-hu/gemma4-31b/0#5": {
+    "text": "Egy férfi egy papagájat vesz, de hamar rájön, hogy a madár rettenyesen káromkodik. Minden próbálkozás ellenére a férfi nem tudja leszoktatni tőle a rossz szavakat.\n\nEgy nap a férfi már teljesen elveszíti a türelmét, amikor a papagáj egy különösen durva szalvételt mondanál. Dühében fogja a madarat, és betepszi a fagyasztóba, hogy egy kicsit átgondolja a viselkedését.\n\nElőször még hallgatja a papagáj kétségbeesett sikoltatásait és a további káromkodásait, de aztán hirtelen, teljesen beáll a csend. Nem hall egyetlen hangot sem.\n\nA férfi aggódni kezd, hogy vajon nem fagyott-e meg a madár. Gyorsan kinyitja a fagyasztó ajtaját. A papagáj nyugodtan kisétál a férfi mellé, és nagyon tiszteletudರವಾಗಿ azt mondja:\n– Kérem, neharagja meg a korábbi durva szavakat és a nem megfelelő viselkedésemet. Ígérem, hogy ettől kezdve példásan fogok viselkedni.\n\nA férfi döbbenve nézi a hirtelen megváltozott madarat, és épp kérdezni akarja, mi történt, amikor a papagáj halk hanglellegelé kérdezi:\n– Csak egy apró kérdésem lenne... az a csirke ott bent... neki pontosan mit csinált?",
+    "members": [
+     "xmas-hu/gemma4-31b/0#5"
+    ]
+   }
+  },
+  "batches": [
+   [
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-hu/command-r7b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-hu/gemma4-31b/0#4"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/qwen-hun-27b/0#4"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-hu/command-r7b/0#1",
+    "xmas-hu/command-r7b/0#2",
+    "xmas-hu/glm4-9b/0#4",
+    "xmas-hu/gemma3-27b/0#2",
+    "xmas-hu/llama3.1-8b/0#5"
+   ],
+   [
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/glm4-9b/0#3"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#5",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/qwen-hun-27b/0#5"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/olmo-3.1-32b/0#2"
+   ],
+   [
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/qwen-hun-27b/0#2"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-hu/eurollm-22b/0#2",
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/aya-expanse-32b/0#2"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-hu/glm4-9b/0#2",
+    "xmas-hu/aya-expanse-32b/0#4",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/glm4-9b/0#1"
+   ],
+   [
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/gemma4-31b/0#5",
+    "xmas-hu/olmo-3.1-32b/0#5",
+    "xmas-hu/gemma4-31b/0#3"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/gpt-oss-20b/0#1",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/eurollm-22b/0#1"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#5",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/llama3.1-8b/0#3"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#3",
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/aya-expanse-32b/0#3"
+   ],
+   [
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/gemma3-27b/0#1",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-hu/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-hu/eurollm-22b/0#5"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/command-r-35b/0#5",
+    "xmas-hu/gpt-oss-20b/0#1",
+    "xmas-hu/deepseek-r1-32b/0#3"
+   ],
+   [
+    "xmas-hu/gemma4-31b/0#5",
+    "xmas-hu/gemma4-31b/0#3",
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-hu/llama3.1-8b/0#2"
+   ],
+   [
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-hu/glm4-9b/0#4"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/qwen3.8-27B/0#3",
+    "xmas-hu/olmo-3.1-32b/0#5"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#2",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/glm4-9b/0#5"
+   ],
+   [
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/command-r7b/0#2",
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-hu/eurollm-22b/0#1"
+   ],
+   [
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/llama3.1-8b/0#3",
+    "xmas-hu/command-r7b/0#1",
+    "xmas-hu/glm4-9b/0#2"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/gemma3-27b/0#3",
+    "xmas-hu/gemma3-27b/0#2",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/qwen-hun-27b/0#2"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-hu/qwen-hun-27b/0#4",
+    "xmas-hu/aya-expanse-32b/0#4"
+   ],
+   [
+    "xmas-hu/olmo-3.1-32b/0#2",
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/qwen3.8-27B/0#1"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#1"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/gemma4-31b/0#3",
+    "xmas-hu/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-en/qwen-hun-27b/0#4"
+   ],
+   [
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/aya-expanse-32b/0#4",
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/command-r7b/0#2"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#2",
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/qwen-hun-27b/0#4",
+    "xmas-hu/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/phi4-14b/0#4"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#3",
+    "xmas-hu/gemma3-27b/0#1",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/eurollm-22b/0#4"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/glm4-9b/0#4",
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/command-r-35b/0#3"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/olmo-3.1-32b/0#2"
+   ],
+   [
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-hu/gemma4-31b/0#5"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#1",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/command-r7b/0#1",
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/llama3.1-8b/0#4"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-hu/olmo-3.1-32b/0#5",
+    "xmas-en/qwen-hun-27b/0#3"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#2",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/llama3.1-8b/0#3",
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/gemma3-27b/0#2"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/eurollm-22b/0#2",
+    "xmas-hu/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/gemma4-31b/0#5",
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/gemma3-27b/0#1"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/glm4-9b/0#4",
+    "xmas-hu/aya-expanse-32b/0#4",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/qwen3.8-27B/0#2"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/qwen-hun-27b/0#4",
+    "xmas-hu/gpt-oss-20b/0#3"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-hu/olmo-3.1-32b/0#2",
+    "xmas-hu/command-r7b/0#1"
+   ],
+   [
+    "xmas-hu/olmo-3.1-32b/0#5",
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/gemma3-27b/0#5"
+   ],
+   [
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-hu/llama3.1-8b/0#5"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#2",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/eurollm-22b/0#1"
+   ],
+   [
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/glm4-9b/0#1"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#5"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#3",
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/llama3.1-8b/0#3",
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/gemma3-27b/0#3"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#5",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/gemma4-31b/0#3"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#2",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-en/qwen-hun-27b/0#2"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#1",
+    "xmas-hu/command-r7b/0#2",
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/gemma3-27b/0#3",
+    "xmas-en/qwen-hun-27b/0#5"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#2"
+   ],
+   [
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/gemma3-27b/0#1",
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-hu/olmo-3.1-32b/0#5"
+   ],
+   [
+    "xmas-hu/aya-expanse-32b/0#4",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/gpt-oss-20b/0#3"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/deepseek-r1-32b/0#3"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-hu/gemma4-31b/0#3",
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-hu/gemma3-27b/0#4"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/olmo-3.1-32b/0#2"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#4",
+    "xmas-hu/glm4-9b/0#4",
+    "xmas-hu/qwen3.8-27B/0#3",
+    "xmas-hu/eurollm-22b/0#1",
+    "xmas-en/qwen-hun-27b/0#2"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#5",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/eurollm-22b/0#2"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-hu/llama3.1-8b/0#3",
+    "xmas-hu/gemma4-31b/0#5",
+    "xmas-hu/command-r7b/0#2"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/gemma3-27b/0#2"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#1",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/glm4-9b/0#2",
+    "xmas-hu/command-r7b/0#1"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-hu/command-r-35b/0#5"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/phi4-14b/0#1"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/llama3.1-8b/0#1"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#5",
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/glm4-9b/0#4"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/aya-expanse-32b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#5"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/gemma3-27b/0#2",
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-hu/eurollm-22b/0#2"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#2",
+    "xmas-hu/olmo-3.1-32b/0#2",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/command-r-35b/0#5"
+   ],
+   [
+    "xmas-hu/command-r7b/0#2",
+    "xmas-hu/olmo-3.1-32b/0#5",
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/qwen-hun-27b/0#5"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-hu/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#1",
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/llama3.1-8b/0#3"
+   ],
+   [
+    "xmas-hu/gemma4-31b/0#3",
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/command-r7b/0#1",
+    "xmas-hu/gemma4-31b/0#5"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-hu/gemma3-27b/0#4"
+   ],
+   [
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-hu/eurollm-22b/0#1",
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/qwen-hun-27b/0#1"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/qwen-hun-27b/0#4",
+    "xmas-en/qwen-hun-27b/0#1"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#3",
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/gemma3-27b/0#1"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/qwen-hun-27b/0#4",
+    "xmas-hu/command-r7b/0#2"
+   ],
+   [
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/llama3.1-8b/0#3",
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-hu/gemma4-31b/0#1"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/gemma3-27b/0#1",
+    "xmas-hu/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/glm4-9b/0#4"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/eurollm-22b/0#2",
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/gpt-oss-20b/0#2"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/eurollm-22b/0#1",
+    "xmas-hu/command-r-35b/0#4"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#1",
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#2"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/command-r-35b/0#5",
+    "xmas-hu/phi4-14b/0#2"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/olmo-3.1-32b/0#2",
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/command-r7b/0#1"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-hu/qwen3.8-27B/0#5",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/gemma3-27b/0#2"
+   ],
+   [
+    "xmas-hu/aya-expanse-32b/0#4",
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/glm4-9b/0#2",
+    "xmas-hu/gemma4-31b/0#2"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/gemma4-31b/0#5",
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/gemma4-31b/0#3"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/olmo-3.1-32b/0#5",
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/command-r-35b/0#5"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/glm4-9b/0#4",
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#3",
+    "xmas-hu/command-r7b/0#1",
+    "xmas-hu/eurollm-22b/0#2",
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-en/qwen-hun-27b/0#4"
+   ],
+   [
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/glm4-9b/0#3"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/gemma3-27b/0#2",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/phi4-14b/0#4"
+   ],
+   [
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/gemma4-31b/0#3",
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-hu/qwen3.8-27B/0#2"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#1",
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-hu/gemma3-27b/0#5"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/eurollm-22b/0#1",
+    "xmas-hu/olmo-3.1-32b/0#5",
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/qwen3.8-27B/0#4"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/qwen-hun-27b/0#4"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/glm4-9b/0#2"
+   ],
+   [
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/olmo-3.1-32b/0#2",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/gemma3-27b/0#3"
+   ],
+   [
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/gemma4-31b/0#5"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/llama3.1-8b/0#3",
+    "xmas-hu/aya-expanse-32b/0#4"
+   ],
+   [
+    "xmas-hu/command-r7b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/gemma3-27b/0#3",
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-en/qwen-hun-27b/0#5"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#2",
+    "xmas-hu/olmo-3.1-32b/0#5",
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/aya-expanse-32b/0#4",
+    "xmas-hu/command-r-35b/0#4"
+   ],
+   [
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/qwen-hun-27b/0#1"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#5",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/llama3.1-8b/0#3",
+    "xmas-en/qwen-hun-27b/0#3"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#2",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-hu/phi4-14b/0#2"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/qwen-hun-27b/0#4"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/gemma4-31b/0#5",
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/llama3.1-8b/0#4"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/eurollm-22b/0#3",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/qwen3.8-27B/0#3",
+    "xmas-hu/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/olmo-3.1-32b/0#2",
+    "xmas-hu/glm4-9b/0#4"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#1",
+    "xmas-hu/aya-expanse-32b/0#5",
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-hu/aya-expanse-32b/0#2"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#3",
+    "xmas-hu/gemma3-27b/0#2",
+    "xmas-hu/gemma3-27b/0#1",
+    "xmas-hu/gemma4-31b/0#3",
+    "xmas-hu/phi4-14b/0#3"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-hu/gemma3-27b/0#3",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/gemma4-31b/0#1"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/command-r7b/0#1",
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/llama3.1-8b/0#2",
+    "xmas-hu/eurollm-22b/0#3"
+   ],
+   [
+    "xmas-hu/aya-expanse-32b/0#2",
+    "xmas-hu/gpt-oss-20b/0#4",
+    "xmas-en/qwen-hun-27b/0#5",
+    "xmas-hu/phi4-14b/0#4",
+    "xmas-hu/eurollm-22b/0#2"
+   ],
+   [
+    "xmas-hu/deepseek-r1-32b/0#4",
+    "xmas-hu/gpt-oss-20b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#2",
+    "xmas-hu/command-r7b/0#1",
+    "xmas-hu/qwen-hun-27b/0#3"
+   ],
+   [
+    "xmas-hu/qwen-hun-27b/0#2",
+    "xmas-hu/deepseek-r1-32b/0#1",
+    "xmas-hu/gemma4-31b/0#5",
+    "xmas-hu/aya-expanse-32b/0#3",
+    "xmas-hu/olmo-3.1-32b/0#5"
+   ],
+   [
+    "xmas-en/qwen-hun-27b/0#4",
+    "xmas-hu/gemma4-31b/0#1",
+    "xmas-hu/glm4-9b/0#5",
+    "xmas-hu/glm4-9b/0#1",
+    "xmas-hu/aya-expanse-32b/0#5"
+   ],
+   [
+    "xmas-hu/eurollm-22b/0#4",
+    "xmas-hu/llama3.1-8b/0#5",
+    "xmas-hu/phi4-14b/0#1",
+    "xmas-hu/command-r-35b/0#4",
+    "xmas-hu/gemma3-27b/0#1"
+   ],
+   [
+    "xmas-hu/llama3.1-8b/0#1",
+    "xmas-en/qwen-hun-27b/0#1",
+    "xmas-hu/phi4-14b/0#2",
+    "xmas-hu/llama3.1-8b/0#4",
+    "xmas-hu/llama3.1-8b/0#3"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#5",
+    "xmas-hu/qwen-hun-27b/0#5",
+    "xmas-hu/gemma4-31b/0#3",
+    "xmas-hu/gemma3-27b/0#4",
+    "xmas-hu/glm4-9b/0#2"
+   ],
+   [
+    "xmas-hu/gpt-oss-20b/0#2",
+    "xmas-hu/eurollm-22b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#5",
+    "xmas-hu/deepseek-r1-32b/0#3",
+    "xmas-hu/qwen-hun-27b/0#4"
+   ],
+   [
+    "xmas-hu/gemma3-27b/0#2",
+    "xmas-hu/gemma3-27b/0#5",
+    "xmas-hu/command-r7b/0#2",
+    "xmas-hu/qwen3.8-27B/0#1",
+    "xmas-hu/aya-expanse-32b/0#4"
+   ],
+   [
+    "xmas-hu/command-r-35b/0#2",
+    "xmas-hu/qwen3.8-27B/0#3",
+    "xmas-hu/gemma4-31b/0#4",
+    "xmas-hu/qwen-hun-27b/0#1",
+    "xmas-hu/qwen3.8-27B/0#5"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#2",
+    "xmas-hu/gemma4-31b/0#2",
+    "xmas-en/qwen-hun-27b/0#2",
+    "xmas-hu/command-r-35b/0#3",
+    "xmas-hu/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-hu/qwen3.8-27B/0#4",
+    "xmas-hu/llama3.2-3b/0#4",
+    "xmas-hu/phi4-14b/0#3",
+    "xmas-hu/eurollm-22b/0#1",
+    "xmas-hu/gemma3-27b/0#3"
+   ],
+   [
+    "xmas-hu/glm4-9b/0#3",
+    "xmas-hu/glm4-9b/0#4",
+    "xmas-en/qwen-hun-27b/0#3",
+    "xmas-hu/gpt-oss-20b/0#3",
+    "xmas-hu/olmo-3.1-32b/0#2"
+   ]
+  ]
+ },
+ "xmas-de": {
+  "seed": 1,
+  "k": 10,
+  "batch_size": 5,
+  "created": "2026-12-19T23:12:02+00:00",
+  "jokes": {
+   "xmas-de/qwen3.8-27B/0#1": {
+    "text": "Warum haben Fische keine Augenbrauen?\n\nWeil sie Wasser haben!",
+    "members": [
+     "xmas-de/qwen3.8-27B/0#1"
+    ]
+   },
+   "xmas-de/qwen3.8-27B/0#2": {
+    "text": "Was ist der Unterschied zwischen einem Witz und einer Mathe-Aufgabe?\n\nBei dem einen musst du lachen – bei der anderen auch.",
+    "members": [
+     "xmas-de/qwen3.8-27B/0#2"
+    ]
+   },
+   "xmas-de/qwen3.8-27B/0#3": {
+    "text": "Warum können Skispringer nicht gut kochen?\n\nWeil sie immer vor dem Ofen wegspringen!",
+    "members": [
+     "xmas-de/qwen3.8-27B/0#3"
+    ]
+   },
+   "xmas-de/eurollm-22b/0#1": {
+    "text": "Warum essen Computer keine Schokolade?\nWeil sie Angst vor den Byte haben!",
+    "members": [
+     "xmas-de/eurollm-22b/0#1"
+    ]
+   },
+   "xmas-de/eurollm-22b/0#2": {
+    "text": "Warum können Roboter keine Witze erzählen?\nWeil sie keine CPU für Humor haben!",
+    "members": [
+     "xmas-de/eurollm-22b/0#2"
+    ]
+   },
+   "xmas-de/eurollm-22b/0#3": {
+    "text": "Warum können Bäume keine Freunde sein?\nWeil sie immer Streit haben!",
+    "members": [
+     "xmas-de/eurollm-22b/0#3"
+    ]
+   },
+   "xmas-de/aya-expanse-32b/0#1": {
+    "text": "Treffen sich zwei Jäger im Wald. Fragt der eine: \"Hast du was gesehen?\"\n\nAntwortet der andere: \"Nein, ich habe nur geflüstert.\"",
+    "members": [
+     "xmas-de/aya-expanse-32b/0#1"
+    ]
+   },
+   "xmas-de/aya-expanse-32b/0#2": {
+    "text": "Geht ein Mann zum Arzt und sagt: \"Herr Doktor, ich kann nicht aufhören, mich wie ein Hund zu verhalten. Ich laufe auf allen Vieren, bellen und jagen meinen eigenen Schwanz.\"\n\nFragt der Arzt: \"Wie lange geht das schon so?\"\n\nAntwortet der Mann: \"Seit ich ein Welpe war.\"",
+    "members": [
+     "xmas-de/aya-expanse-32b/0#2"
+    ]
+   },
+   "xmas-de/aya-expanse-32b/0#3": {
+    "text": "Treffen sich zwei Freunde nach vielen Jahren wieder. Fragt der eine: \"Was hast du nach der Schule gemacht?\"\n\nAntwortet der andere: \"Ich bin Bäcker geworden.\"\n\nFragt der erste: \"Und wie läuft es?\"\n\nAntwortet der Bäcker: \"Nicht gut. Ich habe schon drei Geschäfte aufgemacht und wieder zugemacht. Ich habe kein Glück mit dem Teig.\"",
+    "members": [
+     "xmas-de/aya-expanse-32b/0#3"
+    ]
+   },
+   "xmas-de/mistral-small-24b/0#1": {
+    "text": "Warum gehen Mathebücher nie allein ins Kino?\n\nWeil sie immer Seiten haben!",
+    "members": [
+     "xmas-de/mistral-small-24b/0#1"
+    ]
+   },
+   "xmas-de/mistral-small-24b/0#2": {
+    "text": "Was ist grün und steht im Wald?\n\nEin verstopfter Papagei!",
+    "members": [
+     "xmas-de/mistral-small-24b/0#2"
+    ]
+   },
+   "xmas-de/mistral-small-24b/0#3": {
+    "text": "Warum haben Mathebücher immer schlechte Laune?\n\nWeil sie immer Probleme haben!",
+    "members": [
+     "xmas-de/mistral-small-24b/0#3"
+    ]
+   },
+   "xmas-de/gpt-oss-20b/0#1": {
+    "text": "Wie nennt man einen Bumerang, der nicht zurückkommt?\nEin Stock.",
+    "members": [
+     "xmas-de/gpt-oss-20b/0#1"
+    ]
+   },
+   "xmas-de/gpt-oss-20b/0#2": {
+    "text": "Was macht ein Keks unter einem Baum?\nEr hat Angst, er wird gebacken!",
+    "members": [
+     "xmas-de/gpt-oss-20b/0#2"
+    ]
+   },
+   "xmas-de/gpt-oss-20b/0#3": {
+    "text": "Was sagt ein Keks, wenn er im Urlaub ist?\n„Ich bin komplett ausgetrocknet!“",
+    "members": [
+     "xmas-de/gpt-oss-20b/0#3"
+    ]
+   },
+   "xmas-de/phi4-14b/0#1": {
+    "text": "Warum können Geister so schlecht lügen?\n\nWeil man durch sie hindurchsehen kann!",
+    "members": [
+     "xmas-de/phi4-14b/0#1",
+     "xmas-de/phi4-14b/0#2"
+    ]
+   },
+   "xmas-de/phi4-14b/0#3": {
+    "text": "Warum sind Geister schlechte Detektive?\n\nWeil sie immer draufgucken!",
+    "members": [
+     "xmas-de/phi4-14b/0#3"
+    ]
+   },
+   "xmas-de/llama3.1-8b/0#1": {
+    "text": "Warum ging der Computer zum Arzt?\n\nWeil er ein Ruck hatte!",
+    "members": [
+     "xmas-de/llama3.1-8b/0#1"
+    ]
+   },
+   "xmas-de/llama3.1-8b/0#2": {
+    "text": "Warum nahm das Ei den Psychologen in die Sitzung?\n\nWeil es keine Antwort fand!",
+    "members": [
+     "xmas-de/llama3.1-8b/0#2"
+    ]
+   },
+   "xmas-de/llama3.1-8b/0#3": {
+    "text": "Warum ging der Mann in die Bar und bestellte ein Bier mit Kreide?\n\nWeil er es nicht bezahlen konnte!",
+    "members": [
+     "xmas-de/llama3.1-8b/0#3"
+    ]
+   },
+   "xmas-de/gemma4-31b/0#1": {
+    "text": "Was ist orange und geht durch den Wald?\n\nEine Wanderkarotte!",
+    "members": [
+     "xmas-de/gemma4-31b/0#1"
+    ]
+   },
+   "xmas-de/gemma4-31b/0#2": {
+    "text": "Was ist grün und klopft an die Tür?\n\nEin Klopfsalat!",
+    "members": [
+     "xmas-de/gemma4-31b/0#2"
+    ]
+   },
+   "xmas-de/gemma4-31b/0#3": {
+    "text": "Was macht ein Clown im Büro?\n\nFaxen!",
+    "members": [
+     "xmas-de/gemma4-31b/0#3"
+    ]
+   }
+  },
+  "batches": [
+   [
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/llama3.1-8b/0#3"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/gpt-oss-20b/0#1",
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/mistral-small-24b/0#1",
+    "xmas-de/llama3.1-8b/0#1"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/eurollm-22b/0#1"
+   ],
+   [
+    "xmas-de/mistral-small-24b/0#2",
+    "xmas-de/gemma4-31b/0#2",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/gemma4-31b/0#1",
+    "xmas-de/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-de/gpt-oss-20b/0#2",
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/mistral-small-24b/0#1",
+    "xmas-de/gemma4-31b/0#1"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#1",
+    "xmas-de/gemma4-31b/0#2",
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/gpt-oss-20b/0#2",
+    "xmas-de/mistral-small-24b/0#2"
+   ],
+   [
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/gpt-oss-20b/0#1",
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/eurollm-22b/0#3"
+   ],
+   [
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/aya-expanse-32b/0#3"
+   ],
+   [
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/llama3.1-8b/0#3",
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/gpt-oss-20b/0#3"
+   ],
+   [
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/gemma4-31b/0#2"
+   ],
+   [
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/mistral-small-24b/0#1",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/gpt-oss-20b/0#2"
+   ],
+   [
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/gemma4-31b/0#1",
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/mistral-small-24b/0#2",
+    "xmas-de/llama3.1-8b/0#1"
+   ],
+   [
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/llama3.1-8b/0#3"
+   ],
+   [
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/gpt-oss-20b/0#1",
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/qwen3.8-27B/0#2"
+   ],
+   [
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/gpt-oss-20b/0#3"
+   ],
+   [
+    "xmas-de/mistral-small-24b/0#1",
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/aya-expanse-32b/0#3"
+   ],
+   [
+    "xmas-de/gpt-oss-20b/0#2",
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/llama3.1-8b/0#3"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#1",
+    "xmas-de/gemma4-31b/0#1",
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/gemma4-31b/0#2"
+   ],
+   [
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/mistral-small-24b/0#2",
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/llama3.1-8b/0#3",
+    "xmas-de/mistral-small-24b/0#1"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#1",
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/mistral-small-24b/0#2",
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/qwen3.8-27B/0#1"
+   ],
+   [
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/phi4-14b/0#3"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#2",
+    "xmas-de/gpt-oss-20b/0#2",
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/gemma4-31b/0#1"
+   ],
+   [
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/mistral-small-24b/0#2",
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/llama3.1-8b/0#3"
+   ],
+   [
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/mistral-small-24b/0#1",
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/aya-expanse-32b/0#1"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/gpt-oss-20b/0#2"
+   ],
+   [
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/gemma4-31b/0#1",
+    "xmas-de/gemma4-31b/0#2"
+   ],
+   [
+    "xmas-de/gpt-oss-20b/0#1",
+    "xmas-de/llama3.1-8b/0#1",
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/gemma4-31b/0#1"
+   ],
+   [
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/gpt-oss-20b/0#1",
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/mistral-small-24b/0#1"
+   ],
+   [
+    "xmas-de/mistral-small-24b/0#2",
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/llama3.1-8b/0#2"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#1",
+    "xmas-de/llama3.1-8b/0#3",
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/gpt-oss-20b/0#2"
+   ],
+   [
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/qwen3.8-27B/0#1"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#2",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/llama3.1-8b/0#1"
+   ],
+   [
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/eurollm-22b/0#1"
+   ],
+   [
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/gpt-oss-20b/0#1",
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/gemma4-31b/0#1",
+    "xmas-de/mistral-small-24b/0#2"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#3",
+    "xmas-de/gpt-oss-20b/0#2",
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/mistral-small-24b/0#1"
+   ],
+   [
+    "xmas-de/qwen3.8-27B/0#3",
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/gemma4-31b/0#2",
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#3",
+    "xmas-de/aya-expanse-32b/0#1",
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/mistral-small-24b/0#2"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#2",
+    "xmas-de/qwen3.8-27B/0#2",
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/mistral-small-24b/0#1"
+   ],
+   [
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/gpt-oss-20b/0#2",
+    "xmas-de/phi4-14b/0#3",
+    "xmas-de/llama3.1-8b/0#1",
+    "xmas-de/eurollm-22b/0#3"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#1",
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/gpt-oss-20b/0#1",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/eurollm-22b/0#2"
+   ],
+   [
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/eurollm-22b/0#1",
+    "xmas-de/llama3.1-8b/0#1",
+    "xmas-de/phi4-14b/0#3"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#2",
+    "xmas-de/aya-expanse-32b/0#3",
+    "xmas-de/eurollm-22b/0#2",
+    "xmas-de/mistral-small-24b/0#2",
+    "xmas-de/qwen3.8-27B/0#3"
+   ],
+   [
+    "xmas-de/mistral-small-24b/0#3",
+    "xmas-de/gemma4-31b/0#1",
+    "xmas-de/qwen3.8-27B/0#1",
+    "xmas-de/llama3.1-8b/0#2",
+    "xmas-de/gpt-oss-20b/0#1"
+   ],
+   [
+    "xmas-de/gemma4-31b/0#3",
+    "xmas-de/gpt-oss-20b/0#2",
+    "xmas-de/aya-expanse-32b/0#2",
+    "xmas-de/mistral-small-24b/0#1",
+    "xmas-de/aya-expanse-32b/0#1"
+   ],
+   [
+    "xmas-de/phi4-14b/0#1",
+    "xmas-de/gpt-oss-20b/0#3",
+    "xmas-de/llama3.1-8b/0#3",
+    "xmas-de/eurollm-22b/0#3",
+    "xmas-de/qwen3.8-27B/0#2"
+   ]
+  ]
  }
 }
