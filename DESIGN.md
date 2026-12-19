@@ -150,17 +150,22 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
 
   Notes: `gemma4-26b` thinks (~2,000 tokens per call, ~30 minutes for both passes). OpenRouter limits new accounts to 20 requests a minute per model, so `or-gpt-6-luna` needs `--workers 1`; calls that fail on the API aren't logged, so a rerun continues. Haiku and Luna almost never say a joke made them laugh, so the laughed field says little for them. A judge that disagrees with itself (llama) cannot agree with the humans either. Costs for the API models were cents.
 
-  **Against the friends** (`jokes analyze judges -e xmas-en`; 23 friends, 90 batches, ~14 rankings per joke; humans' split-half r = 0.77, whole-sample reliability 0.87; ρ = Spearman of Plackett-Luce strengths; the 90% range only reflects resampling the judge's rankings, with the humans held fixed, so it is too narrow):
+  **Against the friends** (`jokes analyze judges -e xmas-en`; 23 friends, 90 batches, ~14 rankings per joke; humans' split-half r = 0.77, whole-sample reliability 0.87; ρ = Spearman of Plackett-Luce strengths; two passes, so 20 rankings per joke; cost = tokens at the configured list prices; the API spending on OpenRouter's dashboard for the whole pilot and this round was $1.95). The 90% range only reflects resampling the judge's own rankings with the humans held fixed, so it is too narrow, and with 33 jokes differences of 0.05–0.1 mean nothing.
 
-  | Judge | ρ with the friends | 90% range | Friends' top 5 in the judge's top 5 |
-  |---|---|---|---|
-  | `or-gpt-6-luna` | 0.72 | 0.70 – 0.75 | 0 |
-  | `gemma4-26b` | 0.49 | 0.43 – 0.53 | 1 |
-  | `or-claude-haiku-5.5` | 0.42 | 0.35 – 0.45 | 1 |
-  | `llama3.1-8b` | 0.38 | 0.16 – 0.47 | 0 |
-  | `phi4-14b` | 0.35 | 0.28 – 0.42 | 1 |
+  | Judge | ρ with the friends | Self-agreement tau | Tokens out | ≈ $ for 132 calls | Friends' top 5 in judge's top 5 |
+  |---|---|---|---|---|---|
+  | `or-gemini-4-hydrogen` | 0.79 | +0.91 | 57,800 | 0.48 | 1 |
+  | `or-gemini-4-neon` | 0.76 | +0.91 | 77,800 | 1.27 | 1 |
+  | `or-gpt-6-luna` | 0.72 | +0.84 | 19,800 | 0.01 | 0 |
+  | `or-gpt-6.2-sol` | 0.70 | +0.87 | 2,900 | 0.08 | 1 |
+  | `or-claude-sonnet-5.5` | 0.59 | +0.94 | 4,200 | 0.12 | 1 |
+  | `gemma4-26b` (local) | 0.49 | +0.75 | – | – | 1 |
+  | `or-claude-haiku-5.5` | 0.42 | +0.78 | 41,700 | 0.03 | 1 |
+  | `llama3.1-8b` (local) | 0.38 | +0.35 | – | – | 0 |
+  | `phi4-14b` (local) | 0.35 | +0.63 | – | – | 1 |
 
-  The cheap `or-gpt-6-luna` comes close to the ceiling, yet its top 5 are the friends' ranks 6–17: it separates the bad jokes from the rest but does not pick the best. With 33 jokes, differences of 0.05–0.1 between judges mean nothing. Gemma's correlation did not change between one and two passes (0.49), so it is a property of the model, not noise.
+  Findings so far: (1) Size and price do not predict agreement with the friends. Within Google the cheaper model is as good as the dearer one, within OpenAI the larger one is no better, within Anthropic the larger one is better (0.59 against 0.42). (2) The best judges are as close to the friends as the friends are to each other (0.76–0.79 against 0.77); the whole-sample reliability of 0.87 allows slightly more, so no claim that they beat the humans. (3) Consistency is not agreement: Sonnet agrees with itself most (+0.94) and with the friends modestly. (4) Every judge, including the best, misses the friends' favourites: 0–1 of the friends' top 5 are in its top 5 (`or-gpt-6-luna` puts them at its ranks 6–15). The judges separate bad jokes from the rest better than they find the best ones. (5) Most models never say a joke made them laugh, so the laughed field carries little signal. (6) Reasoning tokens drive the cost: Gemini neon used ~78,000 output tokens, Sonnet ~4,200 for the same calls.
+
 - **Analysis** (not built): per-judge Plackett-Luce strengths against the human ones, with the humans' split-half agreement as the ceiling; laugh rate against the human rate; judging skill against joke-writing skill; self-preference; stock against original jokes.
 
 ## Analysis (`jokes analyze`; not built yet)
