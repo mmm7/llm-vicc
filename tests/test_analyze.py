@@ -59,3 +59,41 @@ def test_judge_rankings_skip_stale_and_unreadable():
     failed = {**good, "batch": 1, "batch_hash": judge.batch_hash(batches[1]), "ranking": None}
     assert analyze.judge_rankings(design, [good, stale, failed], "e") == {"m": [["b", "a"]]}
     assert analyze.judge_rankings(design, [good, {**failed, "batch": 1, "ranking": ["d", "c"]}], "e")["m"] == [["b", "a"], ["d", "c"]]
+
+
+def _rec(judge_name, batch, rep, order, ranking):
+    return {"judge": judge_name, "event": "e", "batch": batch, "rep": rep, "order": order, "ranking": ranking,
+            "batch_hash": "h", "error": None, "laughed": []}
+
+
+def test_self_agreement_and_position_bias():
+    o = list("abcde")
+    log = [
+        _rec("m", 0, 0, o, list("abcde")), _rec("m", 0, 1, o, list("abcde")),   # tau +1
+        _rec("m", 1, 0, o, list("abcde")), _rec("m", 1, 1, o, list("edcba")),   # tau -1
+        _rec("one", 0, 0, o, list("abcde")),
+    ]
+    assert analyze.self_agreement(log, "m", "e") == pytest.approx(0.0)
+    assert analyze.self_agreement(log, "one", "e") != analyze.self_agreement(log, "one", "e")  # nan: one pass
+    biased = [_rec("b", i, 0, o, ["c"] + [x for x in o if x != "c"]) for i in range(4)]
+    assert analyze.position_bias(biased, "b", "e") == (3, 1.0)
+    spread = [_rec("s", i, 0, o, [o[i % 5]] + [x for x in o if x != o[i % 5]]) for i in range(5)]
+    assert analyze.position_bias(spread, "s", "e")[1] == pytest.approx(0.2)
+
+
+def test_warm_start_gives_the_same_fit():
+    rankings = [list("abcd"), list("bacd"), list("abdc"), list("cabd")] * 3
+    cold = analyze.fit_pl(rankings, list("abcd"))
+    warm = analyze.fit_pl(rankings, list("abcd"), start={"a": 3.0, "b": 1.0, "c": 0.5, "d": 0.2})
+    assert all(warm[x] == pytest.approx(cold[x], rel=1e-4) for x in "abcd")
+
+
+def test_render_flags_a_biased_judge():
+    j = {"judge": "aya", "per_joke": 20, "rho": 0.1, "lo": 0.0, "hi": 0.2, "rho_better_half": 0.0, "top5": 1,
+         "top10": 3, "self_tau": 0.5, "bias_pos": 3, "bias_share": 0.62}
+    r = {"event": "xmas-en", "jokes": 33, "friends": 23, "human_batches": 90, "human_per_joke": 14, "split_half": 0.75,
+         "reliability": 0.86, "judges": [j, {**j, "judge": "gem", "rho": 0.8, "bias_share": 0.2}]}
+    text = analyze.render(r)
+    assert "rho of only about 0.93" in text and "62% at #3 !" in text and "20% at #3" in text and text.index("gem") < text.index("aya")
+    md = analyze.render(r, markdown=True)
+    assert md.startswith("**xmas-en") and "| `gem` |" in md

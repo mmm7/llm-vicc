@@ -619,6 +619,7 @@ def analyze_judges(
     event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Default: every designed event.")] = None,
     rounds: Annotated[int, typer.Option(help="Random splits and bootstrap resamples.")] = 100,
     ratings: Annotated[Path | None, typer.Option(help="Ratings database; default data/rating.db.")] = None,
+    markdown: Annotated[Path | None, typer.Option("--markdown", help="Also write the tables here, as markdown.")] = None,
 ) -> None:
     """Do the judges agree with the friends? Rank correlation of Plackett-Luce strengths, per judge."""
     import sqlite3
@@ -628,23 +629,21 @@ def analyze_judges(
     path = Path(ratings or rating.DB_PATH)
     conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     design, records = judge.load_design(), judge.read_log()
+    reports: list[str] = []
     for name in event or list(design):
         try:
             r = analyze.compare(conn, design, records, name, rounds)
         except ValueError as e:
             typer.echo(f"{name}: {e}")
             continue
-        typer.echo(
-            f"\n{name}: {r['jokes']} jokes; humans: {r['friends']} friends, {r['human_batches']} batches "
-            f"(~{r['human_per_joke']:.0f} per joke)"
-        )
-        typer.echo(
-            f"  humans against themselves (split-half): r = {r['split_half']:.2f}, whole-sample reliability {r['reliability']:.2f}"
-        )
-        typer.echo(f"  {'judge':22}{'rankings':>9}{'per joke':>9}{'rho':>7}{'90% range':>16}{'top-5 hit':>10}{'laugh rho':>10}")
-        for j in r["judges"]:
-            typer.echo(
-                f"  {j['judge']:22}{j['rankings']:>9}{j['per_joke']:>9.0f}{j['rho']:>7.2f}"
-                f"{f'{j['lo']:.2f} … {j['hi']:.2f}':>16}{f'{j['top5']}/5':>10}{j['laugh_rho']:>10.2f}"
-            )
-    typer.echo("\nrho: Spearman of the judge's strengths with the friends'. Humans' split-half r is the practical ceiling.")
+        typer.echo("\n" + analyze.render(r))
+        reports.append(analyze.render(r, markdown=True))
+    typer.echo(
+        "rho: Spearman of the judge's Plackett-Luce strengths with the friends' (their split-half r is the practical ceiling). "
+        "rho better half: the same within the friends' better half of the jokes. top-5/10: how many of the friends' top 5/10 are in the "
+        "judge's. self tau: agreement between a judge's two passes. first-place bias: the shown position it picks first most often "
+        "(20% is neutral; ! = above 40%, the judge is not reading the jokes)."
+    )
+    if markdown:
+        markdown.write_text("\n".join(reports), encoding="utf-8")
+        typer.echo(f"Markdown written to {markdown}")

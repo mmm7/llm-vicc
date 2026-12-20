@@ -166,7 +166,32 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
 
   Findings so far: (1) Size and price do not predict agreement with the friends. Within Google the cheaper model is as good as the dearer one, within OpenAI the larger one is no better, within Anthropic the larger one is better (0.59 against 0.42). (2) The best judges are as close to the friends as the friends are to each other (0.76–0.79 against 0.77); the whole-sample reliability of 0.87 allows slightly more, so no claim that they beat the humans. (3) Consistency is not agreement: Sonnet agrees with itself most (+0.94) and with the friends modestly. (4) Every judge, including the best, misses the friends' favourites: 0–1 of the friends' top 5 are in its top 5 (`or-gpt-6-luna` puts them at its ranks 6–15). The judges separate bad jokes from the rest better than they find the best ones. (5) Most models never say a joke made them laugh, so the laughed field carries little signal. (6) Reasoning tokens drive the cost: Gemini neon used ~78,000 output tokens, Sonnet ~4,200 for the same calls.
 
-- **Analysis** (not built): per-judge Plackett-Luce strengths against the human ones, with the humans' split-half agreement as the ceiling; laugh rate against the human rate; judging skill against joke-writing skill; self-preference; stock against original jokes.
+- **Cost.** All six OpenRouter judges on all three languages (English, Hungarian, German; two passes, 132 + 268 + 92 calls each) cost **$11.55** on OpenRouter's dashboard, against $11.5 estimated from the logged token counts at the configured per-token prices, so the estimates in the ladder table are reliable. Gemini neon was 64% of it ($7.35); Luna cost 8 cents. A Hungarian or German call cost about 1.8× an English one (Gemini neon: $7.35 for 360 calls against $1.27 for 132).
+- **Preliminary evaluation, 2026-12-20** (`jokes analyze judges`; 17 judges; two passes = 20 rankings per joke; the local thinking-model queue was still running, so `qwen3-14b` German is partial). The friends: English 23 friends, 14 rankings per joke; Hungarian 32 friends, 11 per joke; German 14 friends, 9 per joke. Reliability of the friends' own ordering (split-half, corrected to the whole sample): English 0.86, Hungarian 0.70, German 0.79, so a perfect judge would reach rho of about 0.93, 0.84 and 0.89.
+
+  | Judge | English | Hungarian | German |
+  |---|---|---|---|
+  | `or-gemini-4-hydrogen` | 0.79 | 0.76 | 0.84 |
+  | `or-gemini-4-neon` | 0.76 | 0.78 | 0.83 |
+  | `or-claude-sonnet-5.5` | 0.59 | 0.76 | 0.84 |
+  | `or-gpt-6.2-sol` | 0.70 | 0.75 | 0.82 |
+  | `or-claude-haiku-5.5` | 0.42 | 0.78 | 0.81 |
+  | `or-gpt-6-luna` | 0.72 | 0.74 | 0.77 |
+  | `gemma4-26b` (local, thinks) | 0.49 | 0.73 | 0.80 |
+  | `gemma4-31b` (local, thinks) | 0.63 | 0.76 | 0.73 |
+  | `qwen3.8-27B` (local, thinks) | 0.47 | 0.72 | 0.60 |
+  | `gpt-oss-20b` (local, thinks) | 0.61 | 0.61 | 0.57 |
+  | `qwen3-14b` (local, thinks) | 0.39 | 0.55 | 0.60 |
+  | `phi4-14b` | 0.35 | 0.29 | 0.38 |
+  | `llama3.1-8b` | 0.38 | −0.03 | 0.18 |
+  | `glm4-9b` | −0.05 | 0.23 | 0.15 |
+  | `olmo-3.1-32b` | 0.14 | 0.12 | −0.12 |
+  | `aya-expanse-32b` (position bias) | 0.09 | 0.36 | 0.00 |
+  | `command-r-35b` (position bias) | −0.05 | −0.19 | −0.02 |
+
+  Findings so far: (1) In Hungarian and German the frontier judges and the two gemma4 models agree with the friends at 0.73–0.84, close to the ceiling (the other local thinking models are lower); in English they reach 0.70–0.79 (ceiling 0.93) and the cheaper ones fall back to 0.4–0.6. Language matters more than price: Haiku is 0.42 in English and 0.78 in Hungarian. (2) In Hungarian the good judges also find the friends' favourites (4 of the friends' top 5, 8 of the top 10, and rho within the friends' better half 0.5–0.75); in English they miss the top (0–1 of 5, better-half rho 0.1–0.5). Many Hungarian and German jokes are plainly broken, which is easy to see; English top jokes are all competent stock jokes, which is hard. (3) Non-thinking local models are close to useless (phi4, llama3.1, glm4, olmo, command-r, aya: −0.2 to 0.4), and `command-r-35b`, `aya-expanse-32b` and `olmo-3.1-32b` pick one shown position for their first place 48–89% of the time in German: they do not read the jokes. Their numbers stay in the log but are left out of the headline. (4) Self-agreement is not quality: Sonnet agrees with itself most (+0.92 to +0.94) yet is 0.59 in English. (5) The consensus of the strong judges (mean rank) did not beat the best single judge in English (0.74 against 0.79).
+
+- **Analysis** (`jokes analyze judges`, built; repeat it on the full data, with `--markdown FILE` for the tables): per-judge Plackett-Luce strengths against the human ones, with the friends' own reliability as the ceiling; laugh rate against the human rate; judging skill against joke-writing skill; self-preference; stock against original jokes.
 
 ## Analysis (`jokes analyze`; not built yet)
 
