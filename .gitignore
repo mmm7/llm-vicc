@@ -12,3 +12,9 @@ data/friends.json
 data/rating.db
 data/ratings.jsonl
 data/backups/
+
+# The local judge queue's own bookkeeping (scripts/judge_queue.sh)
+data/judge_queue.log
+data/judge_queue.out
+data/judge_queue.pid
+data/judge_queue.stop

@@ -184,6 +184,21 @@ uv run jokes analyze judges --markdown out.md          # do the judges agree wit
 
 A judge sees only the joke texts. The results go to `data/judgments.jsonl`, never to `rating.db`. See `DESIGN.md`, "LLM judges".
 
+#### Running judges on another machine
+
+The models stay on the GPU server behind LiteLLM; another machine only needs to drive them. Nothing private is needed there: the design and the judgments are in git; `rating.db`, `people.csv` and `friends.json` are not.
+
+```sh
+git clone <repo> && cd <repo> && git checkout -b judge-remote       # or: git pull
+uv sync
+export LITELLM_API_KEY=...                                          # the same key as on the main machine
+uv run jokes check                                                  # must list the models you are about to run
+nohup scripts/judge_queue.sh MODEL1 MODEL2 > /dev/null 2>&1 &       # one model after the other; tail -f data/judge_queue.log
+git add data/judgments.jsonl && git commit -m "More judgments" && git push -u origin judge-remote
+```
+
+Back on the main machine: `git fetch && git merge --ff-only origin/judge-remote`. It only works if nobody appends to `data/judgments.jsonl` on the main machine meanwhile, so don't run judges on both at once. The queue resumes from the log, stops with `kill $(cat data/judge_queue.pid)` or `touch data/judge_queue.stop` (after the current model), and gives up on a model after six failed tries.
+
 ## Current state
 
 | Event | Replies | Rateable | Unique jokes |
