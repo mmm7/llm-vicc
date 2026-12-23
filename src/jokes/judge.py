@@ -316,6 +316,30 @@ def run(
     return added
 
 
+def strip_reasoning(src: Path, dst: Path) -> dict:
+    """Write a copy of a judgment log without the models' reasoning, for committing.
+
+    The reasoning is about half of the log and not needed to repeat any analysis: everything
+    else stays as it was, and `reasoning` is kept as an empty field so the format is the same.
+    The copy goes to a temporary file first and replaces `dst` only when it is complete, so
+    `src` and `dst` can be the same file.
+    """
+    src, dst = Path(src), Path(dst)
+    tmp = dst.with_name(dst.name + ".tmp")
+    records = dropped = 0
+    with src.open(encoding="utf-8") as fin, tmp.open("w", encoding="utf-8") as fout:
+        for line in fin:
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            dropped += len((rec.get("reasoning") or "").encode())
+            rec["reasoning"] = None
+            fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            records += 1
+    tmp.replace(dst)
+    return {"records": records, "dropped_bytes": dropped, "size_bytes": dst.stat().st_size}
+
+
 # ---- status ----------------------------------------------------------------------------------
 
 

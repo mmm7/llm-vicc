@@ -218,3 +218,31 @@ def test_cli_add_k(catalog, tmp_path, monkeypatch):
     out = call("design", "--add-k", "3", "-e", "xmas-en").output
     assert "+3 appearances" in out and "34 batches, k=5" in out
     assert call("design", "--add-k", "3", "--force", "-e", "xmas-en").exit_code != 0
+
+
+def test_strip_reasoning_keeps_everything_else(tmp_path):
+    full = tmp_path / "full.jsonl"
+    recs = [
+        {"judge": "m", "batch": 0, "reasoning": "hmm " * 50, "response": "{}", "ranking": ["a", "b"], "usage": {"completion_tokens": 3}},
+        {"judge": "m", "batch": 1, "reasoning": None, "response": "é", "ranking": None, "error": "x"},
+    ]
+    full.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs) + "\n", encoding="utf-8")
+    out = tmp_path / "public.jsonl"
+    stats = judge.strip_reasoning(full, out)
+    got = judge.read_log(out)
+    assert stats["records"] == 2 and stats["dropped_bytes"] == 200 and stats["size_bytes"] < full.stat().st_size
+    assert [{**r, "reasoning": None} for r in recs] == got        # only the reasoning differs
+    assert all(r["reasoning"] is None for r in got) and "hmm" not in out.read_text(encoding="utf-8")
+    assert not (tmp_path / "public.jsonl.tmp").exists()
+    judge.strip_reasoning(out, out)                               # the same file: allowed in the library, idempotent
+    assert judge.read_log(out) == got
+
+
+def test_cli_strip(tmp_path):
+    full = tmp_path / "full.jsonl"
+    full.write_text(json.dumps({"reasoning": "long", "x": 1}) + "\n", encoding="utf-8")
+    runner = CliRunner()
+    ok = runner.invoke(cli.app, ["judge", "strip", "--src", str(full), "--dst", str(tmp_path / "p.jsonl")])
+    assert ok.exit_code == 0 and "1 records" in ok.output
+    assert runner.invoke(cli.app, ["judge", "strip", "--src", str(full), "--dst", str(full)]).exit_code != 0
+    assert runner.invoke(cli.app, ["judge", "strip", "--src", str(tmp_path / "none")]).exit_code != 0

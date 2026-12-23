@@ -592,6 +592,22 @@ def judge_run(
     typer.echo(f"\n{added} judgments added to {judge.LOG_PATH}")
 
 
+@judge_app.command("strip")
+def judge_strip(
+    src: Annotated[Path, typer.Option(help="The full log, with reasoning.")] = Path("data/judgments.full.jsonl"),
+    dst: Annotated[Path, typer.Option(help="The copy without reasoning, the one that is committed.")] = Path("data/judgments.jsonl"),
+) -> None:
+    """Write the judgment log without the models' reasoning (about half its size), for committing."""
+    from jokes import judge
+
+    if not src.exists():
+        raise SystemExit(f"{src} does not exist.")
+    if src.resolve() == dst.resolve():
+        raise SystemExit("src and dst are the same file: keep the full log under another name first.")
+    r = judge.strip_reasoning(src, dst)
+    typer.echo(f"{r['records']} records → {dst}: {r['size_bytes'] / 1e6:.1f} MB, {r['dropped_bytes'] / 1e6:.1f} MB of reasoning left out.")
+
+
 @judge_app.command("status")
 def judge_status() -> None:
     """Progress per judge and event, and the numbers to watch: unreadable answers, laugh rate, position bias."""

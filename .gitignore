@@ -13,6 +13,9 @@ data/rating.db
 data/ratings.jsonl
 data/backups/
 
+# The judgment log with the models' reasoning; data/judgments.jsonl is the same without it (jokes judge strip).
+data/judgments.full.jsonl
+
 # The local judge queue's own bookkeeping (scripts/judge_queue.sh)
 data/judge_queue.log
 data/judge_queue.out
