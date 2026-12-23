@@ -564,6 +564,23 @@ def judge_design(
     typer.echo(f"Saved in {judge.DESIGN_PATH}")
 
 
+@judge_app.command("friends-design")
+def judge_friends_design(
+    ratings: Annotated[Path, typer.Option(help="The friends' public ratings.")] = Path("data/human_ratings.csv"),
+    force: Annotated[bool, typer.Option("--force", help="Replace an existing file (makes its judgments stale).")] = False,
+) -> None:
+    """Write the batches the friends saw, as a design, so the judges can rank the same ones."""
+    from jokes import judge, rating
+
+    if judge.FRIENDS_DESIGN_PATH.exists() and not force:
+        raise SystemExit(f"{judge.FRIENDS_DESIGN_PATH} exists; --force replaces it and makes its judgments stale.")
+    d = judge.friends_design(rating.read_public_csv(ratings), judge.load_design())
+    judge.save_design(d, judge.FRIENDS_DESIGN_PATH)
+    for e, v in d.items():
+        typer.echo(f"{e}: {len(v['batches'])} batches")
+    typer.echo(f"Saved in {judge.FRIENDS_DESIGN_PATH}")
+
+
 @judge_app.command("run")
 def judge_run(
     model: Annotated[list[str], typer.Option("--model", "-m", help="Judge (repeatable); runs one after the other.")],
@@ -572,12 +589,14 @@ def judge_run(
     workers: Annotated[int, typer.Option(help="Parallel calls per judge. 1 for local models, more for APIs.")] = 1,
     limit: Annotated[int | None, typer.Option(help="Stop after this many new judgments (a spending cap).")] = None,
     retry_failed: Annotated[bool, typer.Option("--retry-failed", help="Ask again where the answer could not be read.")] = False,
+    design_path: Annotated[Path | None, typer.Option("--design", help="Another design, e.g. data/judge_batches_friends.json.")] = None,
+    log: Annotated[Path | None, typer.Option(help="Another log file (use one per running process).")] = None,
 ) -> None:
     """Show the designed batches to a model and log its rankings. Resumable."""
     from jokes import judge
 
     c = cfg.load()
-    design = judge.load_design()
+    design = judge.load_design(design_path)
     events = _judge_events(c, event, design)
     missing = [e for e in events if e not in design]
     if missing or not events:
@@ -585,11 +604,11 @@ def judge_run(
     try:
         added = judge.run(
             client(c), model, events, design, repeats=repeats, workers=workers, limit=limit,
-            retry_failed=retry_failed, echo=typer.echo,
+            retry_failed=retry_failed, log_path=log, echo=typer.echo,
         )
     except RuntimeError as e:
         raise SystemExit(str(e))
-    typer.echo(f"\n{added} judgments added to {judge.LOG_PATH}")
+    typer.echo(f"\n{added} judgments added to {log or judge.LOG_PATH}")
 
 
 @judge_app.command("strip")
@@ -609,11 +628,15 @@ def judge_strip(
 
 
 @judge_app.command("status")
-def judge_status() -> None:
+def judge_status(
+    design_path: Annotated[Path | None, typer.Option("--design", help="Another design.")] = None,
+    log: Annotated[list[Path] | None, typer.Option(help="Log file(s) to read (repeatable).")] = None,
+) -> None:
     """Progress per judge and event, and the numbers to watch: unreadable answers, laugh rate, position bias."""
     from jokes import judge
 
-    rows = judge.status(judge.load_design(), judge.read_log())
+    records = [r for p in log for r in judge.read_log(p)] if log else judge.read_log()
+    rows = judge.status(judge.load_design(design_path), records)
     if not rows:
         typer.echo("No judgments yet.")
         return
@@ -713,6 +736,14 @@ def results_writers() -> None:
     from jokes import results
 
     typer.echo(f"wrote {results.build_writers()}")
+
+
+@results_app.command("awards")
+def results_awards() -> None:
+    """Section 4: the awards, from the friends' public ratings alone."""
+    from jokes import results
+
+    typer.echo(f"wrote {results.build_awards()}")
 
 
 @results_app.command("judges")

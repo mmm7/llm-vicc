@@ -321,3 +321,24 @@ def test_gpu_cost_leaves_out_the_first_reply_and_counts_the_refusals():
     assert none["laughs_per_hour"] == 0 and none["per_hour_lo"] == 0 and none["per_hour_hi"] > 0  # no laugh: zero, with an upper bound
     lo, hi = results.wilson(5, 100)
     assert lo < 0.05 < hi and results.wilson(0, 0) == (0.0, 1.0)
+
+
+def test_awards_use_a_golden_ranking_without_the_friend_and_keep_ties():
+    d, _ = judge_records()
+    rows = []
+    for alias, order in (("Owl", "abcde"), ("Fox", "abcde"), ("Hen", "abcde"), ("Elk", "edcba")):
+        for batch in (1, 2, 3):
+            for pos, key in enumerate(order, 1):
+                rows.append({"event": "xmas-en", "alias": alias, "batch_no": batch, "position": pos, "joke_key": f"xmas-en/m{key}/0#1", "member_keys": "",
+                             "rank": pos, "laughed": 1 if (alias == "Fox" and pos == 5 and batch == 1) else 0, "seconds": 30 + 10 * batch})
+    design = {"xmas-en": {"jokes": {f"xmas-en/m{c}/0#1": {"text": c * (i + 1), "members": []} for i, c in enumerate("abcde")}}}
+    a = results.awards_section(design, rows, events=("xmas-en",))
+    assert a["entries"] == 4 and a["batches_timed"] == 12
+    assert a["oracle"]["xmas-en"][0]["agreement"] > 0.8 and {r["alias"] for r in a["oracle"]["xmas-en"]} == {"Owl", "Fox", "Hen"}  # a tie keeps both
+    assert a["contrarian"]["xmas-en"][0]["alias"] == "Elk" and a["contrarian"]["xmas-en"][0]["agreement"] < 0
+    assert a["speed_demon"][0]["seconds"] == 40
+    # Fox laughed once, at the joke he ranked last: it sits below the four that did not make him laugh
+    assert [(r["alias"], r["inverted"]) for r in a["head_over_heart"]] == [("Fox", 4)] and a["inverted_pairs"] == 4 and a["laugh_pairs"] == 4
+    assert a["easiest_to_amuse"]["xmas-en"][0]["alias"] == "Fox" and "toughest_crowd" not in a
+    assert set(a["short_and_sweet"]) == {"xmas-en"} and a["traditionalist"] == []
+    assert {r["alias"] for r in a["short_and_sweet"]["xmas-en"]} == {"Owl", "Fox", "Hen"} and a["long_haul"]["xmas-en"][0]["alias"] == "Elk" and a["long_haul"]["xmas-en"][0]["short_taste"] < 0  # a is the shortest joke: everyone but Elk ranks it first

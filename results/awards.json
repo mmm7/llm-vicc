@@ -1,0 +1,499 @@
+{
+ "meta": {
+  "section": "awards",
+  "computed": "2026-12-23",
+  "inputs": {
+   "human_ratings.csv": "7111eec6b172",
+   "judge_batches.json": "4e4881bf1990"
+  }
+ },
+ "min_batches": 3,
+ "min_shared_pairs": 5,
+ "entries": 63,
+ "per_language": {
+  "xmas-en": 22,
+  "xmas-hu": 28,
+  "xmas-de": 13
+ },
+ "batches_timed": 276,
+ "pairs_compared": 67,
+ "oracle": {
+  "xmas-en": [
+   {
+    "alias": "Hedgehog",
+    "event": "xmas-en",
+    "language": "English",
+    "batches": 4,
+    "jokes": 20,
+    "agreement": 0.875,
+    "laughed": 1,
+    "laugh_rate": 0.05,
+    "inverted": 0,
+    "laugh_pairs": 4,
+    "short_taste": 0.56,
+    "stock_seen": 5,
+    "stock_edge": 1.87
+   }
+  ],
+  "xmas-hu": [
+   {
+    "alias": "Lark",
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "batches": 5,
+    "jokes": 25,
+    "agreement": 0.82,
+    "laughed": 3,
+    "laugh_rate": 0.12,
+    "inverted": 0,
+    "laugh_pairs": 12,
+    "short_taste": -0.202,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ],
+  "xmas-de": [
+   {
+    "alias": "Gazelle",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.867,
+    "laughed": 0,
+    "laugh_rate": 0.0,
+    "inverted": 0,
+    "laugh_pairs": 0,
+    "short_taste": -0.186,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ]
+ },
+ "contrarian": {
+  "xmas-en": [
+   {
+    "alias": "Boar",
+    "event": "xmas-en",
+    "language": "English",
+    "batches": 4,
+    "jokes": 20,
+    "agreement": 0.125,
+    "laughed": 3,
+    "laugh_rate": 0.15,
+    "inverted": 0,
+    "laugh_pairs": 12,
+    "short_taste": 0.326,
+    "stock_seen": 6,
+    "stock_edge": 0.0
+   }
+  ],
+  "xmas-hu": [
+   {
+    "alias": "Wallaby",
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "batches": 5,
+    "jokes": 25,
+    "agreement": -0.14,
+    "laughed": 1,
+    "laugh_rate": 0.04,
+    "inverted": 0,
+    "laugh_pairs": 4,
+    "short_taste": -0.239,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ],
+  "xmas-de": [
+   {
+    "alias": "Lemming",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.1,
+    "laughed": 0,
+    "laugh_rate": 0.0,
+    "inverted": 0,
+    "laugh_pairs": 0,
+    "short_taste": 0.12,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ]
+ },
+ "speed_demon": [
+  {
+   "alias": "Chinchilla",
+   "event": "xmas-de",
+   "language": "German",
+   "batch": 2,
+   "seconds": 24
+  }
+ ],
+ "easiest_to_amuse": {
+  "xmas-en": [
+   {
+    "alias": "Beaver",
+    "event": "xmas-en",
+    "language": "English",
+    "batches": 4,
+    "jokes": 20,
+    "agreement": 0.575,
+    "laughed": 9,
+    "laugh_rate": 0.45,
+    "inverted": 0,
+    "laugh_pairs": 20,
+    "short_taste": 0.289,
+    "stock_seen": 4,
+    "stock_edge": 0.62
+   }
+  ],
+  "xmas-hu": [
+   {
+    "alias": "Okapi",
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "batches": 5,
+    "jokes": 25,
+    "agreement": 0.68,
+    "laughed": 4,
+    "laugh_rate": 0.16,
+    "inverted": 0,
+    "laugh_pairs": 16,
+    "short_taste": -0.357,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ],
+  "xmas-de": [
+   {
+    "alias": "Chameleon",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.233,
+    "laughed": 2,
+    "laugh_rate": 0.1333,
+    "inverted": 0,
+    "laugh_pairs": 8,
+    "short_taste": 0.077,
+    "stock_seen": 0,
+    "stock_edge": null
+   },
+   {
+    "alias": "Jaguar",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.833,
+    "laughed": 2,
+    "laugh_rate": 0.1333,
+    "inverted": 2,
+    "laugh_pairs": 6,
+    "short_taste": 0.137,
+    "stock_seen": 0,
+    "stock_edge": null
+   },
+   {
+    "alias": "Osprey",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.2,
+    "laughed": 2,
+    "laugh_rate": 0.1333,
+    "inverted": 0,
+    "laugh_pairs": 8,
+    "short_taste": 0.142,
+    "stock_seen": 0,
+    "stock_edge": null
+   },
+   {
+    "alias": "Penguin",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.633,
+    "laughed": 2,
+    "laugh_rate": 0.1333,
+    "inverted": 0,
+    "laugh_pairs": 8,
+    "short_taste": 0.224,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ]
+ },
+ "head_over_heart": [
+  {
+   "alias": "Jaguar",
+   "event": "xmas-de",
+   "language": "German",
+   "batches": 3,
+   "jokes": 15,
+   "agreement": 0.833,
+   "laughed": 2,
+   "laugh_rate": 0.1333,
+   "inverted": 2,
+   "laugh_pairs": 6,
+   "short_taste": 0.137,
+   "stock_seen": 0,
+   "stock_edge": null
+  }
+ ],
+ "laugh_pairs": 382,
+ "inverted_pairs": 2,
+ "laughing_entries": 44,
+ "short_and_sweet": {
+  "xmas-en": [
+   {
+    "alias": "Hedgehog",
+    "event": "xmas-en",
+    "language": "English",
+    "batches": 4,
+    "jokes": 20,
+    "agreement": 0.875,
+    "laughed": 1,
+    "laugh_rate": 0.05,
+    "inverted": 0,
+    "laugh_pairs": 4,
+    "short_taste": 0.56,
+    "stock_seen": 5,
+    "stock_edge": 1.87
+   }
+  ],
+  "xmas-hu": [
+   {
+    "alias": "Llama",
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "batches": 5,
+    "jokes": 25,
+    "agreement": 0.7,
+    "laughed": 1,
+    "laugh_rate": 0.04,
+    "inverted": 0,
+    "laugh_pairs": 4,
+    "short_taste": 0.292,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ],
+  "xmas-de": [
+   {
+    "alias": "Albatross",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.233,
+    "laughed": 0,
+    "laugh_rate": 0.0,
+    "inverted": 0,
+    "laugh_pairs": 0,
+    "short_taste": 0.322,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ]
+ },
+ "long_haul": {
+  "xmas-en": [
+   {
+    "alias": "Stork",
+    "event": "xmas-en",
+    "language": "English",
+    "batches": 4,
+    "jokes": 20,
+    "agreement": 0.8,
+    "laughed": 0,
+    "laugh_rate": 0.0,
+    "inverted": 0,
+    "laugh_pairs": 0,
+    "short_taste": -0.268,
+    "stock_seen": 7,
+    "stock_edge": 0.22
+   }
+  ],
+  "xmas-hu": [
+   {
+    "alias": "Wombat",
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "batches": 5,
+    "jokes": 25,
+    "agreement": 0.4,
+    "laughed": 0,
+    "laugh_rate": 0.0,
+    "inverted": 0,
+    "laugh_pairs": 0,
+    "short_taste": -0.455,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ],
+  "xmas-de": [
+   {
+    "alias": "Llama",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "jokes": 15,
+    "agreement": 0.7,
+    "laughed": 1,
+    "laugh_rate": 0.0667,
+    "inverted": 0,
+    "laugh_pairs": 4,
+    "short_taste": -0.454,
+    "stock_seen": 0,
+    "stock_edge": null
+   }
+  ]
+ },
+ "traditionalist": [
+  {
+   "alias": "Bison",
+   "event": "xmas-en",
+   "language": "English",
+   "batches": 4,
+   "jokes": 20,
+   "agreement": 0.55,
+   "laughed": 7,
+   "laugh_rate": 0.35,
+   "inverted": 0,
+   "laugh_pairs": 20,
+   "short_taste": 0.071,
+   "stock_seen": 3,
+   "stock_edge": 2.35
+  }
+ ],
+ "avant_garde": [
+  {
+   "alias": "Boar",
+   "event": "xmas-en",
+   "language": "English",
+   "batches": 4,
+   "jokes": 20,
+   "agreement": 0.125,
+   "laughed": 3,
+   "laugh_rate": 0.15,
+   "inverted": 0,
+   "laugh_pairs": 12,
+   "short_taste": 0.326,
+   "stock_seen": 6,
+   "stock_edge": 0.0
+  }
+ ],
+ "stock_entries": 22,
+ "soulmates": {
+  "xmas-en": [
+   {
+    "pair": [
+     "Bison",
+     "Gazelle"
+    ],
+    "event": "xmas-en",
+    "language": "English",
+    "shared": 7,
+    "same": 7,
+    "agreement": 1.0
+   }
+  ],
+  "xmas-hu": [
+   {
+    "pair": [
+     "Chinchilla",
+     "Lark"
+    ],
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "shared": 5,
+    "same": 5,
+    "agreement": 1.0
+   },
+   {
+    "pair": [
+     "Lemming",
+     "Llama"
+    ],
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "shared": 5,
+    "same": 5,
+    "agreement": 1.0
+   }
+  ],
+  "xmas-de": [
+   {
+    "pair": [
+     "Fox",
+     "Jaguar"
+    ],
+    "event": "xmas-de",
+    "language": "German",
+    "shared": 6,
+    "same": 6,
+    "agreement": 1.0
+   }
+  ]
+ },
+ "opposites": {
+  "xmas-en": [
+   {
+    "pair": [
+     "Caracal",
+     "Hamster"
+    ],
+    "event": "xmas-en",
+    "language": "English",
+    "shared": 6,
+    "same": 1,
+    "agreement": 0.167
+   }
+  ],
+  "xmas-hu": [
+   {
+    "pair": [
+     "Cockatoo",
+     "Otter"
+    ],
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "shared": 5,
+    "same": 2,
+    "agreement": 0.4
+   }
+  ],
+  "xmas-de": [
+   {
+    "pair": [
+     "Albatross",
+     "Chameleon"
+    ],
+    "event": "xmas-de",
+    "language": "German",
+    "shared": 5,
+    "same": 1,
+    "agreement": 0.2
+   },
+   {
+    "pair": [
+     "Chinchilla",
+     "Zebra"
+    ],
+    "event": "xmas-de",
+    "language": "German",
+    "shared": 5,
+    "same": 1,
+    "agreement": 0.2
+   }
+  ]
+ },
+ "overall_laugh_rate": 0.0833
+}

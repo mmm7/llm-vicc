@@ -207,6 +207,7 @@ The public report (a web page and a PDF from one HTML source) is built from smal
 ```sh
 uv run jokes export-ratings        # data/rating.db -> data/human_ratings.csv (aliases only, no tokens, no clock times; committed)
 uv run jokes results jokes         # section 1: golden ranking, top and bottom lists -> results/jokes.json (reads the public CSV only)
+uv run jokes results awards        # section 4: the awards, from data/human_ratings.csv alone -> results/awards.json
 uv run jokes results writers       # section 2: how each model failed, and how the friends ranked its jokes -> results/writers.json (seconds; needs results/jokes.json, the catalog data/jokes.db and data/generations.jsonl)
 uv run jokes results judges        # section 3: every judge against the friends, costs, noise, self-preference, similarity -> results/judges.json (about 8 minutes; reads the CSV and the judgment log)
 uv run jokes report                # results/*.json -> build/report/ (index.html, figures/, report.css, report.pdf); computes nothing

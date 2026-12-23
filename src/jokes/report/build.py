@@ -22,7 +22,7 @@ SECTIONS = [
     {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"]},
     {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"]},
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"]},
-    {"id": "awards", "title": "4. Human awards", "real": False},
+    {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"]},
     {"id": "humans-vs-ai", "title": "5. Humans against AIs", "real": False},
     {"id": "languages", "title": "6. Languages", "real": False},
     {"id": "methods", "title": "7. Methods, limitations and thanks", "real": False},
@@ -169,6 +169,8 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         rows, other = failure_rows(wd, events)
         order = sorted(wd["models"], key=lambda m: -(wd["models"][m]["mean_z"] if wd["models"][m]["mean_z"] is not None else -9))
         extra |= {"writers": wd, "gpu": gpu_summary(wd), "fail_rows": rows, "other_failures": other, "model_order": order}
+    if (Path(results_dir or results.RESULTS_DIR) / "awards.json").exists():
+        extra |= {"awards": results.read("awards", results_dir)}
     if (Path(results_dir or results.RESULTS_DIR) / "judges.json").exists():
         jd = results.read("judges", results_dir)
         je = [e for e in events if e in jd["events"]]

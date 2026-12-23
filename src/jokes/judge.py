@@ -28,6 +28,7 @@ from jokes.config import DATA_DIR
 from jokes.text import strip_think
 
 DESIGN_PATH = DATA_DIR / "judge_batches.json"
+FRIENDS_DESIGN_PATH = DATA_DIR / "judge_batches_friends.json"  # the friends' own batches, for the humans-against-AIs section
 LOG_PATH = DATA_DIR / "judgments.jsonl"
 LABELS = "ABCDEFGHIJ"
 MAX_API_FAILURES_IN_A_ROW = 5
@@ -152,6 +153,28 @@ def save_design(designs: dict, path: Path | None = None) -> None:
     path = Path(path or DESIGN_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(designs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def friends_design(rows: list[dict], design: dict) -> dict:
+    """The batches the friends actually saw, in the shape of a design, so that `run` can show them to a judge.
+
+    One batch per (event, alias, batch_no), the jokes in the order of the friends' screen. `jokes` is the
+    pool of the main design; `who` says whose batch each one was (aliases only).
+    """
+    by_batch: dict[tuple, list[dict]] = {}
+    for r in rows:
+        by_batch.setdefault((r["event"], r["alias"], int(r["batch_no"])), []).append(r)
+    out: dict = {}
+    for (event, alias, no), items in sorted(by_batch.items()):
+        items.sort(key=lambda r: int(r["position"]))
+        keys = [r["joke_key"] for r in items]
+        missing = [k for k in keys if k not in design[event]["jokes"]]
+        if missing:
+            raise ValueError(f"{event}: jokes the main design does not have: {missing}")
+        e = out.setdefault(event, {"jokes": design[event]["jokes"], "batch_size": design[event]["batch_size"], "batches": [], "who": []})
+        e["batches"].append(keys)
+        e["who"].append([alias, no])
+    return out
 
 
 def extend_design(event: str, add_k: int, path: Path | None = None) -> dict:

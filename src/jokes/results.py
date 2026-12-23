@@ -593,3 +593,125 @@ def build_writers(results_dir: Path | None = None) -> Path:
     out = writers_section(design, jokes_data)
     return write("writers", out, [RESULTS_DIR / "jokes.json" if results_dir is None else Path(results_dir) / "jokes.json",
                                   judge.DESIGN_PATH, CATALOG, GENERATIONS_LOG], results_dir)
+
+
+# ---- section 4: the awards -----------------------------------------------------------------------------
+
+MIN_BATCHES = 3  # a friend needs this many submitted batches in a language to be eligible (the lowest cap of the three events)
+MIN_SHARED_PAIRS = 5  # two friends need this many joke pairs ranked by both (in a batch each) to be compared
+TOP_N = 1
+MIN_TILT = 0.2  # a length taste weaker than this is no taste at all
+MIN_STOCK_SEEN = 3  # stock jokes a friend must have ranked before their taste for them is measured
+
+
+def _entries(rows: list[dict], event: str, index: dict[str, str]) -> dict[str, dict[int, list[dict]]]:
+    """alias -> batch_no -> the batch's jokes ({key, rank, laughed, seconds}), as the design knows them."""
+    out: dict[str, dict[int, list[dict]]] = {}
+    for r in rows:
+        if r["event"] != event:
+            continue
+        keys = [r["joke_key"], *[m for m in r["member_keys"].split("|") if m]]
+        k = next((index[m] for m in keys if m in index), None)
+        if k is not None:
+            out.setdefault(r["alias"], {}).setdefault(int(r["batch_no"]), []).append(
+                {"key": k, "rank": r["rank"], "laughed": r["laughed"] or 0, "seconds": r["seconds"]})
+    return out
+
+
+def _top(rows: list[dict], field: str, reverse: bool, n: int = TOP_N) -> list[dict]:
+    """The first n by `field`; ties at the n-th place are all kept, so the table does not pick arbitrarily."""
+    rows = sorted(rows, key=lambda r: r[field], reverse=reverse)
+    if len(rows) <= n:
+        return rows
+    cut = rows[n - 1][field]
+    return [r for r in rows if (r[field] >= cut if reverse else r[field] <= cut)]
+
+
+def _pair_best(couples: list[dict], most: bool) -> list[dict]:
+    """The pair(s) of one language that agree most (or least); among equals, the pair with most shared joke pairs wins, and a
+    tie after that names both."""
+    if not couples:
+        return []
+    key = (lambda c: (c["agreement"], c["shared"])) if most else (lambda c: (-c["agreement"], c["shared"]))
+    best = max(key(c) for c in couples)
+    return [c for c in couples if key(c) == best]
+
+
+def awards_section(design: dict, source, events=EVENTS) -> dict:
+    """Awards for the friends, by alias and language. Only friends with at least MIN_BATCHES batches in a language compete,
+    except the Speed Demon (no floor). The Oracle is judged against the golden ranking computed *without* the friend's own ratings."""
+    rows = analyze.ratings_rows(source)
+    people, speeds = [], []
+    for ev in events:
+        d = design[ev]
+        items = list(d["jokes"])
+        ent = _entries(rows, ev, analyze.key_index(d))
+        rankings = {a: [[x["key"] for x in sorted(b, key=lambda x: x["rank"])] for b in bs.values() if len(b) >= 2] for a, bs in ent.items()}
+        full = analyze.fit_pl([r for rs in rankings.values() for r in rs], items)
+        for a, bs in ent.items():
+            for no, b in bs.items():
+                speeds.append({"alias": a, "event": ev, "language": LANGUAGES[ev], "batch": no, "seconds": b[0]["seconds"]})
+        eligible = {a: bs for a, bs in ent.items() if len(bs) >= MIN_BATCHES}
+        pairs: dict[str, dict[frozenset, str]] = {}
+        for a, bs in eligible.items():
+            others = [r for b, rs in rankings.items() if b != a for r in rs]
+            gold = analyze.fit_pl(others, items, start=full)
+            rhos = [analyze.spearman(list(range(len(r))), [-gold[k] for k in r]) for r in rankings[a]]
+            jokes = [x for b in bs.values() for x in b]
+            laughed = sum(x["laughed"] for x in jokes)
+            inverted = laugh_pairs = 0  # a joke that made the friend laugh against one that did not, in the same batch
+            for b in bs.values():
+                for x, y in __import__("itertools").permutations(b, 2):
+                    if x["laughed"] and not y["laughed"]:
+                        laugh_pairs += 1
+                        inverted += x["rank"] > y["rank"]
+            length = [len(d["jokes"][x["key"]]["text"]) for x in jokes]
+            short_taste = analyze.spearman(length, [x["rank"] for x in jokes])  # + : the longer, the lower it was ranked
+            stock = [x["rank"] for x in jokes if len(writers_of(x["key"], d["jokes"][x["key"]]["members"])) >= STOCK_MODELS]
+            rest = [x["rank"] for x in jokes if len(writers_of(x["key"], d["jokes"][x["key"]]["members"])) < STOCK_MODELS]
+            stock_edge = statistics.fmean(rest) - statistics.fmean(stock) if len(stock) >= MIN_STOCK_SEEN and rest else None  # + : ranks stock jokes better
+            people.append({
+                "alias": a, "event": ev, "language": LANGUAGES[ev], "batches": len(bs), "jokes": len(jokes),
+                "agreement": _num(statistics.fmean(rhos), 3), "laughed": laughed, "laugh_rate": _num(laughed / len(jokes), 4),
+                "inverted": inverted, "laugh_pairs": laugh_pairs, "short_taste": _num(short_taste, 3),
+                "stock_seen": len(stock), "stock_edge": _num(stock_edge, 2),
+            })
+            pr = {}
+            for b in bs.values():
+                for x, y in __import__("itertools").combinations(b, 2):
+                    pr[frozenset((x["key"], y["key"]))] = x["key"] if x["rank"] < y["rank"] else y["key"]
+            pairs[a] = pr
+        for a, c in __import__("itertools").combinations(sorted(pairs), 2):
+            shared = pairs[a].keys() & pairs[c].keys()
+            if len(shared) >= MIN_SHARED_PAIRS:
+                same = sum(1 for p in shared if pairs[a][p] == pairs[c][p])
+                people.append({"pair": [a, c], "event": ev, "language": LANGUAGES[ev], "shared": len(shared), "same": same, "agreement": _num(same / len(shared), 3)})
+    singles = [p for p in people if "alias" in p]
+    couples = [p for p in people if "pair" in p]
+    stockers = [p for p in singles if p["stock_edge"] is not None]
+    per_language = lambda field, reverse: {ev: _top([p for p in singles if p["event"] == ev], field, reverse) for ev in events}
+    fastest = sorted(speeds, key=lambda s: s["seconds"])[:TOP_N]
+    return {
+        "min_batches": MIN_BATCHES, "min_shared_pairs": MIN_SHARED_PAIRS,
+        "entries": len(singles), "per_language": {ev: sum(1 for p in singles if p["event"] == ev) for ev in events},
+        "batches_timed": len(speeds), "pairs_compared": len(couples),
+        "oracle": per_language("agreement", True), "contrarian": per_language("agreement", False),
+        "speed_demon": fastest,
+        "easiest_to_amuse": per_language("laugh_rate", True),
+        "head_over_heart": _top([p for p in singles if p["inverted"]], "inverted", True),  # a zero is no win
+        "laugh_pairs": sum(p["laugh_pairs"] for p in singles), "inverted_pairs": sum(p["inverted"] for p in singles),
+        "laughing_entries": sum(1 for p in singles if p["laugh_pairs"]),
+        "short_and_sweet": {ev: _top([p for p in singles if p["event"] == ev and p["short_taste"] >= MIN_TILT], "short_taste", True) for ev in events},
+        "long_haul": {ev: _top([p for p in singles if p["event"] == ev and p["short_taste"] <= -MIN_TILT], "short_taste", False) for ev in events},
+        "traditionalist": _top(stockers, "stock_edge", True), "avant_garde": _top(stockers, "stock_edge", False),
+        "stock_entries": len(stockers),
+        "soulmates": {ev: _pair_best([c for c in couples if c["event"] == ev], True) for ev in events},
+        "opposites": {ev: _pair_best([c for c in couples if c["event"] == ev], False) for ev in events},
+        "overall_laugh_rate": _num(sum(p["laughed"] for p in singles) / sum(p["jokes"] for p in singles), 4),
+    }
+
+
+def build_awards(source: Path | None = None, results_dir: Path | None = None) -> Path:
+    source = Path(source or rating.PUBLIC_CSV)
+    design = judge.load_design()
+    return write("awards", awards_section(design, source), [source, judge.DESIGN_PATH], results_dir)

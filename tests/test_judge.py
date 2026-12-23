@@ -246,3 +246,17 @@ def test_cli_strip(tmp_path):
     assert ok.exit_code == 0 and "1 records" in ok.output
     assert runner.invoke(cli.app, ["judge", "strip", "--src", str(full), "--dst", str(full)]).exit_code != 0
     assert runner.invoke(cli.app, ["judge", "strip", "--src", str(tmp_path / "none")]).exit_code != 0
+
+
+def test_friends_design_keeps_the_friends_batches_and_their_order():
+    design = {"xmas-en": {"jokes": {"a": {}, "b": {}, "c": {}}, "batch_size": 3, "batches": []}}
+    rows = [
+        {"event": "xmas-en", "alias": "Owl", "batch_no": "1", "position": "2", "joke_key": "b"},
+        {"event": "xmas-en", "alias": "Owl", "batch_no": "1", "position": "1", "joke_key": "a"},
+        {"event": "xmas-en", "alias": "Owl", "batch_no": "1", "position": "3", "joke_key": "c"},
+        {"event": "xmas-en", "alias": "Fox", "batch_no": "1", "position": "1", "joke_key": "c"},
+    ]
+    d = judge.friends_design(rows, design)["xmas-en"]
+    assert d["batches"] == [["c"], ["a", "b", "c"]] and d["who"] == [["Fox", 1], ["Owl", 1]]
+    with pytest.raises(ValueError):
+        judge.friends_design([{**rows[0], "joke_key": "zzz"}], design)

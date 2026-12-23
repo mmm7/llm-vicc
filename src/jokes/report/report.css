@@ -22,6 +22,8 @@ th { text-align: left; border-bottom: 2px solid var(--ink); padding: 4px 8px 4px
 td { border-bottom: 1px solid var(--rule); padding: 5px 8px 5px 0; vertical-align: top; }
 table.compact { font-size: 12.5px; }
 table.compact td:first-child { white-space: nowrap; }
+table.awards th:nth-child(1) { width: 17%; } table.awards th:nth-child(2) { width: 47%; } table.awards th:nth-child(3) { width: 36%; }
+table.awards td { vertical-align: top; } table.awards td:nth-child(2) { white-space: nowrap; }
 table.wide { font-size: 10.5px; }
 .nowrap { white-space: nowrap; }
 table.wide td, table.wide th { padding-right: 5px; }
