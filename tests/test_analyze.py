@@ -36,19 +36,68 @@ def test_spearman_and_ties():
     assert analyze.spearman_brown(0.6) == pytest.approx(0.75)
 
 
-def test_humans_are_joined_through_any_generation_key():
-    conn = sqlite3.connect(":memory:")
+def ratings_db(tmp_path):
+    """A small rating database: two friends, one with two batches and one still open."""
+    conn = rating.connect(tmp_path / "r.db")
     conn.executescript("""
-        CREATE TABLE batches (id INTEGER PRIMARY KEY, alias, event, submitted_at);
-        CREATE TABLE batch_jokes (batch_id, position, joke_id, joke_key, member_keys, shown_text, rank, laughed);
-        INSERT INTO batches VALUES (1,'Otter','e','t'), (2,'Fox','e',NULL);
+        INSERT INTO friends VALUES ('SECRET-TOKEN-1','Otter','e'), ('SECRET-TOKEN-2','Fox','e'), ('SECRET-TOKEN-3','Mole','e');
+        INSERT INTO batches (id, alias, event, assigned_at, submitted_at) VALUES
+          (1,'Otter','e','2026-12-01T20:00:00Z','2026-12-01T20:01:30Z'),
+          (2,'Fox','e','2026-12-02T08:00:00Z',NULL),
+          (3,'Otter','e','2026-12-03T09:00:00Z','2026-12-03T09:00:20Z'),
+          (4,'Otter','other','2026-12-03T09:00:00Z','2026-12-03T09:00:20Z');
         INSERT INTO batch_jokes VALUES
           (1,1,1,'old-a','["old-a","a"]','x',2,0), (1,2,2,'b','["b"]','x',1,1), (1,3,3,'gone','["gone"]','x',3,0),
-          (2,1,1,'a','["a"]','x',1,1);""")
+          (2,1,1,'a','["a"]','x',1,1),
+          (3,1,1,'a','["a"]','x',1,NULL), (3,2,2,'b','["b"]','x',2,1),
+          (4,1,1,'a','["a"]','x',1,1);""")
+    conn.commit()
+    return conn
+
+
+def test_humans_are_joined_through_any_generation_key(tmp_path):
     index = {"a": "A", "old-a": "A", "b": "B"}  # 'gone' was excluded from the catalog since
-    human, laughs = analyze.human_rankings(conn, "e", index)
-    assert human == [("Otter", ["B", "A"])]  # the open batch and the missing joke are left out
-    assert laughs == {"B": [1, 1], "A": [0, 1]}
+    human, laughs = analyze.human_rankings(ratings_db(tmp_path), "e", index)
+    assert sorted(human) == [("Otter", ["A", "B"]), ("Otter", ["B", "A"])]  # the open batch is left out
+    assert laughs == {"B": [2, 2], "A": [0, 2]}
+
+
+def test_public_rows_have_no_tokens_clock_times_or_open_batches(tmp_path):
+    conn = ratings_db(tmp_path)
+    rows = rating.public_rows(conn, ("e",))
+    assert [(r["alias"], r["batch_no"], r["position"], r["rank"], r["laughed"], r["seconds"]) for r in rows] == [
+        ("Otter", 1, 1, 2, 0, 90), ("Otter", 1, 2, 1, 1, 90), ("Otter", 1, 3, 3, 0, 90),
+        ("Otter", 2, 1, 1, 0, 20), ("Otter", 2, 2, 2, 1, 20)]  # a NULL laughed is 0; Fox never submitted; 'other' is not asked for
+    assert rows[0]["member_keys"] == "old-a|a"
+    out = tmp_path / "ratings.csv"
+    rating.write_public_csv(rows, out)
+    text = out.read_text(encoding="utf-8")
+    assert text.splitlines()[0] == ",".join(rating.PUBLIC_COLUMNS)
+    assert "SECRET" not in text and "token" not in text and "2026-12" not in text and "Fox" not in text and "Mole" not in text
+
+
+def test_the_csv_gives_the_same_analysis_as_the_database(tmp_path):
+    conn = ratings_db(tmp_path)
+    out = tmp_path / "ratings.csv"
+    rating.write_public_csv(rating.public_rows(conn, ("e",)), out)
+    assert rating.read_public_csv(out) == rating.public_rows(conn, ("e",))
+    index = {"a": "A", "old-a": "A", "b": "B"}
+    from_db = analyze.human_rankings(conn, "e", index)
+    assert analyze.human_rankings(out, "e", index) == from_db
+    assert analyze.human_rankings(str(out), "e", index) == from_db
+
+
+def test_export_ratings_command(tmp_path):
+    from typer.testing import CliRunner
+
+    from jokes import cli
+
+    ratings_db(tmp_path).close()
+    out = tmp_path / "out.csv"
+    result = CliRunner().invoke(cli.app, ["export-ratings", "-e", "e", "--ratings", str(tmp_path / "r.db"), "--out", str(out)])
+    assert result.exit_code == 0 and "5 ranked jokes from 1 friends" in result.output
+    assert len(out.read_text(encoding="utf-8").splitlines()) == 6
+    assert CliRunner().invoke(cli.app, ["export-ratings", "--ratings", str(tmp_path / "none.db")]).exit_code != 0
 
 
 def test_judge_rankings_skip_stale_and_unreadable():

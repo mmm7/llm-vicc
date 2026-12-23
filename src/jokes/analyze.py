@@ -12,8 +12,9 @@ import math
 import random
 import sqlite3
 from collections import defaultdict
+from pathlib import Path
 
-from jokes import judge
+from jokes import judge, rating
 
 Ranking = list[str]  # joke keys, funniest first
 
@@ -87,23 +88,24 @@ def key_index(design_event: dict) -> dict[str, str]:
     return {m: k for k, j in design_event["jokes"].items() for m in [k, *j["members"]]}
 
 
-def human_rankings(conn: sqlite3.Connection, event: str, index: dict[str, str]) -> tuple[list[tuple[str, Ranking]], dict]:
+def human_rankings(source, event: str, index: dict[str, str]) -> tuple[list[tuple[str, Ranking]], dict]:
     """[(friend alias, ranking)] of the submitted batches, and per-joke laugh counts.
 
-    Jokes that are not in the design (excluded or merged away since) are dropped from a batch.
+    `source` is the rating database (an open connection), the public CSV (a path), or the
+    rows from `rating.public_rows`. Jokes that are not in the design (excluded or merged away
+    since) are dropped from a batch.
     """
+    rows = ratings_rows(source)
     out, laughs = [], defaultdict(lambda: [0, 0])  # key -> [laughed, shown]
-    rows = conn.execute(
-        """SELECT b.id, b.alias, j.joke_key, j.member_keys, j.rank, j.laughed FROM batches b
-           JOIN batch_jokes j ON j.batch_id = b.id
-           WHERE b.event = ? AND b.submitted_at IS NOT NULL AND j.rank IS NOT NULL
-           ORDER BY b.id, j.rank""", (event,))
-    batches: dict[int, tuple[str, list[tuple[int, str, int]]]] = {}
-    for bid, alias, key, members, rank, laughed in rows:
-        k = next((index[m] for m in [key, *json.loads(members)] if m in index), None)
+    batches: dict[tuple[str, int], list[tuple[int, str, int]]] = {}
+    for r in rows:
+        if r["event"] != event:
+            continue
+        keys = [r["joke_key"], *[m for m in r["member_keys"].split("|") if m]]
+        k = next((index[m] for m in keys if m in index), None)
         if k is not None:
-            batches.setdefault(bid, (alias, []))[1].append((rank, k, laughed or 0))
-    for alias, items in batches.values():
+            batches.setdefault((r["alias"], r["batch_no"]), []).append((r["rank"], k, r["laughed"] or 0))
+    for (alias, _), items in batches.items():
         items.sort()
         for _, k, laughed in items:
             laughs[k][0] += laughed
@@ -111,6 +113,15 @@ def human_rankings(conn: sqlite3.Connection, event: str, index: dict[str, str]) 
         if len(items) >= 2:
             out.append((alias, [k for _, k, _ in items]))
     return out, laughs
+
+
+def ratings_rows(source) -> list[dict]:
+    """The friends' ranked jokes as rows, from the database, the public CSV, or ready-made rows."""
+    if isinstance(source, sqlite3.Connection):
+        return rating.public_rows(source, events=tuple(r[0] for r in source.execute("SELECT DISTINCT event FROM batches")))
+    if isinstance(source, (str, Path)):
+        return rating.read_public_csv(Path(source))
+    return source
 
 
 def judge_rankings(design: dict, records: list[dict], event: str) -> dict[str, list[Ranking]]:
@@ -189,7 +200,7 @@ def _pct(values: list[float], p: float) -> float:
     return values[min(int(p * len(values)), len(values) - 1)] if values else float("nan")
 
 
-def compare(conn: sqlite3.Connection, design: dict, records: list[dict], event: str, rounds: int = 100) -> dict:
+def compare(conn, design: dict, records: list[dict], event: str, rounds: int = 100) -> dict:
     """Everything `jokes analyze judges` prints, as numbers."""
     d = design[event]
     items = list(d["jokes"])

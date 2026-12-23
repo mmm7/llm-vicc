@@ -67,6 +67,57 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     return conn
 
 
+PUBLIC_CSV = DATA_DIR / "human_ratings.csv"
+PUBLIC_COLUMNS = ["event", "alias", "batch_no", "position", "joke_key", "member_keys", "rank", "laughed", "seconds"]
+PUBLIC_EVENTS = ("xmas-en", "xmas-hu", "xmas-de")
+
+
+def public_rows(conn: sqlite3.Connection, events: tuple[str, ...] = PUBLIC_EVENTS) -> list[dict]:
+    """Every ranked joke of every submitted batch, with nothing that identifies a friend beyond the alias.
+
+    No tokens, no clock times (only how many seconds the batch took), and no friend who submitted
+    nothing. `batch_no` counts a friend's submitted batches in an event from 1.
+    """
+    marks = ",".join("?" * len(events))
+    rows = conn.execute(
+        f"""WITH done AS (
+              SELECT id, event, alias, CAST(strftime('%s', submitted_at) AS INTEGER) - CAST(strftime('%s', assigned_at) AS INTEGER) AS seconds,
+                     ROW_NUMBER() OVER (PARTITION BY event, alias ORDER BY id) AS batch_no
+              FROM batches WHERE submitted_at IS NOT NULL AND event IN ({marks}))
+            SELECT d.event, d.alias, d.batch_no, j.position, j.joke_key, j.member_keys, j.rank, COALESCE(j.laughed, 0) AS laughed, d.seconds
+            FROM done d JOIN batch_jokes j ON j.batch_id = d.id WHERE j.rank IS NOT NULL
+            ORDER BY d.event, d.alias, d.batch_no, j.position""",
+        events,
+    ).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["member_keys"] = "|".join(json.loads(d["member_keys"]))
+        out.append(d)
+    return out
+
+
+def write_public_csv(rows: list[dict], path: Path) -> None:
+    import csv
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=PUBLIC_COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def read_public_csv(path: Path) -> list[dict]:
+    import csv
+
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in ("batch_no", "position", "rank", "laughed", "seconds"):
+            r[k] = int(r[k])
+    return rows
+
+
 def is_closed(conn: sqlite3.Connection, event: str) -> bool:
     return conn.execute("SELECT 1 FROM closed_events WHERE event=?", (event,)).fetchone() is not None
 

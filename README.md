@@ -180,14 +180,14 @@ uv run jokes judge run -m llama3.1-8b -e xmas-en --limit 20     # small pilot
 uv run jokes judge run -m MODEL --workers 8 --limit 500        # an API model with a spending cap
 uv run jokes judge status                             # progress, unreadable answers, laugh rate, position bias
 uv run jokes judge strip                              # data/judgments.full.jsonl (with reasoning, not in git) -> data/judgments.jsonl (committed)
-uv run jokes analyze judges --markdown out.md          # do the judges agree with the friends? (reads data/rating.db)
+uv run jokes analyze judges --markdown out.md          # do the judges agree with the friends? (reads data/rating.db, or the public data/human_ratings.csv)
 ```
 
 A judge sees only the joke texts. The results go to `data/judgments.jsonl`, never to `rating.db`. See `DESIGN.md`, "LLM judges".
 
 #### Running judges on another machine
 
-The models stay on the GPU server behind LiteLLM; another machine only needs to drive them. Nothing private is needed there: the design and the judgments are in git; `rating.db`, `people.csv` and `friends.json` are not.
+The models stay on the GPU server behind LiteLLM; another machine only needs to drive them. Nothing private is needed there: the design, the judgments and the published ratings (`data/human_ratings.csv`) are in git; `rating.db`, `people.csv` and `friends.json` are not.
 
 ```sh
 git clone <repo> && cd <repo> && git checkout -b judge-remote       # or: git pull

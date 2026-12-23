@@ -10,6 +10,7 @@ data/people.csv
 data/friends.json
 # Rating data: rankings. Not rebuildable; back up separately.
 data/rating.db
+data/rating.db.*
 data/ratings.jsonl
 data/backups/
 

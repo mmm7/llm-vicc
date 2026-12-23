@@ -634,7 +634,7 @@ app.add_typer(analyze_app, name="analyze")
 def analyze_judges(
     event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Default: every designed event.")] = None,
     rounds: Annotated[int, typer.Option(help="Random splits and bootstrap resamples.")] = 100,
-    ratings: Annotated[Path | None, typer.Option(help="Ratings database; default data/rating.db.")] = None,
+    ratings: Annotated[Path | None, typer.Option(help="The friends' ratings: the database or the public CSV. Default: data/rating.db if it exists, else data/human_ratings.csv.")] = None,
     markdown: Annotated[Path | None, typer.Option("--markdown", help="Also write the tables here, as markdown.")] = None,
 ) -> None:
     """Do the judges agree with the friends? Rank correlation of Plackett-Luce strengths, per judge."""
@@ -642,8 +642,11 @@ def analyze_judges(
 
     from jokes import analyze, judge, rating
 
-    path = Path(ratings or rating.DB_PATH)
-    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    path = Path(ratings or (rating.DB_PATH if rating.DB_PATH.exists() else rating.PUBLIC_CSV))
+    if path.suffix == ".csv":
+        conn = path
+    else:
+        conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     design, records = judge.load_design(), judge.read_log()
     reports: list[str] = []
     for name in event or list(design):
@@ -663,3 +666,28 @@ def analyze_judges(
     if markdown:
         markdown.write_text("\n".join(reports), encoding="utf-8")
         typer.echo(f"Markdown written to {markdown}")
+
+
+@app.command("export-ratings")
+def export_ratings(
+    event: Annotated[list[str] | None, typer.Option("--event", "-e", help="Default: xmas-en, xmas-hu, xmas-de.")] = None,
+    ratings: Annotated[Path | None, typer.Option(help="The rating database; default data/rating.db.")] = None,
+    out: Annotated[Path | None, typer.Option(help="Where to write the CSV; default data/human_ratings.csv.")] = None,
+) -> None:
+    """Write the friends' rankings as a CSV that can be published: aliases only, no tokens, no clock times."""
+    import sqlite3
+
+    from jokes import rating
+
+    out = out or rating.PUBLIC_CSV
+
+    path = Path(ratings or rating.DB_PATH)
+    if not path.exists():
+        raise SystemExit(f"{path} does not exist.")
+    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    events = tuple(event or rating.PUBLIC_EVENTS)
+    rows = rating.public_rows(conn, events)
+    rating.write_public_csv(rows, out)
+    friends_n = len({(r["event"], r["alias"]) for r in rows})
+    typer.echo(f"{len(rows)} ranked jokes from {friends_n} friends in {', '.join(events)} → {out}")

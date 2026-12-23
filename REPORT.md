@@ -8,7 +8,8 @@ The idea: a full public report, serious in tone and playful in content: a mock s
 - **A web report** (the main version) on GitHub Pages, built into `docs/` by one command, `jokes report`: `index.html`, SVG figures, and `report.pdf`.
 - **A PDF** from the same HTML with a print stylesheet (two columns, page numbers), so there is one source of text and numbers. This replaces the earlier idea in `DESIGN.md` of a separate Typst paper: `typst` is not in Debian's apt, and two sources would have to be kept in step.
 - **Pseudonyms only.** Friends appear by animal alias (English name, as on the personal pages). No tokens, no real names, no `people.csv`.
-- **Numbers come from one file**, `results.json`, written by the analysis code (`src/jokes/analyze.py` and its successors), so every number and figure in the report can be regenerated. Prose lives in Markdown templates next to it.
+- **Numbers come from one JSON file per section** in `results/` (`jokes.json`, `writers.json`, `judges.json`, `humans.json`, `humans_vs_ai.json`, `languages.json`), each written by its own command (`jokes results <section>`) with a small header saying what it was computed from, so the build can warn about a stale file. The judge analysis takes minutes and the writers' table seconds, so they must not depend on each other. These files hold only aliases and counts and are committed; `personal.json`, the per-friend numbers for the personal pages on the VM, is kept apart and not committed. `jokes report` only reads the files and renders them. Prose lives in Markdown templates next to it.
+- **The friends' ratings are public**: `data/human_ratings.csv` (written by `jokes export-ratings`; aliases only, no tokens, no clock times, only friends who rated; English, Hungarian and German), so anyone can rerun every analysis from the repository. `jokes analyze` reads it when `data/rating.db` is absent.
 - **Lots of figures and tables**; the less prominent full tables go to the **Appendix**.
 - **Languages in the report: English, Hungarian, German.** Dutch and Czech are left out entirely (too little data).
 
@@ -53,7 +54,7 @@ The closed page of a friend (their own link, Hungarian, English or German) shows
 
 | Need | Source | State |
 |---|---|---|
-| Golden ranking and per-friend agreement, leave-one-out | `rating.db` (closed, copied 2026-12-21) | analysis code exists for the golden ranking; per-friend scores not built |
+| Golden ranking and per-friend agreement, leave-one-out | `data/human_ratings.csv` (exported from the closed `rating.db`, 2026-12-23) | analysis code exists for the golden ranking; per-friend scores not built |
 | Refusals and nonsense rate | exclusion reasons in `annotations.json`, `finish_reason`, empty replies, wrong language, stripped explanations and intros, share of a model's jokes in the bottom quartile | not tabulated; the reasons need categorising first |
 | Originality (famous or not) | a labelling pass with a frontier model, cheap | not done |
 | Fastest batch | `batches.assigned_at`, `submitted_at` | available |
