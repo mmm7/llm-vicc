@@ -5,7 +5,7 @@
 
 <figure>
   <img src="figures/laughs_vs_rank.svg" alt="Three scatter plots, one per language, of preference against laughs">
-  <figcaption><b>Figure 1.</b> Every joke is one dot. Left to right: how strongly the friends preferred it. Bottom to top: how often it made them laugh. The two agree closely (rank correlation {{ rho_range }}), so in this study “preferred” and “made me laugh” mostly mean the same thing. The laugh tick is less a second opinion than the same opinion in another voice.</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Every joke is one dot. Left to right: how strongly the friends preferred it. Bottom to top: how often it made them laugh. The two agree closely (rank correlation {{ rho_range }}), so in this study “preferred” and “made me laugh” mostly mean the same thing. The laugh tick is less a second opinion than the same opinion in another voice.</figcaption>
 </figure>
 
 {% for ev in events %}

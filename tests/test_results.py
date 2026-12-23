@@ -177,11 +177,11 @@ def test_the_judges_section_appears_only_when_its_results_exist(tmp_path):
     d, recs = judge_records()
     results.write("jokes", results.jokes_section(d, more_friends(), events=("xmas-en",)), [], tmp_path / "res")
     html = (build.build(tmp_path / "o1", results_dir=tmp_path / "res", pdf=False) / "index.html").read_text(encoding="utf-8")
-    assert "judges" in build.placeholders(tmp_path / "res") and "Figure 2" not in html
+    assert "judges" in build.placeholders(tmp_path / "res") and "Figure 2" not in html and "judge_dots.svg" not in html
     results.write("judges", results.judges_section(d, recs, more_friends(), rounds=5, events=("xmas-en",)), [], tmp_path / "res")
     out = build.build(tmp_path / "o2", results_dir=tmp_path / "res", pdf=False)
     html = (out / "index.html").read_text(encoding="utf-8")
-    assert "judges" not in build.placeholders(tmp_path / "res") and "Figure 2" in html and "reverser" in html
+    assert "judges" not in build.placeholders(tmp_path / "res") and "Figure 2" in html and "judge_dots.svg" in html and "reverser" in html
     appendix = html.split('id="appendix-judges"')[1]
     assert "Appendix B" in html and "reverser" in appendix and "<h3 class=\"l-en\">English</h3>" in appendix
     assert "wrote no jokes" in appendix and "local" in appendix  # the paid-looking and the free judges both get a cost cell
@@ -213,7 +213,7 @@ def test_top_baselines_and_stock_jokes(tmp_path):
     results.write("jokes", results.jokes_section(d, more_friends(), events=("xmas-en",)), [], tmp_path / "res")
     out = build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False)
     html = (out / "index.html").read_text(encoding="utf-8")
-    assert (out / "figures" / "stock_en.svg").exists() and "Figure 4" in html and "Friends vs friends" in html
+    assert (out / "figures" / "stock_en.svg").exists() and "stock_en.svg" in html and "Friends vs friends" in html
     assert "two random halves of the friends share 5.0" in html  # the appendix gives the baseline too
 
 
@@ -260,6 +260,10 @@ def test_writers_section_counts_failures_and_ranks_the_jokes_of_each_model(tmp_p
     assert board[0]["mean_z"] > 0 > board[-1]["mean_z"] and board[0]["laugh_rate"] == 1.0 and board[0]["in_top10"] == 1
     assert w["models"]["m0"]["thinks"] and not w["models"]["m1"]["thinks"] and w["models"]["m3"]["tokens_per_reply"] == 40
     assert w["fatigue"] == {} and w["size"]["models"] == 0  # too little to say anything
+    g = w["models"]["m0"]["gpu"]
+    assert g["replies"] == 1 and g["seconds_later"] == 2.0 and g["seconds_first"] == 2.0  # one reply only: nothing to leave out, so it is used
+    assert g["laughs_per_hour"] == pytest.approx(3600 * g["usable_share"] * g["laugh_rate"] / g["seconds_later"], rel=0.01)
+    assert g["per_hour_lo"] <= g["laughs_per_hour"] <= g["per_hour_hi"]
     s = w["standouts"]["xmas-en"]
     assert (s["model"], s["jokes"], s["ranks"], s["of"], s["top5"]) == ("m0", 1, [1], 6, 1)
     assert s["top5_chance"] == pytest.approx(5 / 6, abs=1e-3) and s["chance_any_model"] == 1.0  # one joke in the top five proves nothing
@@ -280,8 +284,40 @@ def test_the_writers_section_appears_with_its_results(tmp_path):
     results.write("writers", w, [], tmp_path / "res")
     out = build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False)
     html = (out / "index.html").read_text(encoding="utf-8")
-    assert "writers" not in build.placeholders(tmp_path / "res") and "How the models failed" in html and "Figure 6" in html
+    assert "writers" not in build.placeholders(tmp_path / "res") and "How the models failed" in html and "size_vs_funny.svg" in html
     assert "Appendix C" in html and "m3" in html.split('id="appendix-writers"')[1]
     assert (out / "figures" / "writers_strip.svg").exists() and (out / "figures" / "size_vs_funny.svg").exists()
     assert "1 reply in these languages" not in html  # nothing fell outside the columns here
     assert "Does one model stand apart?" in html and "so no model stands apart" in html  # six jokes cannot show a standout
+
+
+def test_figures_are_numbered_in_the_order_they_appear(tmp_path):
+    import re
+
+    d, recs = judge_records()
+    db, log = writers_world(tmp_path)
+    jokes = results.jokes_section(d, more_friends(), events=("xmas-en",))
+    w = results.writers_section(d, jokes, db, log, events=("xmas-en",), draws=50)
+    w["size"] = {"rho": -0.1, "models": 3}
+    w["thinking"] = {"thinks": 1, "plain": 5, "thinks_mean_z": 0.1, "plain_mean_z": -0.1}
+    w["fatigue"] = {"all": {"rho": -0.1, "chance": 0.3, "observations": 20, "by_ordinal": []}}
+    results.write("jokes", jokes, [], tmp_path / "res")
+    results.write("writers", w, [], tmp_path / "res")
+    results.write("judges", results.judges_section(d, recs, more_friends(), rounds=5, events=("xmas-en",)), [], tmp_path / "res")
+    html = (build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False) / "index.html").read_text(encoding="utf-8")
+    nums = [int(n) for n in re.findall(r"<b>Figure (\d+)\.</b>", html)]
+    assert nums == list(range(1, len(nums) + 1)) and len(nums) >= 5
+    assert html.index("writers_strip.svg") < html.index("judge_dots.svg")  # section 2 before section 3, numbers follow
+
+
+def test_gpu_cost_leaves_out_the_first_reply_and_counts_the_refusals():
+    replies = [{"ordinal": "1", "latency_s": 20.0}, {"ordinal": "2", "latency_s": 2.0}, {"ordinal": "3", "latency_s": 4.0}, {"ordinal": "4", "latency_s": 3.0}]
+    g = results.gpu_cost(replies, jokes=3, laughed=6, shown=60)  # one of the four replies was a refusal: it is no joke
+    assert g["seconds_later"] == 3.0 and g["seconds_first"] == 20.0  # the 20 s of loading is not in the speed
+    assert g["usable_share"] == 0.75 and g["laugh_rate"] == 0.1
+    assert g["laughs_per_hour"] == pytest.approx(3600 * 0.75 * 0.1 / 3.0)  # 90 an hour
+    assert g["per_hour_lo"] < 90 < g["per_hour_hi"]
+    none = results.gpu_cost(replies, jokes=4, laughed=0, shown=50)
+    assert none["laughs_per_hour"] == 0 and none["per_hour_lo"] == 0 and none["per_hour_hi"] > 0  # no laugh: zero, with an upper bound
+    lo, hi = results.wilson(5, 100)
+    assert lo < 0.05 < hi and results.wilson(0, 0) == (0.0, 1.0)

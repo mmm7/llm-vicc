@@ -4,7 +4,7 @@
 
 <figure>
   <img src="figures/judge_dots.svg" alt="Dot plot of every judge's agreement with the friends, by language">
-  <figcaption><b>Figure 2.</b> Each dot is a judge's agreement with the friends in one language; the thin line is the 90% range from resampling the rankings. The dashed lines are the ceiling: the friends do not fully agree with each other either, so even a perfect judge would reach only about {{ ceilings }}. † marks judges that in some language gave first place to the joke shown in one particular slot (usually the third) in at least 40% of the batches, where reading the jokes would give about 20% (position bias); their score says little about the jokes.</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Each dot is a judge's agreement with the friends in one language; the thin line is the 90% range from resampling the rankings. The dashed lines are the ceiling: the friends do not fully agree with each other either, so even a perfect judge would reach only about {{ ceilings }}. † marks judges that in some language gave first place to the joke shown in one particular slot (usually the third) in at least 40% of the batches, where reading the jokes would give about 20% (position bias); their score says little about the jokes.</figcaption>
 </figure>
 
 <h3>What the judges cost</h3>
@@ -26,7 +26,7 @@
 {% for s in stock %}
 <figure>
   <img src="figures/stock_{{ s.event[-2:] }}.svg" alt="Each {{ s.language }} joke's rank among the friends against its rank among the good judges">
-  <figcaption><b>Figure 4.</b> Each {{ s.language }} joke’s rank among the friends (left) and among the {{ ensemble_n }} judges whose mean ρ is at least 0.6, averaged (right). Highlighted: the {{ s.jokes }} jokes that four or more models told independently; ×N is the number of models. {{ s.top5_stock }} of the friends’ five favourites are such jokes; the good judges rank them {{ s.ranks[:-1]|join(", ") }} and {{ s.ranks[-1] }} of {{ s.jokes_total }}, and put jokes told by a single model above them. On average the friends rate these stock jokes {{ "%+.2f"|format(s.friends_z) }} standard deviations above the middle of the ranking, the judges only {{ "%+.2f"|format(s.ensemble_z) }}. Hungarian and German have no jokes told by several models, so there is nothing to compare.</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Each {{ s.language }} joke’s rank among the friends (left) and among the {{ ensemble_n }} judges whose mean ρ is at least 0.6, averaged (right). Highlighted: the {{ s.jokes }} jokes that four or more models told independently; ×N is the number of models. {{ s.top5_stock }} of the friends’ five favourites are such jokes; the good judges rank them {{ s.ranks[:-1]|join(", ") }} and {{ s.ranks[-1] }} of {{ s.jokes_total }}, and put jokes told by a single model above them. On average the friends rate these stock jokes {{ "%+.2f"|format(s.friends_z) }} standard deviations above the middle of the ranking, the judges only {{ "%+.2f"|format(s.ensemble_z) }}. Hungarian and German have no jokes told by several models, so there is nothing to compare.</figcaption>
 </figure>
 {% endfor %}
 
@@ -40,5 +40,5 @@
 <h3>Which judges think alike</h3>
 <figure>
   <img src="figures/judge_similarity.svg" alt="Heat map of how alike the friends and twelve judges rank the jokes">
-  <figcaption><b>Figure 3.</b> How alike two judges rank the jokes, over every language both judged (Spearman ρ). The friends and the {{ sim.n }} judges closest to them. The colours start at {{ "%.1f"|format(sim.floor) }}, because every pair shown agrees at least that much. These judges agree with each other more closely ({{ "%.2f"|format(sim.among) }} on average) than with the friends ({{ "%.2f"|format(sim.with_friends) }}).</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> How alike two judges rank the jokes, over every language both judged (Spearman ρ). The friends and the {{ sim.n }} judges closest to them. The colours start at {{ "%.1f"|format(sim.floor) }}, because every pair shown agrees at least that much. These judges agree with each other more closely ({{ "%.2f"|format(sim.among) }} on average) than with the friends ({{ "%.2f"|format(sim.with_friends) }}).</figcaption>
 </figure>

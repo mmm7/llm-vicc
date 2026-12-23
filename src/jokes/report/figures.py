@@ -248,3 +248,36 @@ def size_vs_funny(writers: dict, path: Path) -> Path:
     fig.savefig(path, format="svg", bbox_inches="tight")
     plt.close(fig)
     return path
+
+
+def gpu_laughs(writers: dict, path: Path) -> Path:
+    """Laughs per hour of GPU time, per model, if each joke were told once to one person; the line is a 90% range."""
+    rows = [(m, v["gpu"]) for m, v in writers["models"].items() if v.get("gpu")]
+    rows.sort(key=lambda r: r[1]["laughs_per_hour"])
+    fig, ax = plt.subplots(figsize=(8.2, 0.3 * len(rows) + 1.5))
+    floor = min([g["per_hour_lo"] for _, g in rows if g["per_hour_lo"] > 0] + [g["per_hour_hi"] for _, g in rows if g["laughs_per_hour"] == 0]) / 1.6
+    for y, (m, g) in enumerate(rows):
+        thinks = writers["models"][m]["thinks"]
+        if g["laughs_per_hour"] > 0:
+            ax.plot([max(g["per_hour_lo"], floor), g["per_hour_hi"]], [y, y], color="#999999", lw=1.6, solid_capstyle="round", zorder=2)
+            ax.scatter([g["laughs_per_hour"]], [y], s=46, facecolor=INK if thinks else "white", edgecolor=INK, linewidth=1.3, zorder=3)
+            ax.text(g["per_hour_hi"] * 1.12, y, f'{g["laughs_per_hour"]:.0f}', va="center", fontsize=8, color="#555555")
+        else:  # no laugh at all: say so where the dot would be
+            ax.plot([floor, g["per_hour_hi"]], [y, y], color="#999999", lw=1.6, solid_capstyle="round", zorder=2)
+            ax.text(g["per_hour_hi"] * 1.12, y, f'0 laughs in {g["shown"]} viewings', va="center", fontsize=8, color="#555555")
+    ax.set_xscale("log")
+    ax.set_yticks(range(len(rows)), [m for m, _ in rows], fontsize=8.8)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(floor, max(g["per_hour_hi"] for _, g in rows) * 4)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlabel("Laughs per hour of GPU time (log scale)")
+    ax.legend(handles=[plt.Line2D([], [], marker="o", ls="", markerfacecolor=INK, markeredgecolor=INK, label="thinks before answering"),
+                       plt.Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor=INK, label="answers straight away")],
+              loc="lower right", frameon=False, fontsize=9)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path

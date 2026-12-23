@@ -1316,7 +1316,21 @@
    "tokens_per_reply": 101.0,
    "seconds_per_reply": 4.4,
    "jokes": 12,
-   "mean_z": 0.221
+   "mean_z": 0.221,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 3.53,
+    "seconds_first": 7.44,
+    "usable_share": 0.923,
+    "laughed": 16,
+    "shown": 141,
+    "laugh_rate": 0.1135,
+    "rate_lo": 0.0766,
+    "rate_hi": 0.1649,
+    "laughs_per_hour": 106.9,
+    "per_hour_lo": 72.2,
+    "per_hour_hi": 155.4
+   }
   },
   "command-r-35b": {
    "size_b": 35.0,
@@ -1324,7 +1338,21 @@
    "tokens_per_reply": 32.0,
    "seconds_per_reply": 2.3,
    "jokes": 10,
-   "mean_z": -0.013
+   "mean_z": -0.013,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 1.13,
+    "seconds_first": 6.87,
+    "usable_share": 1.0,
+    "laughed": 8,
+    "shown": 129,
+    "laugh_rate": 0.062,
+    "rate_lo": 0.0353,
+    "rate_hi": 0.1067,
+    "laughs_per_hour": 197.4,
+    "per_hour_lo": 112.3,
+    "per_hour_hi": 339.7
+   }
   },
   "command-r7b": {
    "size_b": 7.0,
@@ -1332,7 +1360,21 @@
    "tokens_per_reply": 182.0,
    "seconds_per_reply": 2.4,
    "jokes": 7,
-   "mean_z": 0.241
+   "mean_z": 0.241,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 1.94,
+    "seconds_first": 4.21,
+    "usable_share": 0.7,
+    "laughed": 9,
+    "shown": 91,
+    "laugh_rate": 0.0989,
+    "rate_lo": 0.0584,
+    "rate_hi": 0.1625,
+    "laughs_per_hour": 128.3,
+    "per_hour_lo": 75.8,
+    "per_hour_hi": 210.8
+   }
   },
   "deepseek-r1-32b": {
    "size_b": 32.0,
@@ -1340,7 +1382,21 @@
    "tokens_per_reply": 357.0,
    "seconds_per_reply": 28.5,
    "jokes": 10,
-   "mean_z": -0.852
+   "mean_z": -0.852,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 28.73,
+    "seconds_first": 27.81,
+    "usable_share": 1.0,
+    "laughed": 0,
+    "shown": 125,
+    "laugh_rate": 0.0,
+    "rate_lo": 0.0,
+    "rate_hi": 0.0212,
+    "laughs_per_hour": 0.0,
+    "per_hour_lo": 0.0,
+    "per_hour_hi": 2.7
+   }
   },
   "eurollm-22b": {
    "size_b": 22.0,
@@ -1348,7 +1404,21 @@
    "tokens_per_reply": 123.0,
    "seconds_per_reply": 3.3,
    "jokes": 13,
-   "mean_z": 0.156
+   "mean_z": 0.156,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 2.84,
+    "seconds_first": 4.9,
+    "usable_share": 1.0,
+    "laughed": 13,
+    "shown": 153,
+    "laugh_rate": 0.085,
+    "rate_lo": 0.0547,
+    "rate_hi": 0.1296,
+    "laughs_per_hour": 107.7,
+    "per_hour_lo": 69.4,
+    "per_hour_hi": 164.3
+   }
   },
   "gemma3-27b": {
    "size_b": 27.0,
@@ -1356,7 +1426,21 @@
    "tokens_per_reply": 62.0,
    "seconds_per_reply": 2.3,
    "jokes": 10,
-   "mean_z": 0.607
+   "mean_z": 0.607,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 1.96,
+    "seconds_first": 3.56,
+    "usable_share": 1.0,
+    "laughed": 16,
+    "shown": 122,
+    "laugh_rate": 0.1311,
+    "rate_lo": 0.0888,
+    "rate_hi": 0.1895,
+    "laughs_per_hour": 241.0,
+    "per_hour_lo": 163.2,
+    "per_hour_hi": 348.3
+   }
   },
   "gemma4-31b": {
    "size_b": 31.0,
@@ -1364,7 +1448,21 @@
    "tokens_per_reply": 751.0,
    "seconds_per_reply": 23.8,
    "jokes": 13,
-   "mean_z": 1.558
+   "mean_z": 1.558,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 25.24,
+    "seconds_first": 19.13,
+    "usable_share": 1.0,
+    "laughed": 51,
+    "shown": 148,
+    "laugh_rate": 0.3446,
+    "rate_lo": 0.2836,
+    "rate_hi": 0.4111,
+    "laughs_per_hour": 49.2,
+    "per_hour_lo": 40.5,
+    "per_hour_hi": 58.6
+   }
   },
   "glm4-9b": {
    "size_b": 9.0,
@@ -1372,7 +1470,21 @@
    "tokens_per_reply": 103.0,
    "seconds_per_reply": 1.0,
    "jokes": 10,
-   "mean_z": -0.12
+   "mean_z": -0.12,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 0.98,
+    "seconds_first": 1.29,
+    "usable_share": 1.0,
+    "laughed": 6,
+    "shown": 119,
+    "laugh_rate": 0.0504,
+    "rate_lo": 0.0263,
+    "rate_hi": 0.0945,
+    "laughs_per_hour": 184.7,
+    "per_hour_lo": 96.3,
+    "per_hour_hi": 346.4
+   }
   },
   "gpt-oss-20b": {
    "size_b": 20.0,
@@ -1380,7 +1492,21 @@
    "tokens_per_reply": 108.0,
    "seconds_per_reply": 2.5,
    "jokes": 13,
-   "mean_z": 0.124
+   "mean_z": 0.124,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 0.71,
+    "seconds_first": 8.24,
+    "usable_share": 1.0,
+    "laughed": 11,
+    "shown": 148,
+    "laugh_rate": 0.0743,
+    "rate_lo": 0.046,
+    "rate_hi": 0.1179,
+    "laughs_per_hour": 375.3,
+    "per_hour_lo": 232.3,
+    "per_hour_hi": 595.5
+   }
   },
   "llama3.1-8b": {
    "size_b": 8.0,
@@ -1388,7 +1514,21 @@
    "tokens_per_reply": 31.0,
    "seconds_per_reply": 0.7,
    "jokes": 13,
-   "mean_z": -0.132
+   "mean_z": -0.132,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 0.36,
+    "seconds_first": 2.01,
+    "usable_share": 1.0,
+    "laughed": 14,
+    "shown": 154,
+    "laugh_rate": 0.0909,
+    "rate_lo": 0.0595,
+    "rate_hi": 0.1364,
+    "laughs_per_hour": 916.7,
+    "per_hour_lo": 600.4,
+    "per_hour_hi": 1375.5
+   }
   },
   "llama3.2-3b": {
    "size_b": 3.0,
@@ -1396,7 +1536,21 @@
    "tokens_per_reply": 45.0,
    "seconds_per_reply": 0.5,
    "jokes": 6,
-   "mean_z": 0.535
+   "mean_z": 0.535,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 0.28,
+    "seconds_first": 1.22,
+    "usable_share": 0.6,
+    "laughed": 14,
+    "shown": 76,
+    "laugh_rate": 0.1842,
+    "rate_lo": 0.1224,
+    "rate_hi": 0.2678,
+    "laughs_per_hour": 1402.3,
+    "per_hour_lo": 931.5,
+    "per_hour_hi": 2038.3
+   }
   },
   "mistral-small-24b": {
    "size_b": 24.0,
@@ -1404,7 +1558,21 @@
    "tokens_per_reply": 39.0,
    "seconds_per_reply": 2.1,
    "jokes": 8,
-   "mean_z": 0.465
+   "mean_z": 0.465,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 1.03,
+    "seconds_first": 5.47,
+    "usable_share": 0.615,
+    "laughed": 14,
+    "shown": 89,
+    "laugh_rate": 0.1573,
+    "rate_lo": 0.1041,
+    "rate_hi": 0.2308,
+    "laughs_per_hour": 337.0,
+    "per_hour_lo": 223.0,
+    "per_hour_hi": 494.4
+   }
   },
   "olmo-3.1-32b": {
    "size_b": 32.0,
@@ -1412,7 +1580,21 @@
    "tokens_per_reply": 53.0,
    "seconds_per_reply": 2.9,
    "jokes": 7,
-   "mean_z": 0.083
+   "mean_z": 0.083,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 1.89,
+    "seconds_first": 6.82,
+    "usable_share": 0.7,
+    "laughed": 6,
+    "shown": 94,
+    "laugh_rate": 0.0638,
+    "rate_lo": 0.0334,
+    "rate_hi": 0.1187,
+    "laughs_per_hour": 85.2,
+    "per_hour_lo": 44.5,
+    "per_hour_hi": 158.4
+   }
   },
   "olmo2-13b": {
    "size_b": 13.0,
@@ -1420,7 +1602,21 @@
    "tokens_per_reply": 329.0,
    "seconds_per_reply": 5.3,
    "jokes": 5,
-   "mean_z": 0.385
+   "mean_z": 0.385,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 5.56,
+    "seconds_first": 4.17,
+    "usable_share": 0.5,
+    "laughed": 10,
+    "shown": 68,
+    "laugh_rate": 0.1471,
+    "rate_lo": 0.09,
+    "rate_hi": 0.2312,
+    "laughs_per_hour": 47.6,
+    "per_hour_lo": 29.1,
+    "per_hour_hi": 74.8
+   }
   },
   "phi4-14b": {
    "size_b": 14.0,
@@ -1428,7 +1624,21 @@
    "tokens_per_reply": 62.0,
    "seconds_per_reply": 1.7,
    "jokes": 13,
-   "mean_z": 0.015
+   "mean_z": 0.015,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 1.01,
+    "seconds_first": 3.89,
+    "usable_share": 1.0,
+    "laughed": 8,
+    "shown": 160,
+    "laugh_rate": 0.05,
+    "rate_lo": 0.0284,
+    "rate_hi": 0.0866,
+    "laughs_per_hour": 177.5,
+    "per_hour_lo": 100.8,
+    "per_hour_hi": 307.3
+   }
   },
   "qwen-hun-27b": {
    "size_b": 27.0,
@@ -1436,7 +1646,21 @@
    "tokens_per_reply": 544.0,
    "seconds_per_reply": 16.1,
    "jokes": 10,
-   "mean_z": 0.311
+   "mean_z": 0.311,
+   "gpu": {
+    "replies": 10,
+    "seconds_later": 14.13,
+    "seconds_first": 23.8,
+    "usable_share": 1.0,
+    "laughed": 6,
+    "shown": 98,
+    "laugh_rate": 0.0612,
+    "rate_lo": 0.032,
+    "rate_hi": 0.114,
+    "laughs_per_hour": 15.6,
+    "per_hour_lo": 8.1,
+    "per_hour_hi": 29.0
+   }
   },
   "qwen3.8-27B": {
    "size_b": 27.0,
@@ -1444,7 +1668,21 @@
    "tokens_per_reply": 346.0,
    "seconds_per_reply": 7.7,
    "jokes": 13,
-   "mean_z": 0.276
+   "mean_z": 0.276,
+   "gpu": {
+    "replies": 13,
+    "seconds_later": 7.25,
+    "seconds_first": 9.28,
+    "usable_share": 1.0,
+    "laughed": 18,
+    "shown": 150,
+    "laugh_rate": 0.12,
+    "rate_lo": 0.083,
+    "rate_hi": 0.1705,
+    "laughs_per_hour": 59.6,
+    "per_hour_lo": 41.2,
+    "per_hour_hi": 84.7
+   }
   }
  },
  "standouts": {

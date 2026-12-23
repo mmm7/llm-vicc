@@ -82,6 +82,23 @@ def stock_events(judges: dict) -> list[dict]:
     return out
 
 
+def gpu_summary(writers: dict) -> dict | None:
+    """What the caption of the laughs-per-GPU-hour figure says, from the numbers."""
+    rows = [(m, v["gpu"]) for m, v in writers["models"].items() if v.get("gpu")]
+    if not rows:
+        return None
+    best = max(rows, key=lambda r: r[1]["laughs_per_hour"])
+    funniest = max(rows, key=lambda r: r[1]["laugh_rate"])
+    return {
+        "laughs": sum(g["laughed"] for _, g in rows), "views": sum(g["shown"] for _, g in rows),
+        "best": best[0], "best_per_hour": best[1]["laughs_per_hour"], "best_seconds": best[1]["seconds_later"],
+        "funniest": funniest[0], "funniest_rate": funniest[1]["laugh_rate"], "funniest_per_hour": funniest[1]["laughs_per_hour"],
+        "funniest_seconds": funniest[1]["seconds_later"],
+        "none": sorted((m, g["shown"], g["seconds_later"]) for m, g in rows if g["laughed"] == 0),
+        "overall_rate": sum(g["laughed"] for _, g in rows) / sum(g["shown"] for _, g in rows),
+    }
+
+
 def failure_rows(writers: dict, events: list[str]) -> tuple[list[dict], int]:
     """Rows of the failure table (counts as EN/HU/DE, most failures first) and the replies that fit no column."""
     cell = lambda m, key: "/".join(str(writers["failures"][m][e][key]) for e in events if writers["failures"][m][e]["written"] or True)
@@ -151,7 +168,7 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         wd = results.read("writers", results_dir)
         rows, other = failure_rows(wd, events)
         order = sorted(wd["models"], key=lambda m: -(wd["models"][m]["mean_z"] if wd["models"][m]["mean_z"] is not None else -9))
-        extra |= {"writers": wd, "fail_rows": rows, "other_failures": other, "model_order": order}
+        extra |= {"writers": wd, "gpu": gpu_summary(wd), "fail_rows": rows, "other_failures": other, "model_order": order}
     if (Path(results_dir or results.RESULTS_DIR) / "judges.json").exists():
         jd = results.read("judges", results_dir)
         je = [e for e in events if e in jd["events"]]
@@ -198,6 +215,8 @@ def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = 
     if "writers" in ctx:
         figures.writers_strip(ctx["writers"], out / "figures" / "writers_strip.svg")
         figures.size_vs_funny(ctx["writers"], out / "figures" / "size_vs_funny.svg")
+        if all(v.get("gpu") for v in ctx["writers"]["models"].values()):
+            figures.gpu_laughs(ctx["writers"], out / "figures" / "gpu_laughs.svg")
     if "judges" in ctx:
         figures.judge_dots(ctx["judges"], out / "figures" / "judge_dots.svg")
         figures.judge_similarity(ctx["judges"], out / "figures" / "judge_similarity.svg")

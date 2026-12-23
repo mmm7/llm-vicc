@@ -28,6 +28,7 @@
 {% endfor %}</ol>
 </nav>
 
+{% set fig = namespace(n=0) %}
 {% for s in sections %}
 {% if not s.placeholder %}{% include "sec_" ~ s.id ~ ".html.j2" %}
 {% else %}<section class="placeholder" id="{{ s.id }}">

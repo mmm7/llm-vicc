@@ -507,6 +507,11 @@ def writers_section(design: dict, jokes_data: dict, catalog_path: Path | None = 
         fatigue[scope] = {"rho": _num(actual, 3), "chance": _num((hits + 1) / (draws + 1), 4), "observations": len(obs),
                           "by_ordinal": [{"ordinal": k, "mean": _num(statistics.fmean(v), 3), "n": len(v)} for k, v in sorted(by_ord.items())]}
 
+    for m in models:
+        meta[m]["gpu"] = gpu_cost([x for x in log.values() if x["model"] == m and x["event"] in events],
+                                  sum(len(by_model[m][ev]) for ev in events),
+                                  sum(i["row"]["laughed"] for ev in events for i in by_model[m][ev]),
+                                  sum(i["row"]["shown"] for ev in events for i in by_model[m][ev]))
     standouts = {}
     for ev in events:
         s = standout(ev, leaderboard[ev], by_model, info[ev], zs[ev])
@@ -520,6 +525,36 @@ def writers_section(design: dict, jokes_data: dict, catalog_path: Path | None = 
         "fatigue": fatigue,
         "wrong_language": sorted({(g["model"], g["event"], g["rate_event"]) for g in gens if g["rate_event"] != g["event"]}),
     }
+
+
+def wilson(k: int, n: int, z: float = 1.645) -> tuple[float, float]:
+    """The 90% Wilson interval for a share (k of n)."""
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def gpu_cost(replies: list[dict], jokes: int, laughed: int, shown: int) -> dict:
+    """Laughs per GPU hour if every joke were told once to one person.
+
+    Time per reply is the model's average over its replies after the first of each conversation (the first one carries the time
+    to load the model). Every reply costs that, refusals and essays included, but only the usable ones become jokes, so the
+    expected laughs per reply are (usable share) x (laugh rate per viewing). The interval comes from the laugh rate.
+    """
+    later = [float(r["latency_s"]) for r in replies if int(r["ordinal"]) > 1] or [float(r["latency_s"]) for r in replies]
+    first = [float(r["latency_s"]) for r in replies if int(r["ordinal"]) == 1]
+    seconds = statistics.fmean(later)
+    usable = jokes / len(replies)
+    rate = laughed / shown if shown else 0.0
+    lo, hi = wilson(laughed, shown) if shown else (0.0, 1.0)
+    per_hour = lambda p: 3600 * usable * p / seconds
+    return {"replies": len(replies), "seconds_later": _num(seconds, 2), "seconds_first": _num(statistics.fmean(first), 2) if first else None,
+            "usable_share": _num(usable, 3), "laughed": laughed, "shown": shown, "laugh_rate": _num(rate, 4),
+            "rate_lo": _num(lo, 4), "rate_hi": _num(hi, 4),
+            "laughs_per_hour": _num(per_hour(rate), 1), "per_hour_lo": _num(per_hour(lo), 1), "per_hour_hi": _num(per_hour(hi), 1)}
 
 
 def standout(event: str, board: list[dict], by_model: dict, info: dict, z: dict) -> dict | None:
