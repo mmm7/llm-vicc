@@ -15,6 +15,25 @@ HERE = Path(__file__).parent
 DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 
 
+# The article's skeleton, in reading order. `real` sections have a template of their own; the others print
+# a Lorem ipsum placeholder, and `build(final=True)` refuses to build while any is left.
+SECTIONS = [
+    {"id": "abstract", "title": "Abstract", "real": False},
+    {"id": "jokes", "title": "1. The jokes themselves", "real": True},
+    {"id": "writers", "title": "2. The models as joke tellers", "real": False},
+    {"id": "judges", "title": "3. The models as judges", "real": False},
+    {"id": "awards", "title": "4. Human awards", "real": False},
+    {"id": "humans-vs-ai", "title": "5. Humans against AIs", "real": False},
+    {"id": "languages", "title": "6. Languages", "real": False},
+    {"id": "methods", "title": "7. Methods, limitations and thanks", "real": False},
+    {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True},
+]
+
+
+def placeholders() -> list[str]:
+    return [s["id"] for s in SECTIONS if not s["real"]]
+
+
 def _oneline(text: str) -> str:
     return " ".join(text.split())
 
@@ -44,6 +63,7 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         "jokes": jokes,
         "events": events,
         "colours": figures.COLOURS,
+        "sections": [{**s, "placeholder": not s["real"]} for s in SECTIONS],
         "totals": {
             "jokes": sum(jokes[e]["jokes"] for e in events),
             "batches": sum(jokes[e]["batches"] for e in events),
@@ -56,7 +76,9 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
     }
 
 
-def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = True, code_url: str = "") -> Path:
+def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = True, code_url: str = "", final: bool = False) -> Path:
+    if final and placeholders():
+        raise ValueError("Not final: placeholder sections left: " + ", ".join(placeholders()))
     out = Path(out or DEFAULT_OUT)
     ctx = context(results_dir, code_url)
     if out.exists():

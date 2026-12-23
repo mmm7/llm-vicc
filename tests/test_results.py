@@ -108,3 +108,23 @@ def test_every_language_lists_its_top_five_and_bottom_five_in_full(tmp_path):
     assert appendix.count('class="small-joke') == 24  # every joke of both languages, with the full byline
     assert "average place" in appendix and "class=\"small-joke l-de\"" in appendix
     assert 'blockquote class="joke l-en"' in body and 'blockquote class="joke l-de"' in body  # the side bar follows the language
+
+
+def test_every_section_is_in_the_contents_and_has_its_anchor(tmp_path):
+    results.write("jokes", results.jokes_section(design(), rows(), events=("xmas-en",)), [], tmp_path / "res")
+    html = (build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False) / "index.html").read_text(encoding="utf-8")
+    nav = html.split('<nav class="toc"')[1].split("</nav>")[0]
+    for s in build.SECTIONS:
+        assert f'href="#{s["id"]}"' in nav and f'id="{s["id"]}"' in html, s["id"]
+        assert html.count(f'id="{s["id"]}"') == 1
+    assert html.count("Lorem ipsum") == len(build.placeholders()) == 7
+
+
+def test_a_final_build_refuses_placeholders(tmp_path):
+    import pytest
+
+    results.write("jokes", results.jokes_section(design(), rows(), events=("xmas-en",)), [], tmp_path / "res")
+    with pytest.raises(ValueError, match="writers"):
+        build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False, final=True)
+    res = CliRunner().invoke(cli.app, ["report", "--final", "--no-pdf", "--out", str(tmp_path / "o2")])
+    assert res.exit_code != 0 and "placeholder" in res.output + str(res.exception)

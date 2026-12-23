@@ -25,8 +25,25 @@ figure { margin: 1.4em 0; } figure img { width: 100%; height: auto; }
 figcaption { font-size: 13px; color: var(--muted); margin-top: .3em; }
 .aside { font-size: 14.5px; color: var(--muted); border-left: 3px solid var(--rule); padding-left: 12px; }
 a { color: var(--accent); }
+nav.toc { font: 13.5px/1.35 "DejaVu Sans", sans-serif; margin: 1em 0 0; }
+nav.toc .toc-title { font-weight: 700; margin-bottom: .3em; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc li { margin: .2em 0; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 1px 0 1px 8px; border-left: 3px solid transparent; }
+nav.toc a:hover { color: var(--ink); }
+nav.toc a.active { color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+/* The list sits 630px left of the page centre (half the 760px column, plus its 220px width and a 30px gap),
+   so it only fits from 1280px up; below that it stays in the text, under the headline box. */
+@media (min-width: 1280px) {
+  nav.toc { position: fixed; top: 28px; left: calc(50% - 630px); width: 220px; margin: 0; }
+}
+section.placeholder h2 { margin-top: 2.2em; }
+.placeholder-text { color: #aaa; }
 @page { size: A4; margin: 20mm 18mm 22mm; @bottom-center { content: counter(page); font: 9pt "DejaVu Sans", sans-serif; color: #888; } }
 @media print {
+  nav.toc { position: static; width: auto; max-width: none; margin: 1em 0; padding: 0; }
+  nav.toc a { color: var(--ink); border: 0; padding: 0; display: block; }
+  nav.toc a::after { content: leader(".") target-counter(attr(href url), page); }
   body { font-size: 10.5pt; } main { max-width: none; padding: 0; } h1 { font-size: 26pt; } h2 { font-size: 16pt; break-after: avoid; }
   h3, figure, blockquote.joke, tr { break-inside: avoid; } h3 { break-after: avoid; } .lead { break-after: avoid; } .aside { break-inside: avoid; } .noprint { display: none; }
 }

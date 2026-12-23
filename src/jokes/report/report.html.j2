@@ -21,49 +21,33 @@
   <div><b>3</b><span>languages</span></div>
 </div>
 
-<h2>1. The jokes themselves</h2>
+<nav class="toc" aria-label="Contents">
+<div class="toc-title">Contents</div>
+<ol>
+{% for s in sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>
+{% endfor %}</ol>
+</nav>
 
-<p>Before anyone asks which model is funniest, the jokes deserve a hearing. In each language the friends saw small batches of five jokes at a time, from several models mixed together, and put them in order from best to worst. They could also tick the ones that made them laugh. From those rankings we fit one overall order per language, the <em>golden ranking</em>. Everything later in this report is measured against it.</p>
-
-<figure>
-  <img src="figures/laughs_vs_rank.svg" alt="Three scatter plots, one per language, of preference against laughs">
-  <figcaption><b>Figure 1.</b> Every joke is one dot. Left to right: how strongly the friends preferred it. Bottom to top: how often it made them laugh. The two agree closely (rank correlation {{ rho_range }}), so in this study “preferred” and “made me laugh” mostly mean the same thing. The laugh tick is less a second opinion than the same opinion in another voice.</figcaption>
-</figure>
-
-{% macro small(r, ev, full=false) %}<div class="small-joke l-{{ ev[-2:] }}" lang="{{ ev[-2:] }}"><div class="who">#{{ r.rank }} · {% if full %}{{ r.writers|join(', ') }}{% else %}{{ r.writers|byline }}{% endif %} · {% if r.laugh_rate is not none %}{{ (100*r.laugh_rate)|round|int }}% laughed ({{ r.laughed }} of {{ r.shown }}){% else %}never shown{% endif %}{% if full and r.mean_position is not none %} · average place {{ "%.1f"|format(1 + 4*r.mean_position) }} of 5 in {{ r.appearances }} batches{% endif %}</div>{{ r.text }}</div>{% endmacro %}
-{% for ev in events %}
-{% set e = jokes[ev] %}
-{% set rows = e.ranking %}
-{% set by_key = {} %}{% for r in rows %}{% if by_key.update({r.key: r}) %}{% endif %}{% endfor %}
-<h3 class="l-{{ ev[-2:] }}">{{ e.language }}</h3>
-<p>{{ e.friends }} friends ranked {{ e.batches }} batches of {{ e.jokes }} jokes; every joke was seen {{ (rows|map(attribute='appearances')|min) }} to {{ (rows|map(attribute='appearances')|max) }} times.</p>
-
-<p class="lead"><b>The joke of the study</b>{% if e.language != 'English' %} (in the original {{ e.language }}){% endif %}:</p>
-<blockquote class="joke l-{{ ev[-2:] }}" lang="{{ ev[-2:] }}">{{ rows[0].text }}<footer>{{ rows[0].laughed }} of {{ rows[0].shown }} friends who saw it laughed. Written by {{ rows[0].writers|join(', ') }}{% if rows[0].writers|length > 1 %} (independently: several models told it){% endif %}.</footer></blockquote>
-{% if glitch[ev] %}
-<p class="aside"><b>A note on the strange letters.</b> This winner has a stray piece of Kannada, a script of southern India, in the middle of a Hungarian word: <i>tiszteletud</i><span lang="kn">ರವಾಗಿ</span>. The word the model wanted is <i>tisztelettudóan</i>, “respectfully”. It got as far as <i>tiszteletud-</i> (having dropped a <i>t</i> on the way), and then the next piece of text came out in the wrong language. Kannada makes adverbs with an ending, <i>-vāgi</i>, which does the job of the English “-ly”, and that is the slot the sentence needed filled. The friends saw the text exactly as the model wrote it, glitch included, and {% if unanimous[ev] %}all {{ rows[0].appearances }} friends who saw it ranked it first{% else %}it still ranked first overall{% endif %}.</p>
+{% for s in sections %}
+{% if s.id == "jokes" %}{% include "sec_jokes.html.j2" %}
+{% elif s.id == "appendix" %}{% include "sec_appendix.html.j2" %}
+{% else %}<section class="placeholder" id="{{ s.id }}">
+<h2>{{ s.title }}</h2>
+<p class="placeholder-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+</section>
 {% endif %}
-
-<p class="lead"><b>Runners-up</b>, places 2 to 5:</p>
-{% for r in rows[1:5] %}{{ small(r, ev) }}
-{% endfor %}
-<p class="lead"><b>The bottom five</b>, from last place up:</p>
-{% for r in rows[::-1][:5] %}{{ small(r, ev) }}
-{% endfor %}
-{% set dv = by_key[e.most_divisive[0]] %}
-<p class="lead"><b>Most divisive</b>: no other joke’s position changed as much from one batch to the next. Overall it ranks {{ dv.rank }} of {{ e.jokes }}.</p>
-{{ small(dv, ev) }}
-{% endfor %}
-
-<p class="aside">Ranks come from a Plackett–Luce fit to all the batches (each joke was seen by many friends, in batches with different company). Laughed = share of the friends who saw the joke and ticked it. Every joke, with its full text and numbers, is in <a href="#appendix">the appendix</a>.</p>
-
-<h2 class="appendix" id="appendix">Appendix A. Every joke, ranked</h2>
-<p>All {{ totals.jokes }} jokes of the pool, in the friends’ order, best first, with their full text. “Average place” is where friends put the joke inside a batch of five (1 is best, 5 is worst), averaged over the batches it appeared in; “laughed” is the share of friends who saw it and ticked it. Jokes that several models told independently are credited to all of them.</p>
-{% for ev in events %}
-<h3 class="l-{{ ev[-2:] }}">{{ jokes[ev].language }} ({{ jokes[ev].jokes }} jokes)</h3>
-{% for r in jokes[ev].ranking %}{{ small(r, ev, true) }}
-{% endfor %}
 {% endfor %}
 </main>
+<script>
+// Highlight the contents entry of the section being read. Without script the list just works as links.
+(function () {
+  var links = {}; document.querySelectorAll("nav.toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var seen = null;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { if (seen) seen.classList.remove("active"); seen = links[e.target.id]; if (seen) seen.classList.add("active"); } });
+  }, { rootMargin: "0px 0px -70% 0px" });
+  Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+{% from "macros.html.j2" import small %}
+<h2 class="appendix" id="appendix">Appendix A. Every joke, ranked</h2>
+<p>All {{ totals.jokes }} jokes of the pool, in the friends’ order, best first, with their full text. “Average place” is where friends put the joke inside a batch of five (1 is best, 5 is worst), averaged over the batches it appeared in; “laughed” is the share of friends who saw it and ticked it. Jokes that several models told independently are credited to all of them.</p>
+{% for ev in events %}
+<h3 class="l-{{ ev[-2:] }}">{{ jokes[ev].language }} ({{ jokes[ev].jokes }} jokes)</h3>
+{% for r in jokes[ev].ranking %}{{ small(r, ev, true) }}
+{% endfor %}
+{% endfor %}

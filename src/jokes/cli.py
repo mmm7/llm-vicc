@@ -711,8 +711,12 @@ def results_jokes(
 def report_cmd(
     out: Annotated[Path | None, typer.Option(help="Output folder; default build/report.")] = None,
     pdf: Annotated[bool, typer.Option("--pdf/--no-pdf", help="Also write report.pdf.")] = True,
+    final: Annotated[bool, typer.Option("--final", help="Refuse to build while any section is still a placeholder.")] = False,
 ) -> None:
     """Build the report (HTML, figures, PDF) from the files in results/. Computes nothing."""
     from jokes.report import build
 
-    typer.echo(f"built {build.build(out, pdf=pdf)}")
+    try:
+        typer.echo(f"built {build.build(out, pdf=pdf, final=final)}")
+    except ValueError as err:
+        raise SystemExit(str(err)) from err

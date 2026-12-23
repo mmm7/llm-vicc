@@ -83,7 +83,8 @@ The closed page of a friend (their own link, Hungarian, English or German) shows
 ## Build order
 
 1. Data audit: categorise refusals and nonsense, label originality, per-friend scores.
-2. Numbers and figures, **one section at a time** (a vertical slice: `results/<section>.json`, figure, HTML, PDF), not all results first: the shape of a result depends on how it is shown. Order: section 1 and the skeleton (**done**: `jokes results jokes`, `jokes report`), then 3 (judges), then 2 (writers), then 4, 5 and 6.
+2. **Skeleton and contents done**: every section exists as a heading with a Lorem ipsum placeholder (the abstract and the section intros are deliberately not written yet), a generated table of contents, and `jokes report --final` as the publish check that fails while any placeholder remains.
+2b. Numbers and figures, **one section at a time** (a vertical slice: `results/<section>.json`, figure, HTML, PDF), not all results first: the shape of a result depends on how it is shown. Order: section 1 and the skeleton (**done**: `jokes results jokes`, `jokes report`), then 3 (judges), then 2 (writers), then 4, 5 and 6.
 3. HTML skeleton, the build, the PDF; check pages by rendering them to images.
 4. The judge run on the friends' batches, then section 5.
 5. Personal summaries.
