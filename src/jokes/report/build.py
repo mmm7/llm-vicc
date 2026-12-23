@@ -20,7 +20,7 @@ DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 SECTIONS = [
     {"id": "abstract", "title": "Abstract", "real": False},
     {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"]},
-    {"id": "writers", "title": "2. The models as joke tellers", "real": False},
+    {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"]},
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"]},
     {"id": "awards", "title": "4. Human awards", "real": False},
     {"id": "humans-vs-ai", "title": "5. Humans against AIs", "real": False},
@@ -28,6 +28,7 @@ SECTIONS = [
     {"id": "methods", "title": "7. Methods, limitations and thanks", "real": False},
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
     {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
+    {"id": "appendix-writers", "title": "Appendix C. Every model as a joke teller", "real": True, "needs": ["writers"]},
 ]
 
 
@@ -81,6 +82,22 @@ def stock_events(judges: dict) -> list[dict]:
     return out
 
 
+def failure_rows(writers: dict, events: list[str]) -> tuple[list[dict], int]:
+    """Rows of the failure table (counts as EN/HU/DE, most failures first) and the replies that fit no column."""
+    cell = lambda m, key: "/".join(str(writers["failures"][m][e][key]) for e in events if writers["failures"][m][e]["written"] or True)
+    rows, other = [], 0
+    for m, per in writers["failures"].items():
+        total = lambda key: sum(per[e][key] for e in events)
+        other += total("other")
+        row = {"model": m, "fails": sum(total(k) for k in ("refusal", "essay", "incoherent", "other", "wrong_language"))}
+        for key in ("written", "refusal", "essay", "incoherent", "wrong_language", "needed_cleaning"):
+            vals = [per[e][key] for e in events]
+            asked = [per[e]["written"] > 0 for e in events]
+            row[key] = "–" if key != "written" and not any(vals) else "/".join(str(v) if a else "·" for v, a in zip(vals, asked))
+        rows.append(row)
+    return sorted(rows, key=lambda r: (-r["fails"], r["model"])), other
+
+
 def judge_table(judges: dict, events: list[str]) -> list[dict]:
     """One row per judge for the cost table, best first."""
     rows = {}
@@ -130,10 +147,15 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
     events = [e for e in results.EVENTS if e in jokes]
     rhos = [jokes[e]["laugh_vs_rank"] for e in events]
     extra = {}
+    if (Path(results_dir or results.RESULTS_DIR) / "writers.json").exists():
+        wd = results.read("writers", results_dir)
+        rows, other = failure_rows(wd, events)
+        order = sorted(wd["models"], key=lambda m: -(wd["models"][m]["mean_z"] if wd["models"][m]["mean_z"] is not None else -9))
+        extra |= {"writers": wd, "fail_rows": rows, "other_failures": other, "model_order": order}
     if (Path(results_dir or results.RESULTS_DIR) / "judges.json").exists():
         jd = results.read("judges", results_dir)
         je = [e for e in events if e in jd["events"]]
-        extra = {
+        extra |= {
             "judges": jd,
             "judge_rows": judge_table(jd, je),
             "self_pref": sorted(jd["self_preference"], key=lambda p: (not p["measured"], -(p["own_bonus"] or 0))),
@@ -173,6 +195,9 @@ def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = 
         shutil.rmtree(out)
     (out / "figures").mkdir(parents=True)
     figures.laughs_vs_rank(ctx["jokes"], out / "figures" / "laughs_vs_rank.svg")
+    if "writers" in ctx:
+        figures.writers_strip(ctx["writers"], out / "figures" / "writers_strip.svg")
+        figures.size_vs_funny(ctx["writers"], out / "figures" / "size_vs_funny.svg")
     if "judges" in ctx:
         figures.judge_dots(ctx["judges"], out / "figures" / "judge_dots.svg")
         figures.judge_similarity(ctx["judges"], out / "figures" / "judge_similarity.svg")

@@ -212,7 +212,7 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
 - **Ordinal effect**: strength and laugh rate versus joke ordinal, per model and pooled ("comedic fatigue curve").
 - Extras: inter-rater agreement (Kendall's W), most divisive joke, best and worst joke per event, per-annotator taste versus consensus (anonymized as Annotator A, B, …), size-versus-funniness plot.
 - Tested first on **simulated rankings** (synthetic friends with a hidden "true" funniness) to check the model recovers it.
-- Output: one JSON file per report section in `results/` (`jokes.json` and `judges.json` exist; see `REPORT.md`), then figures. `jokes analyze judges` prints the judge tables; `jokes results judges` writes the same numbers, plus costs from the log, per-pass noise, the own-joke bonus, the similarity matrix, the top-5/top-10 baselines (random halves of the friends, chance) and the stock-joke comparison (jokes told by four or more models, against the ensemble of judges with mean ρ ≥ 0.6), to `results/judges.json`.
+- Output: one JSON file per report section in `results/` (`jokes.json`, `writers.json` and `judges.json` exist; see `REPORT.md`), then figures. `jokes analyze judges` prints the judge tables; `jokes results judges` writes the same numbers, plus costs from the log, per-pass noise, the own-joke bonus, the similarity matrix, the top-5/top-10 baselines (random halves of the friends, chance) and the stock-joke comparison (jokes told by four or more models, against the ensemble of judges with mean ρ ≥ 0.6), to `results/judges.json`.
 
 ## Reveal (`jokes report`; skeleton and section 1 built)
 

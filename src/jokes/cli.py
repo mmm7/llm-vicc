@@ -707,6 +707,14 @@ def results_jokes(
     typer.echo(f"wrote {results.build_jokes(ratings)}")
 
 
+@results_app.command("writers")
+def results_writers() -> None:
+    """Section 2: how each model failed and how the friends ranked its jokes (needs results/jokes.json)."""
+    from jokes import results
+
+    typer.echo(f"wrote {results.build_writers()}")
+
+
 @results_app.command("judges")
 def results_judges(
     ratings: Annotated[Path | None, typer.Option(help="The friends' ratings CSV; default data/human_ratings.csv.")] = None,

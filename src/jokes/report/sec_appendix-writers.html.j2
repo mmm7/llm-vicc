@@ -1,0 +1,17 @@
+<h2 class="appendix" id="appendix-writers">Appendix C. Every model as a joke teller</h2>
+<p>Every model that wrote jokes, in each language it was asked, best first. “Jokes” is how many of its replies reached the friends; “distinct” is how many different jokes those were (a model can tell the same joke twice). “Average” is the mean standing of its jokes in the friends’ ranking, in standard deviations (0 is the middle of the language’s jokes), with the 90% range from resampling the model’s own jokes (shown from three jokes up). “Laughed” is the share of friends’ views of its jokes that ended in a laugh tick. “Top 10” and “bottom 10” count its jokes among the language’s ten best and ten worst. “Stock” counts jokes that four or more models told independently.</p>
+
+{% for ev in events %}
+<h3 class="l-{{ ev[-2:] }}">{{ writers.leaderboard[ev]|length }} models in {{ jokes[ev].language }}</h3>
+<table class="compact wide">
+<tr><th>Model</th><th class="n">Jokes</th><th class="n">Distinct</th><th class="n">Average</th><th class="n">90% range</th><th class="n">Laughed</th><th class="n">Top 10</th><th class="n">Bottom 10</th><th class="n">Stock</th></tr>
+{% for r in writers.leaderboard[ev] %}<tr><td>{{ r.model }}</td><td class="n">{{ r.jokes }}</td><td class="n">{{ r.distinct }}</td><td class="n"><b>{{ "%+.2f"|format(r.mean_z) }}</b></td><td class="n nowrap">{% if r.lo is not none %}{{ "%+.2f"|format(r.lo) }} … {{ "%+.2f"|format(r.hi) }}{% else %}–{% endif %}</td><td class="n">{{ r.laughed }} of {{ r.shown }}</td><td class="n">{{ r.in_top10 }}</td><td class="n">{{ r.in_bottom10 }}</td><td class="n">{{ r.stock }}</td></tr>
+{% endfor %}</table>
+{% endfor %}
+
+<h3>What each model is, over all languages</h3>
+<table class="compact wide">
+<tr><th>Model</th><th class="n">Parameters (billions)</th><th>Thinks first</th><th class="n">Output tokens per reply</th><th class="n">Seconds per reply</th><th class="n">Jokes rated</th><th class="n">Average standing</th></tr>
+{% for m in model_order %}{% set v = writers.models[m] %}<tr><td>{{ m }}</td><td class="n">{{ "%g"|format(v.size_b) if v.size_b else "–" }}</td><td>{{ "yes" if v.thinks else "no" }}</td><td class="n">{{ "%.0f"|format(v.tokens_per_reply) }}</td><td class="n">{{ v.seconds_per_reply }}</td><td class="n">{{ v.jokes }}</td><td class="n"><b>{{ "%+.2f"|format(v.mean_z) if v.mean_z is not none else "–" }}</b></td></tr>
+{% endfor %}</table>
+<p class="aside">Parameters are the number in the model’s name (an approximation: some of these models are mixtures of experts, and a few names carry no size). “Thinks first” means the model wrote out its reasoning before answering. Replies are all the replies asked of the model in the three languages; seconds are the time on the home server, one request at a time.</p>

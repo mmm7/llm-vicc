@@ -1,0 +1,29 @@
+<h2 id="writers">2. The models as joke tellers</h2>
+
+<p>Every model was asked, in each language, for a joke and then for “one more”, until it had told five (English and Hungarian) or three (German). The friends never saw which model wrote what. Here is what went wrong before a joke reached them, and how the jokes that did fare.</p>
+
+<h3>How the models failed</h3>
+<table class="compact">
+<tr><th>Model</th><th class="n">Written</th><th class="n">Refused</th><th class="n">Essay or long story</th><th class="n">Incoherent or nonsense</th><th class="n">Wrong language</th><th class="n">Needed cleaning</th></tr>
+{% for r in fail_rows %}<tr><td>{{ r.model }}</td><td class="n">{{ r.written }}</td><td class="n">{{ r.refusal }}</td><td class="n">{{ r.essay }}</td><td class="n">{{ r.incoherent }}</td><td class="n">{{ r.wrong_language }}</td><td class="n">{{ r.needed_cleaning }}</td></tr>
+{% endfor %}</table>
+<p class="aside">Counts are English / Hungarian / German; a dash is none, and a dot means the model was not asked in that language (German was asked of eight models only). The replies were sorted by hand when the pool was made: a refusal is “I can’t help with that”; an essay or long story is not a joke; incoherent or nonsense speaks for itself; a wrong-language reply came in another language than the one asked for. {% if other_failures %}{{ other_failures }} reply in these languages was left out for another reason (a number puzzle) and is in no column. {% endif %}“Needed cleaning” counts replies with something to strip, such as “Sure! Here’s one:” or an explanation of the joke: a habit, not a failure, and not counted as one.</p>
+
+<figure>
+  <img src="figures/writers_strip.svg" alt="For each language, every model's jokes as dots with the model's average marked">
+  <figcaption><b>Figure 5.</b> Every joke is a dot, placed by how the friends ranked it among all the jokes of its language (0 is the middle; each step is one standard deviation of the ranking). The bar is the model’s average, and the number in brackets is how many of its jokes reached the friends. Models wrote only three to five jokes per language, so one joke can move a bar a long way: read the spread, not the order.</figcaption>
+</figure>
+
+<h3>Does one model stand apart?</h3>
+<p>The model with the best average in each language, and whether that is more than luck. Because the best model is picked after the fact, the odds are given for the best of all the models, not for one named in advance.</p>
+{% for ev, s in writers.standouts.items() %}{% set pct = 100 * s.chance_any_model %}
+<p><b>{{ jokes[ev].language }}.</b> {{ s.model }}’s {{ s.jokes }} jokes hold places {{ s.ranks[:-1]|join(", ") }} and {{ s.ranks[-1] }} of {{ s.of }}; {{ s.top5 }} of the language’s best five are its. {% if s.chance_any_model < 0.01 %}The best of {{ s.models }} models would look this good by luck {{ "under 0.1" if pct < 0.1 else "%.1f"|format(pct) }}% of the time: it stands apart, {{ "%.1f"|format(s.margin) }} standard deviations ahead of the runner-up, {{ s.runner_up }}. {% if s.length_leader > 2 * s.length_others %}Its jokes are long (a median of {{ "%.0f"|format(s.length_leader) }} characters against {{ "%.0f"|format(s.length_others) }}), but length does not explain it: across all jokes length and standing are only weakly related ({{ "%+.2f"|format(s.length_rho_all) }}), and the five longest jokes of the other models rank {{ s.longest_others_ranks[:-1]|join(", ") }} and {{ s.longest_others_ranks[-1] }}.{% endif %}{% else %}That is not unusual: {{ "%.0f"|format(pct) }}% of the time the best of {{ s.models }} models would look this good by luck, so no model stands apart.{% endif %}</p>
+{% endfor %}
+
+<h3>Size, thinking, and the fifth joke</h3>
+<figure>
+  <img src="figures/size_vs_funny.svg" alt="Model size against the average standing of its jokes">
+  <figcaption><b>Figure 6.</b> Model size against the average standing of its jokes over all languages. {% if writers.size.rho is not none %}Rank correlation between size and standing: {{ "%.2f"|format(writers.size.rho) }} over {{ writers.size.models }} models. {% endif %}{% if writers.thinking.thinks_mean_z is not none and writers.thinking.plain_mean_z is not none %}The {{ writers.thinking.thinks }} models that think first average {{ "%+.2f"|format(writers.thinking.thinks_mean_z) }}; the {{ writers.thinking.plain }} that answer straight away average {{ "%+.2f"|format(writers.thinking.plain_mean_z) }}.{% endif %}</figcaption>
+</figure>
+
+{% if writers.fatigue.all %}{% set fa = writers.fatigue.all %}<p><b>Does a model run out of jokes?</b> Comparing each model’s first, second, … fifth joke (after taking out that model’s own average), later jokes rank {{ "lower" if fa.rho < 0 else "higher" }} (rank correlation {{ "%+.2f"|format(fa.rho) }} over {{ fa.observations }} jokes). Shuffling the order of each model’s jokes gives a correlation at least that large {{ "%.0f"|format(100 * fa.chance) }}% of the time, so {% if fa.chance > 0.05 %}this is within what chance produces: no evidence of fatigue{% else %}chance is an unlikely explanation{% endif %}.</p>{% endif %}

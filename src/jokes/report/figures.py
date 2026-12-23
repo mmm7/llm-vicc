@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -170,6 +171,78 @@ def stock_slope(stock: dict, event: str, language: str, path: Path, label_top: i
     ax.grid(False)
     for s in ax.spines.values():
         s.set_visible(False)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+def writers_strip(writers: dict, path: Path) -> Path:
+    """Every joke of every model as a dot (its place among the language's jokes); the bar is the model's average."""
+    events = [e for e in COLOURS if e in writers["leaderboard"]]
+    rows = max(len(writers["leaderboard"][e]) for e in events)
+    fig, axes = plt.subplots(1, len(events), figsize=(10.4, 0.27 * rows + 1.5), squeeze=False)
+    for ax, ev in zip(axes[0], events):
+        board = writers["leaderboard"][ev]
+        ys = list(range(len(board)))[::-1]
+        ax.axvline(0, color="#999999", lw=1, zorder=1)
+        for y, r in zip(ys, board):
+            zs = r["z"]
+            offs = [(k - (len(zs) - 1) / 2) * 0.11 for k in range(len(zs))]
+            ax.scatter(zs, [y + o for o in offs], s=26, color=COLOURS[ev], alpha=.7, edgecolor="white", linewidth=.5, zorder=2)
+            ax.plot([r["mean_z"]] * 2, [y - 0.38, y + 0.38], color=INK, lw=2.2, solid_capstyle="butt", zorder=3)
+        ax.set_yticks(ys, [f'{r["model"]} ({r["jokes"]})' for r in board], fontsize=8.8)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="y", visible=False)
+        ax.set_ylim(-0.7, len(board) - 0.3)
+        ax.set_title(writers_title(ev, writers), loc="left", fontsize=10, color=INK)
+        ax.set_xlabel("← worse    better →", fontsize=8.5)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+def writers_title(ev: str, writers: dict) -> str:
+    return {"xmas-en": "English", "xmas-hu": "Hungarian", "xmas-de": "German"}.get(ev, ev)
+
+
+def size_vs_funny(writers: dict, path: Path) -> Path:
+    """Model size against the average standing of its jokes; filled dots are models that think before answering."""
+    fig, ax = plt.subplots(figsize=(7.4, 4.6))
+    pts = [(m, v) for m, v in writers["models"].items() if v["size_b"] and v["mean_z"] is not None]
+    for m, v in pts:
+        ax.scatter([v["size_b"]], [v["mean_z"]], s=48, facecolor=INK if v["thinks"] else "white", edgecolor=INK, linewidth=1.3, zorder=3)
+    ax.axhline(0, color="#999999", lw=1, zorder=1)
+    ax.set_xscale("log")
+    ax.set_xticks([3, 5, 10, 20, 35], ["3", "5", "10", "20", "35"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    taken = [ax.transData.transform((v["size_b"], v["mean_z"])) for _, v in pts]  # the dots themselves are in the way too
+    boxes = [(x - 6, y - 6, x + 6, y + 6) for x, y in taken]
+    overlaps = lambda a, b: not (a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1])
+    for m, v in sorted(pts, key=lambda p: (-p[1]["mean_z"], p[1]["size_b"])):
+        for dx, dy, ha in [(7, 3, "left"), (7, -11, "left"), (-7, 3, "right"), (-7, -11, "right"), (7, 15, "left"), (-7, 15, "right"),
+                           (7, -25, "left"), (-7, -25, "right"), (7, 27, "left"), (-7, 27, "right")]:
+            t = ax.annotate(m, (v["size_b"], v["mean_z"]), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=7.6, color="#444444")
+            bb = t.get_window_extent(renderer)
+            box = (bb.x0, bb.y0, bb.x1, bb.y1)
+            if not any(overlaps(box, o) for o in boxes):
+                boxes.append(box)
+                break
+            t.remove()
+        else:  # nowhere free: take the first position anyway
+            t = ax.annotate(m, (v["size_b"], v["mean_z"]), xytext=(7, 3), textcoords="offset points", fontsize=7.6, color="#444444")
+            bb = t.get_window_extent(renderer)
+            boxes.append((bb.x0, bb.y0, bb.x1, bb.y1))
+    ax.set_xlabel("Parameters, billions (from the model's name, log scale)")
+    ax.set_ylabel("Average standing of its jokes (z-score)")
+    ax.legend(handles=[plt.Line2D([], [], marker="o", ls="", markerfacecolor=INK, markeredgecolor=INK, label="thinks before answering"),
+                       plt.Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor=INK, label="answers straight away")],
+              loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=9)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, format="svg", bbox_inches="tight")

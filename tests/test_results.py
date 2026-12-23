@@ -119,7 +119,7 @@ def test_every_section_is_in_the_contents_and_has_its_anchor(tmp_path):
     for s in build.SECTIONS:
         assert f'href="#{s["id"]}"' in nav and f'id="{s["id"]}"' in html, s["id"]
         assert html.count(f'id="{s["id"]}"') == 1
-    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 8
+    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 9
 
 
 def test_a_final_build_refuses_placeholders(tmp_path):
@@ -215,3 +215,73 @@ def test_top_baselines_and_stock_jokes(tmp_path):
     html = (out / "index.html").read_text(encoding="utf-8")
     assert (out / "figures" / "stock_en.svg").exists() and "Figure 4" in html and "Friends vs friends" in html
     assert "two random halves of the friends share 5.0" in html  # the appendix gives the baseline too
+
+
+def writers_world(tmp_path):
+    """A catalog and a generation log for six models, one of which refused, wrote an essay and answered in the wrong language."""
+    import sqlite3
+
+    db = tmp_path / "jokes.db"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE generations (key TEXT, event TEXT, rate_event TEXT, model TEXT, raw TEXT, cleaned TEXT, excluded INT, exclude_reason TEXT, joke_id INT)")
+    rows = [(f"e/m{i}/0#1", "xmas-en", "xmas-en", f"m{i}", "A joke", "A joke", 0, None, i) for i in range(6)]
+    rows[1] = rows[1][:4] + ("Sure! A joke", "A joke") + rows[1][6:]  # needed cleaning
+    rows += [("e/m1/0#2", "xmas-en", "xmas-en", "m1", "no", "no", 1, "refusal", None),
+             ("e/m1/0#3", "xmas-en", "xmas-en", "m1", "long", "long", 1, "long story, not a joke", None),
+             ("e/m2/0#2", "xmas-en", "xmas-hu", "m2", "Egy vicc", "Egy vicc", 0, None, 99)]
+    c.executemany("INSERT INTO generations VALUES (?,?,?,?,?,?,?,?,?)", rows)
+    c.commit()
+    log = tmp_path / "generations.jsonl"
+    log.write_text("\n".join(json.dumps({"conversation": f"e/m{i}/0", "ordinal": "1", "model": f"m{i}", "event": "xmas-en",
+                                         "reasoning": "hmm" if i == 0 else "", "usage": {"completion_tokens": 10 * (i + 1)}, "latency_s": 2})
+                             for i in range(6)), encoding="utf-8")
+    return db, log
+
+
+def test_classify_exclusions_and_sizes():
+    assert [results.classify_exclusion(r) for r in ("refusal", "essay, not a joke", "long story, not a joke", "incoherent, not a joke",
+                                                    "nonsense, not a joke", "number puzzle, not a joke", None)] == \
+        ["refusal", "essay", "essay", "incoherent", "incoherent", "other", "other"]
+    assert [results.size_from_name(m) for m in ("qwen3.8-27B", "command-r7b", "olmo-3.1-32b", "llama3.1-8b", "deepseek-r1-32b", "m0")] == \
+        [27.0, 7.0, 32.0, 8.0, 32.0, None]
+
+
+def test_writers_section_counts_failures_and_ranks_the_jokes_of_each_model(tmp_path):
+    d = design()
+    jokes = results.jokes_section(d, more_friends(), events=("xmas-en",))
+    db, log = writers_world(tmp_path)
+    w = results.writers_section(d, jokes, db, log, events=("xmas-en",), draws=50)
+    f = w["failures"]
+    assert f["m1"]["xmas-en"] == {"written": 3, "refusal": 1, "essay": 1, "incoherent": 0, "other": 0, "wrong_language": 0, "needed_cleaning": 1}
+    assert f["m2"]["xmas-en"]["wrong_language"] == 1 and f["m0"]["xmas-en"]["written"] == 1
+    assert w["wrong_language"] == [["m2", "xmas-en", "xmas-hu"]] or w["wrong_language"] == [("m2", "xmas-en", "xmas-hu")]
+    board = w["leaderboard"]["xmas-en"]
+    assert [r["model"] for r in board] == [f"m{i}" for i in range(6)]  # the friends ranked m0's joke best, m5's worst
+    assert board[0]["mean_z"] > 0 > board[-1]["mean_z"] and board[0]["laugh_rate"] == 1.0 and board[0]["in_top10"] == 1
+    assert w["models"]["m0"]["thinks"] and not w["models"]["m1"]["thinks"] and w["models"]["m3"]["tokens_per_reply"] == 40
+    assert w["fatigue"] == {} and w["size"]["models"] == 0  # too little to say anything
+    s = w["standouts"]["xmas-en"]
+    assert (s["model"], s["jokes"], s["ranks"], s["of"], s["top5"]) == ("m0", 1, [1], 6, 1)
+    assert s["top5_chance"] == pytest.approx(5 / 6, abs=1e-3) and s["chance_any_model"] == 1.0  # one joke in the top five proves nothing
+    assert not any(r["model"] == "m2" and r["jokes"] == 2 for r in board)  # the wrong-language reply is not rated here
+
+
+def test_the_writers_section_appears_with_its_results(tmp_path):
+    d = design()
+    jokes = results.jokes_section(d, more_friends(), events=("xmas-en",))
+    db, log = writers_world(tmp_path)
+    w = results.writers_section(d, jokes, db, log, events=("xmas-en",), draws=50)
+    w["size"] = {"rho": -0.1, "models": 3}  # the figures want a size, which the toy model names do not carry
+    w["models"]["m0"]["size_b"] = 7.0
+    results.write("jokes", jokes, [], tmp_path / "res")
+    results.write("writers", w, [], tmp_path / "res")
+    w["thinking"] = {"thinks": 1, "plain": 5, "thinks_mean_z": 0.1, "plain_mean_z": -0.1}
+    w["fatigue"] = {"all": {"rho": -0.1, "chance": 0.3, "observations": 20, "by_ordinal": []}, "xmas-en": {"rho": -0.1, "chance": 0.3, "observations": 20, "by_ordinal": []}}
+    results.write("writers", w, [], tmp_path / "res")
+    out = build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert "writers" not in build.placeholders(tmp_path / "res") and "How the models failed" in html and "Figure 6" in html
+    assert "Appendix C" in html and "m3" in html.split('id="appendix-writers"')[1]
+    assert (out / "figures" / "writers_strip.svg").exists() and (out / "figures" / "size_vs_funny.svg").exists()
+    assert "1 reply in these languages" not in html  # nothing fell outside the columns here
+    assert "Does one model stand apart?" in html and "so no model stands apart" in html  # six jokes cannot show a standout

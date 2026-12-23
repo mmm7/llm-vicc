@@ -352,3 +352,209 @@ def add_derived(out: dict, design: dict, source, rounds: int = 300) -> dict:
         data["top_baseline"] = top_baseline(human, list(design[ev]["jokes"]), rounds)
     out["stock"] = stock_jokes(design, out["events"])
     return out
+
+
+# ---- section 2: the models as joke tellers ---------------------------------------------------------------
+
+GENERATIONS_LOG = DATA_DIR / "generations.jsonl"
+CATALOG = DATA_DIR / "jokes.db"
+FAILURES = ("refusal", "essay", "incoherent", "other")
+
+
+def classify_exclusion(reason: str | None) -> str:
+    """The hand-written reason for leaving a reply out of the pool, as one of the report's columns."""
+    r = (reason or "").lower()
+    if r.startswith("refusal"):
+        return "refusal"
+    if "essay" in r or "story" in r:
+        return "essay"
+    if "incoherent" in r or "nonsense" in r:
+        return "incoherent"
+    return "other"  # a number puzzle, a bare "not a joke"
+
+
+def size_from_name(model: str) -> float | None:
+    """The parameter count in billions, as the model's name states it (command-r7b: 7, olmo-3.1-32b: 32)."""
+    import re
+
+    found = re.findall(r"(\d+(?:\.\d+)?)[bB](?![a-zA-Z])", model)
+    return float(found[-1]) if found else None
+
+
+def _interval(values: list[float], draws: int, rng: random.Random) -> tuple[float | None, float | None]:
+    if len(values) < 3:
+        return None, None
+    means = [statistics.fmean(rng.choices(values, k=len(values))) for _ in range(draws)]
+    return analyze._pct(means, 0.05), analyze._pct(means, 0.95)
+
+
+def writers_section(design: dict, jokes_data: dict, catalog_path: Path | None = None, log_path: Path | None = None,
+                    events=EVENTS, draws: int = 2000, seed: int = 1) -> dict:
+    """What each model did: how it failed, and how the friends ranked the jokes it told."""
+    import sqlite3
+
+    catalog = sqlite3.connect(f"{Path(catalog_path or CATALOG).resolve().as_uri()}?mode=ro", uri=True)
+    catalog.row_factory = sqlite3.Row
+    marks = ",".join("?" * len(events))
+    gens = catalog.execute(
+        f"SELECT key, event, rate_event, model, raw, cleaned, excluded, exclude_reason, joke_id FROM generations WHERE event IN ({marks})",
+        events).fetchall()
+    log = {}
+    for line in Path(log_path or GENERATIONS_LOG).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            log[f'{r["conversation"]}#{r["ordinal"]}'] = r
+    models = sorted({g["model"] for g in gens})
+    rng = random.Random(seed)
+
+    # failures, by the language the model was asked in
+    failures = {m: {ev: dict.fromkeys(("written", *FAILURES, "wrong_language", "needed_cleaning"), 0) for ev in events} for m in models}
+    for g in gens:
+        f = failures[g["model"]][g["event"]]
+        f["written"] += 1
+        f["needed_cleaning"] += g["raw"].strip() != g["cleaned"].strip()
+        if g["excluded"]:
+            f[classify_exclusion(g["exclude_reason"])] += 1
+        if g["rate_event"] != g["event"]:
+            f["wrong_language"] += 1
+
+    # how the friends ranked each joke, as a z-score of the log-strength inside its language
+    zs, info, tops = {}, {}, {}
+    for ev in events:
+        rows = jokes_data[ev]["ranking"]
+        zs[ev] = _z({r["key"]: r["strength"] for r in rows}, [r["key"] for r in rows])
+        info[ev] = {r["key"]: r for r in rows}
+        tops[ev] = (set(jokes_data[ev]["top"]), set(jokes_data[ev]["bottom"]))
+    index = {ev: analyze.key_index(design[ev]) for ev in events}
+
+    by_model: dict[str, dict[str, list[dict]]] = {m: {ev: [] for ev in events} for m in models}
+    for g in gens:
+        ev = g["rate_event"]
+        if g["excluded"] or ev not in events or g["key"] not in index[ev]:
+            continue
+        k = index[ev][g["key"]]
+        by_model[g["model"]][ev].append({"key": k, "ordinal": int(g["key"].split("#")[1]), "z": zs[ev][k], "row": info[ev][k]})
+
+    leaderboard: dict[str, list[dict]] = {}
+    for ev in events:
+        rows = []
+        for m in models:
+            items = by_model[m][ev]
+            if not items:
+                continue
+            z = [i["z"] for i in items]
+            lo, hi = _interval(z, draws, rng)
+            laughed = sum(i["row"]["laughed"] for i in items)
+            shown = sum(i["row"]["shown"] for i in items)
+            top, bottom = tops[ev]
+            rows.append({
+                "model": m, "jokes": len(items), "distinct": len({i["key"] for i in items}), "mean_z": _num(statistics.fmean(z), 3),
+                "lo": _num(lo, 3), "hi": _num(hi, 3), "z": sorted(_num(v, 3) for v in z), "laughed": laughed, "shown": shown,
+                "laugh_rate": _num(laughed / shown, 3) if shown else None,
+                "in_top10": sum(i["key"] in top for i in items), "in_bottom10": sum(i["key"] in bottom for i in items),
+                "stock": sum(len(i["row"]["writers"]) >= STOCK_MODELS for i in items),
+            })
+        leaderboard[ev] = sorted(rows, key=lambda r: -r["mean_z"])
+
+    # per model, over all languages
+    meta = {}
+    for m in models:
+        recs = [r for k, r in log.items() if r["model"] == m and r["event"] in events]
+        usage = [r.get("usage") or {} for r in recs]
+        pooled = [i["z"] for ev in events for i in by_model[m][ev]]
+        meta[m] = {
+            "size_b": size_from_name(m),
+            "thinks": sum(bool(r.get("reasoning")) for r in recs) > len(recs) / 2,
+            "tokens_per_reply": _num(statistics.fmean(u.get("completion_tokens") or 0 for u in usage), 0),
+            "seconds_per_reply": _num(statistics.fmean(float(r.get("latency_s") or 0) for r in recs), 1),
+            "jokes": len(pooled), "mean_z": _num(statistics.fmean(pooled), 3) if pooled else None,
+        }
+
+    sized = [(meta[m]["size_b"], meta[m]["mean_z"], m) for m in models if meta[m]["size_b"] and meta[m]["mean_z"] is not None]
+    think = [m for m in models if meta[m]["thinks"] and meta[m]["mean_z"] is not None]
+    plain = [m for m in models if not meta[m]["thinks"] and meta[m]["mean_z"] is not None]
+    mean_of = lambda ms: _num(statistics.fmean(meta[m]["mean_z"] for m in ms), 3) if ms else None
+
+    # comedic fatigue: does a model's fifth joke rank lower than its first? (each model's own mean removed first)
+    fatigue = {}
+    for scope, evs in (("all", events), *((ev, (ev,)) for ev in events)):
+        obs = []
+        for m in models:
+            for ev in evs:
+                items = by_model[m][ev]
+                if len(items) >= 3:
+                    mean = statistics.fmean(i["z"] for i in items)
+                    obs += [(m, ev, i["ordinal"], i["z"] - mean) for i in items]
+        if len(obs) < 10:
+            continue
+        slope = lambda pairs: analyze.spearman([o for o, _ in pairs], [z for _, z in pairs])
+        actual = slope([(o[2], o[3]) for o in obs])
+        groups: dict[tuple, list[int]] = {}
+        for idx, o in enumerate(obs):
+            groups.setdefault((o[0], o[1]), []).append(idx)
+        hits = 0
+        for _ in range(draws):
+            ords = [o[2] for o in obs]
+            for idxs in groups.values():  # shuffle the ordinals inside each model and language
+                shuffled = [ords[i] for i in idxs]
+                rng.shuffle(shuffled)
+                for i, v in zip(idxs, shuffled):
+                    ords[i] = v
+            hits += abs(slope([(ords[i], obs[i][3]) for i in range(len(obs))])) >= abs(actual)
+        by_ord = {}
+        for o in obs:
+            by_ord.setdefault(o[2], []).append(o[3])
+        fatigue[scope] = {"rho": _num(actual, 3), "chance": _num((hits + 1) / (draws + 1), 4), "observations": len(obs),
+                          "by_ordinal": [{"ordinal": k, "mean": _num(statistics.fmean(v), 3), "n": len(v)} for k, v in sorted(by_ord.items())]}
+
+    standouts = {}
+    for ev in events:
+        s = standout(ev, leaderboard[ev], by_model, info[ev], zs[ev])
+        if s:
+            standouts[ev] = s
+
+    return {
+        "failures": failures, "leaderboard": leaderboard, "models": meta, "standouts": standouts,
+        "size": {"rho": _num(analyze.spearman([s for s, _, _ in sized], [z for _, z, _ in sized]), 3) if len(sized) >= 3 else None, "models": len(sized)},
+        "thinking": {"thinks": len(think), "plain": len(plain), "thinks_mean_z": mean_of(think), "plain_mean_z": mean_of(plain)},
+        "fatigue": fatigue,
+        "wrong_language": sorted({(g["model"], g["event"], g["rate_event"]) for g in gens if g["rate_event"] != g["event"]}),
+    }
+
+
+def standout(event: str, board: list[dict], by_model: dict, info: dict, z: dict) -> dict | None:
+    """Does the best model of a language stand apart, or is it simply first among equals?
+
+    The model with the best average: where do its distinct jokes rank, how likely is it that so many of a random model's jokes
+    land in the top five (hypergeometric), and how likely is it that the best of all the models does (that times the number of
+    models, because the leader was picked after the fact). Length is checked as a possible explanation.
+    """
+    if len(board) < 2:
+        return None
+    leader = board[0]["model"]
+    keys = sorted({i["key"] for i in by_model[leader][event]}, key=lambda k: info[k]["rank"])
+    n, k = len(info), len(keys)
+    ranks = [info[x]["rank"] for x in keys]
+    hits = sum(r <= 5 for r in ranks)
+    chance = sum(math.comb(5, i) * math.comb(n - 5, k - i) for i in range(hits, min(k, 5) + 1)) / math.comb(n, k)
+    others = [x for x in info if x not in set(keys)]
+    length = {x: len(info[x]["text"]) for x in info}
+    longest = sorted(others, key=lambda x: -length[x])[:5]
+    return {
+        "model": leader, "jokes": k, "of": n, "ranks": ranks, "top5": hits, "top5_chance": _num(chance, 5),
+        "chance_any_model": _num(min(1.0, chance * len(board)), 5), "models": len(board),
+        "margin": _num(board[0]["mean_z"] - board[1]["mean_z"], 2), "runner_up": board[1]["model"],
+        "length_leader": statistics.median(length[x] for x in keys), "length_others": statistics.median(length[x] for x in others),
+        "length_rho_all": _num(analyze.spearman([length[x] for x in info], [z[x] for x in info]), 2),
+        "length_rho_others": _num(analyze.spearman([length[x] for x in others], [z[x] for x in others]), 2),
+        "longest_others_ranks": sorted(info[x]["rank"] for x in longest),
+        "best_other_rank": min(info[x]["rank"] for x in others),
+    }
+
+
+def build_writers(results_dir: Path | None = None) -> Path:
+    design = judge.load_design()
+    jokes_data = read("jokes", results_dir)
+    out = writers_section(design, jokes_data)
+    return write("writers", out, [RESULTS_DIR / "jokes.json" if results_dir is None else Path(results_dir) / "jokes.json",
+                                  judge.DESIGN_PATH, CATALOG, GENERATIONS_LOG], results_dir)
