@@ -215,9 +215,7 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
 
 ## Reveal (`jokes report`; not built yet)
 
-- `report/paper.typ`: two-column mock journal paper: title, fictional institute, abstract, methods (prompts, hardware, Plackett-Luce, "IRB approval pending"), results with tables and figures, discussion, limitations, acknowledgements to the "annotators", references.
-- Tables and figures are filled in automatically from `results.json`. The prose is drafted with Claude at reveal time from the actual results, then compiled with `typst compile` to `out/paper.pdf`.
-- In English; other jokes are quoted in the original with deadpan translations.
+See `REPORT.md`: a public web report and PDF built from one HTML source (replacing the earlier idea of a separate Typst paper), with the structure, the awards, the personal summary pages, the data work and the pre-publication audit.
 
 ## Build order and status
 
