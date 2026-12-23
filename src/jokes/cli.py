@@ -691,3 +691,28 @@ def export_ratings(
     rating.write_public_csv(rows, out)
     friends_n = len({(r["event"], r["alias"]) for r in rows})
     typer.echo(f"{len(rows)} ranked jokes from {friends_n} friends in {', '.join(events)} → {out}")
+
+
+results_app = typer.Typer(no_args_is_help=True, help="Compute the numbers of a report section into results/.")
+app.add_typer(results_app, name="results")
+
+
+@results_app.command("jokes")
+def results_jokes(
+    ratings: Annotated[Path | None, typer.Option(help="The friends' ratings CSV; default data/human_ratings.csv.")] = None,
+) -> None:
+    """Section 1: the golden ranking and the headline jokes, from the public CSV (no private data)."""
+    from jokes import results
+
+    typer.echo(f"wrote {results.build_jokes(ratings)}")
+
+
+@app.command("report")
+def report_cmd(
+    out: Annotated[Path | None, typer.Option(help="Output folder; default build/report.")] = None,
+    pdf: Annotated[bool, typer.Option("--pdf/--no-pdf", help="Also write report.pdf.")] = True,
+) -> None:
+    """Build the report (HTML, figures, PDF) from the files in results/. Computes nothing."""
+    from jokes.report import build
+
+    typer.echo(f"built {build.build(out, pdf=pdf)}")

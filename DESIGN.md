@@ -39,6 +39,7 @@ The web app runs behind the user's existing public reverse proxy (the server is 
 - `data/annotations.json` (tracked): all manual decisions: exclusions with reasons, text edits, `rate_event` moves, merge groups. Keyed by the stable generation key (`<conversation>#<ordinal>`), never by a database id. Sorted keys keep git diffs readable.
 - `data/jokes.db` (SQLite, tracked): the **catalog**, tables `generations` and `jokes`. Rebuilt from the log + annotations; nothing is stored only here. Ids are reproducible: generation id = line number in the log; joke id = lowest generation id among its members, so a change only affects the jokes it touches.
 - `data/friends.json` (**git-ignored**, never committed: the tokens are credentials; keep a private copy): who may rate, as `{"<alias>": {"<event>": "<token>"}}`: one random token per friend per event. **Aliases are animals** (Otter, Badger, …), never real names, and no email addresses are stored; the who-is-who lives in the git-ignored `data/people.csv` (`jokes friends import` fills `friends.json` from it), and each friend gets their links by hand. Because neither file is ever committed, the repo can be published after the reveal as it is.
+- `results/*.json` (**tracked**): the numbers of each report section, with a header naming the inputs; `build/` (git-ignored): the built report.
 - `data/rating.db` (SQLite, **git-ignored**; backups are not built yet): the **rating data**: batches, rankings, laugh flags, and a `friends` table that is a copy of `friends.json` (loaded by `jokes friends sync`, because the web app needs fast token lookups). Rankings refer to a friend by alias. `jokes export-ratings` writes `data/human_ratings.csv` from it (**tracked, public**): one row per ranked joke with the alias, batch number, position, joke keys, rank, laugh flag and how many seconds the batch took, for English, Hungarian and German; no tokens, no clock times, no friend who never submitted. `jokes analyze` reads it when `rating.db` is absent. Rankings cannot be rebuilt, so they get backups, and every submission is also appended to a git-ignored `data/ratings.jsonl`. They stay out of git because the file changes on every submission and "which alias ranked what" should stay between the admin and the friend. It refers to joke ids from the catalog, and the two files can be queried together with SQLite `ATTACH`.
 - **The catalog must be frozen when rating opens**: rated jokes may not be renumbered or deleted. Joke ids can still change if a joke is merged or loses its lowest member, so `rating.db` also stores, per assigned joke, the key of the wording shown, the keys of all its generations and the exact text shown. A rating follows the shown key to today's joke, or another member if that one was excluded.
 
@@ -211,9 +212,11 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
 - **Ordinal effect**: strength and laugh rate versus joke ordinal, per model and pooled ("comedic fatigue curve").
 - Extras: inter-rater agreement (Kendall's W), most divisive joke, best and worst joke per event, per-annotator taste versus consensus (anonymized as Annotator A, B, …), size-versus-funniness plot.
 - Tested first on **simulated rankings** (synthetic friends with a hidden "true" funniness) to check the model recovers it.
-- Output: `out/results.json` and figures.
+- Output: one JSON file per report section in `results/` (`jokes.json` exists; see `REPORT.md`), then figures. `jokes analyze judges` prints the judge tables; its numbers are to be written to `results/judges.json`.
 
-## Reveal (`jokes report`; not built yet)
+## Reveal (`jokes report`; skeleton and section 1 built)
+
+Code: `src/jokes/results.py` computes a section into `results/<section>.json` (`jokes results jokes`, from the public ratings CSV); `src/jokes/report/` renders the files: figures (matplotlib, SVG), a Jinja HTML template and a print stylesheet, then a PDF with WeasyPrint (`jokes report`, into `build/report/`, git-ignored). The report build computes nothing, so a section can be recomputed without touching the others. Build order is one section at a time, end to end; so far only the headline section (the jokes themselves) exists.
 
 See `REPORT.md`: a public web report and PDF built from one HTML source (replacing the earlier idea of a separate Typst paper), with the structure, the awards, the personal summary pages, the data work and the pre-publication audit.
 
@@ -240,7 +243,7 @@ Work happens interactively, in small steps, stopping after each for review.
    - 5d: deployment — files done, not yet tried on the VM (see README, "Deployment")
 6. **Rating period** (friends rate, event phase `rating`, then `closed`)
 7. **Analysis**: simulated rankings first, then the real ones
-8. **The paper**: Typst template, then the final PDF at reveal time
+8. **The report**: HTML plus a WeasyPrint PDF (replaces the Typst idea), built section by section from `results/*.json`; section 1 and the skeleton are done, see `REPORT.md`
 
 ## Verification
 

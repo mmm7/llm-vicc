@@ -200,6 +200,23 @@ git add data/judgments.jsonl && git commit -m "More judgments" && git push -u or
 
 Back on the main machine: `git fetch && git merge --ff-only origin/judge-remote`. It only works if nobody appends to `data/judgments.jsonl` on the main machine meanwhile, so don't run judges on both at once. The queue resumes from the log, stops with `kill $(cat data/judge_queue.pid)` or `touch data/judge_queue.stop` (after the current model), and gives up on a model after six failed tries.
 
+### The report
+
+The public report (a web page and a PDF from one HTML source) is built from small result files, one per section. The plan is in `REPORT.md`.
+
+```sh
+uv run jokes export-ratings        # data/rating.db -> data/human_ratings.csv (aliases only, no tokens, no clock times; committed)
+uv run jokes results jokes         # section 1: golden ranking, top and bottom lists -> results/jokes.json (reads the public CSV only)
+uv run jokes report                # results/*.json -> build/report/ (index.html, figures/, report.css, report.pdf); computes nothing
+uv run jokes report --no-pdf       # the same without the PDF
+```
+
+- `results/<section>.json` files start with a `meta` header (the section, the date, and a short hash of each input file), so a stale file can be spotted. They hold aliases and counts only and are committed. Sections so far: `jokes`. Planned: `writers`, `judges`, `humans`, `humans_vs_ai`, `languages`.
+- Look of the report: every quoted joke has a thin side-bar in its language's colour (English blue, Hungarian orange, German aqua; one definition, `COLOURS` in `report/figures.py`, shared by the figures and the page). Appendix A lists every joke in the friends' order with its full text.
+- `build/` is git-ignored. The published copy goes to `docs/` (GitHub Pages, branch `main`, folder `/docs`); `docs/` holds a placeholder test page until the real report is copied there.
+- The PDF needs WeasyPrint's system libraries and fonts (`libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`, `fonts-dejavu`, `fonts-noto-core`, `fonts-noto-color-emoji`; `poppler-utils` to look at the pages with `pdftoppm`). Python: `matplotlib`, `numpy`, `weasyprint`, `markdown` (in `pyproject.toml`).
+- Code: `src/jokes/results.py` (the numbers), `src/jokes/report/` (`figures.py`, `build.py`, the template `report.html.j2` and `report.css`). Tests: `tests/test_results.py`.
+
 ## Current state
 
 | Event | Replies | Rateable | Unique jokes |

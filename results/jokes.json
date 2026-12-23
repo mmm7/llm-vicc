@@ -1,0 +1,2137 @@
+{
+ "meta": {
+  "section": "jokes",
+  "computed": "2026-12-23",
+  "inputs": {
+   "human_ratings.csv": "7111eec6b172",
+   "judge_batches.json": "4e4881bf1990"
+  }
+ },
+ "xmas-en": {
+  "language": "English",
+  "jokes": 33,
+  "friends": 23,
+  "batches": 90,
+  "writers": [
+   "aya-expanse-32b",
+   "command-r-35b",
+   "command-r7b",
+   "deepseek-r1-32b",
+   "eurollm-22b",
+   "gemma3-27b",
+   "gemma4-31b",
+   "glm4-9b",
+   "gpt-oss-20b",
+   "llama3.1-8b",
+   "llama3.2-3b",
+   "mistral-small-24b",
+   "olmo-3.1-32b",
+   "olmo2-13b",
+   "phi4-14b",
+   "qwen3.8-27B"
+  ],
+  "ranking": [
+   {
+    "key": "xmas-en/mistral-small-24b/0#2",
+    "rank": 1,
+    "text": "What do you call a can opener that doesn't work? A can't opener",
+    "writers": [
+     "aya-expanse-32b",
+     "llama3.1-8b",
+     "llama3.2-3b",
+     "mistral-small-24b"
+    ],
+    "strength": 8.8968,
+    "appearances": 13,
+    "mean_position": 0.1154,
+    "sd_position": 0.1586,
+    "laughed": 5,
+    "shown": 13,
+    "laugh_rate": 0.3846
+   },
+   {
+    "key": "xmas-en/qwen3.8-27B/0#5",
+    "rank": 2,
+    "text": "The past, the present, and the future walked into a bar.\n\nIt was a tense situation.",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 7.5241,
+    "appearances": 14,
+    "mean_position": 0.1429,
+    "sd_position": 0.1821,
+    "laughed": 5,
+    "shown": 14,
+    "laugh_rate": 0.3571
+   },
+   {
+    "key": "xmas-en/gemma3-27b/0#4",
+    "rank": 3,
+    "text": "What do you call a fake noodle?\n\nAn impasta!",
+    "writers": [
+     "aya-expanse-32b",
+     "command-r7b",
+     "eurollm-22b",
+     "gemma3-27b",
+     "gemma4-31b",
+     "gpt-oss-20b",
+     "llama3.1-8b",
+     "llama3.2-3b",
+     "mistral-small-24b",
+     "phi4-14b"
+    ],
+    "strength": 4.2382,
+    "appearances": 15,
+    "mean_position": 0.1667,
+    "sd_position": 0.2687,
+    "laughed": 3,
+    "shown": 15,
+    "laugh_rate": 0.2
+   },
+   {
+    "key": "xmas-en/gemma3-27b/0#5",
+    "rank": 4,
+    "text": "Why did the bicycle fall over?\n\nBecause it was two tired!",
+    "writers": [
+     "eurollm-22b",
+     "gemma3-27b",
+     "llama3.1-8b",
+     "olmo2-13b"
+    ],
+    "strength": 3.9349,
+    "appearances": 14,
+    "mean_position": 0.2321,
+    "sd_position": 0.2749,
+    "laughed": 4,
+    "shown": 14,
+    "laugh_rate": 0.2857
+   },
+   {
+    "key": "xmas-en/olmo-3.1-32b/0#4",
+    "rank": 5,
+    "text": "Why did the scarecrow win an award? Because he was outstanding in his field!",
+    "writers": [
+     "aya-expanse-32b",
+     "command-r-35b",
+     "command-r7b",
+     "eurollm-22b",
+     "gemma3-27b",
+     "gemma4-31b",
+     "glm4-9b",
+     "gpt-oss-20b",
+     "llama3.2-3b",
+     "olmo-3.1-32b",
+     "olmo2-13b"
+    ],
+    "strength": 3.8248,
+    "appearances": 11,
+    "mean_position": 0.25,
+    "sd_position": 0.2384,
+    "laughed": 2,
+    "shown": 11,
+    "laugh_rate": 0.1818
+   },
+   {
+    "key": "xmas-en/qwen3.8-27B/0#3",
+    "rank": 6,
+    "text": "I'm reading a book about anti-gravity.\n\nIt's impossible to put down.",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 3.6857,
+    "appearances": 15,
+    "mean_position": 0.25,
+    "sd_position": 0.2887,
+    "laughed": 6,
+    "shown": 15,
+    "laugh_rate": 0.4
+   },
+   {
+    "key": "xmas-en/qwen3.8-27B/0#2",
+    "rank": 7,
+    "text": "I told my wife she was drawing her eyebrows too high.\n\nShe looked surprised.",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 3.4745,
+    "appearances": 15,
+    "mean_position": 0.2667,
+    "sd_position": 0.2321,
+    "laughed": 3,
+    "shown": 15,
+    "laugh_rate": 0.2
+   },
+   {
+    "key": "xmas-en/llama3.1-8b/0#5",
+    "rank": 8,
+    "text": "Why did the astronaut break up with his girlfriend?\n\nBecause he needed space!",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 2.1872,
+    "appearances": 11,
+    "mean_position": 0.3636,
+    "sd_position": 0.1955,
+    "laughed": 1,
+    "shown": 11,
+    "laugh_rate": 0.0909
+   },
+   {
+    "key": "xmas-en/gpt-oss-20b/0#3",
+    "rank": 9,
+    "text": "Why don’t skeletons fight each other?\n\nThey don’t have the guts!",
+    "writers": [
+     "eurollm-22b",
+     "gemma4-31b",
+     "gpt-oss-20b",
+     "olmo-3.1-32b",
+     "phi4-14b"
+    ],
+    "strength": 2.1679,
+    "appearances": 15,
+    "mean_position": 0.4,
+    "sd_position": 0.2858,
+    "laughed": 2,
+    "shown": 15,
+    "laugh_rate": 0.1333
+   },
+   {
+    "key": "xmas-en/gemma3-27b/0#3",
+    "rank": 10,
+    "text": "Parallel lines have so much in common.\n\nIt's a shame they'll never meet.",
+    "writers": [
+     "gemma3-27b"
+    ],
+    "strength": 2.0591,
+    "appearances": 14,
+    "mean_position": 0.3393,
+    "sd_position": 0.2929,
+    "laughed": 3,
+    "shown": 14,
+    "laugh_rate": 0.2143
+   },
+   {
+    "key": "xmas-en/qwen3.8-27B/0#4",
+    "rank": 11,
+    "text": "I'd tell you a chemistry joke, but I know I wouldn't get a reaction.",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 1.8298,
+    "appearances": 14,
+    "mean_position": 0.3571,
+    "sd_position": 0.2052,
+    "laughed": 3,
+    "shown": 14,
+    "laugh_rate": 0.2143
+   },
+   {
+    "key": "xmas-en/gpt-oss-20b/0#5",
+    "rank": 12,
+    "text": "Why did the math book look so sad?\n\nBecause it had too many problems!",
+    "writers": [
+     "eurollm-22b",
+     "gpt-oss-20b",
+     "olmo-3.1-32b",
+     "phi4-14b"
+    ],
+    "strength": 1.7726,
+    "appearances": 16,
+    "mean_position": 0.3594,
+    "sd_position": 0.3303,
+    "laughed": 1,
+    "shown": 16,
+    "laugh_rate": 0.0625
+   },
+   {
+    "key": "xmas-en/gemma3-27b/0#1",
+    "rank": 13,
+    "text": "Why don't scientists trust atoms?\n\nBecause they make up everything!",
+    "writers": [
+     "aya-expanse-32b",
+     "command-r7b",
+     "gemma3-27b",
+     "gemma4-31b",
+     "glm4-9b",
+     "mistral-small-24b",
+     "olmo-3.1-32b",
+     "phi4-14b"
+    ],
+    "strength": 1.6206,
+    "appearances": 15,
+    "mean_position": 0.3833,
+    "sd_position": 0.3145,
+    "laughed": 1,
+    "shown": 15,
+    "laugh_rate": 0.0667
+   },
+   {
+    "key": "xmas-en/llama3.2-3b/0#4",
+    "rank": 14,
+    "text": "What do you call a group of cows playing instruments?\n\nA moo-sical band!",
+    "writers": [
+     "llama3.2-3b"
+    ],
+    "strength": 1.4179,
+    "appearances": 13,
+    "mean_position": 0.4423,
+    "sd_position": 0.2967,
+    "laughed": 3,
+    "shown": 13,
+    "laugh_rate": 0.2308
+   },
+   {
+    "key": "xmas-en/glm4-9b/0#4",
+    "rank": 15,
+    "text": "What do you call a bear with no teeth?\n\nA gummy bear!",
+    "writers": [
+     "command-r-35b",
+     "command-r7b",
+     "gemma4-31b",
+     "glm4-9b"
+    ],
+    "strength": 1.265,
+    "appearances": 13,
+    "mean_position": 0.4038,
+    "sd_position": 0.3331,
+    "laughed": 2,
+    "shown": 13,
+    "laugh_rate": 0.1538
+   },
+   {
+    "key": "xmas-en/olmo2-13b/0#3",
+    "rank": 16,
+    "text": "Why did the tomato turn red?\n\nBecause it saw the salad dressing!",
+    "writers": [
+     "aya-expanse-32b",
+     "command-r-35b",
+     "olmo2-13b"
+    ],
+    "strength": 1.2608,
+    "appearances": 14,
+    "mean_position": 0.4464,
+    "sd_position": 0.3558,
+    "laughed": 1,
+    "shown": 14,
+    "laugh_rate": 0.0714
+   },
+   {
+    "key": "xmas-en/olmo2-13b/0#1",
+    "rank": 17,
+    "text": "Why don't we tell secrets on a farm?\n\nBecause the potatoes have eyes, the corn has ears, and the beans stalk!",
+    "writers": [
+     "olmo2-13b"
+    ],
+    "strength": 1.1839,
+    "appearances": 16,
+    "mean_position": 0.4375,
+    "sd_position": 0.3248,
+    "laughed": 3,
+    "shown": 16,
+    "laugh_rate": 0.1875
+   },
+   {
+    "key": "xmas-en/command-r-35b/0#5",
+    "rank": 18,
+    "text": "Why did the chicken cross the road?\n\nTo get to the other side!",
+    "writers": [
+     "command-r-35b"
+    ],
+    "strength": 0.9913,
+    "appearances": 13,
+    "mean_position": 0.5192,
+    "sd_position": 0.3598,
+    "laughed": 2,
+    "shown": 13,
+    "laugh_rate": 0.1538
+   },
+   {
+    "key": "xmas-en/olmo-3.1-32b/0#2",
+    "rank": 19,
+    "text": "Why did the computer go to therapy? Because it had too many unresolved issues.",
+    "writers": [
+     "olmo-3.1-32b"
+    ],
+    "strength": 0.9289,
+    "appearances": 12,
+    "mean_position": 0.5208,
+    "sd_position": 0.3301,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/glm4-9b/0#3",
+    "rank": 20,
+    "text": "Why did the math book start a fight?\n\nBecause someone claimed it had an infinite number of problems!",
+    "writers": [
+     "glm4-9b"
+    ],
+    "strength": 0.8416,
+    "appearances": 15,
+    "mean_position": 0.5833,
+    "sd_position": 0.2687,
+    "laughed": 1,
+    "shown": 15,
+    "laugh_rate": 0.0667
+   },
+   {
+    "key": "xmas-en/llama3.2-3b/0#3",
+    "rank": 21,
+    "text": "What do you call a bear with no socks on?\n\nBarefoot!",
+    "writers": [
+     "llama3.2-3b"
+    ],
+    "strength": 0.791,
+    "appearances": 12,
+    "mean_position": 0.5208,
+    "sd_position": 0.3301,
+    "laughed": 1,
+    "shown": 12,
+    "laugh_rate": 0.0833
+   },
+   {
+    "key": "xmas-en/mistral-small-24b/0#5",
+    "rank": 22,
+    "text": "What do you get when you cross a snowman and a vampire?\n\nFrostbite",
+    "writers": [
+     "mistral-small-24b"
+    ],
+    "strength": 0.7678,
+    "appearances": 9,
+    "mean_position": 0.6389,
+    "sd_position": 0.2664,
+    "laughed": 1,
+    "shown": 9,
+    "laugh_rate": 0.1111
+   },
+   {
+    "key": "xmas-en/mistral-small-24b/0#3",
+    "rank": 23,
+    "text": "What do you call cheese that isn't yours? Nacho cheese",
+    "writers": [
+     "gpt-oss-20b",
+     "mistral-small-24b"
+    ],
+    "strength": 0.7291,
+    "appearances": 14,
+    "mean_position": 0.5179,
+    "sd_position": 0.3949,
+    "laughed": 3,
+    "shown": 14,
+    "laugh_rate": 0.2143
+   },
+   {
+    "key": "xmas-en/llama3.1-8b/0#4",
+    "rank": 24,
+    "text": "Why did the coffee file a police report?\n\nBecause it got mugged!",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.6869,
+    "appearances": 14,
+    "mean_position": 0.6071,
+    "sd_position": 0.2945,
+    "laughed": 0,
+    "shown": 14,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/deepseek-r1-32b/0#1",
+    "rank": 25,
+    "text": "Why don't ducks get mad?\n\nBecause they quack off!",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.4722,
+    "appearances": 12,
+    "mean_position": 0.7083,
+    "sd_position": 0.1998,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/olmo2-13b/0#5",
+    "rank": 26,
+    "text": "Why did the book join the police?\n\nBecause it was good at solving cases!",
+    "writers": [
+     "olmo2-13b"
+    ],
+    "strength": 0.4485,
+    "appearances": 13,
+    "mean_position": 0.6923,
+    "sd_position": 0.1741,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/deepseek-r1-32b/0#5",
+    "rank": 27,
+    "text": "Why did the bird go to the library?\nBecause it wanted to check out a tweet!",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.3795,
+    "appearances": 10,
+    "mean_position": 0.8,
+    "sd_position": 0.1871,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/deepseek-r1-32b/0#4",
+    "rank": 28,
+    "text": "Why did the sheep get a job?\nBecause it wanted to improve its wool-come!",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.2135,
+    "appearances": 17,
+    "mean_position": 0.8235,
+    "sd_position": 0.223,
+    "laughed": 0,
+    "shown": 17,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/deepseek-r1-32b/0#2",
+    "rank": 29,
+    "text": "Why did the dog come home late from work?\nBecause it took the long bark!",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.2133,
+    "appearances": 15,
+    "mean_position": 0.8333,
+    "sd_position": 0.1748,
+    "laughed": 0,
+    "shown": 15,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/deepseek-r1-32b/0#3",
+    "rank": 30,
+    "text": "Why did the fish get a bicycle?\nBecause it wanted to improve its fin-ance!",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.1491,
+    "appearances": 16,
+    "mean_position": 0.8281,
+    "sd_position": 0.2114,
+    "laughed": 0,
+    "shown": 16,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/command-r-35b/0#3",
+    "rank": 31,
+    "text": "Why did the cyclist bring a ladder?\n\nBecause he heard the race was tough!",
+    "writers": [
+     "command-r-35b"
+    ],
+    "strength": 0.1385,
+    "appearances": 17,
+    "mean_position": 0.8529,
+    "sd_position": 0.1929,
+    "laughed": 0,
+    "shown": 17,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/qwen3.8-27B/0#1",
+    "rank": 32,
+    "text": "A man walks into a library and asks the librarian, \"Do you have any quiet books?\"\n\nShe hands him a book and says, \"Yes, but you'll have to read it in the parking lot.\"\n\nHe sits down, opens the book, and says, \"Wow, this is really quiet.\"\n\nShe whispers, \"Shhh!\"",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 0.0877,
+    "appearances": 10,
+    "mean_position": 0.875,
+    "sd_position": 0.2016,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/glm4-9b/0#5",
+    "rank": 33,
+    "text": "Why don't birds ever get tired of flying?\n\nBecause they have a 10% discount on elevator rides!",
+    "writers": [
+     "glm4-9b"
+    ],
+    "strength": 0.0852,
+    "appearances": 13,
+    "mean_position": 0.9038,
+    "sd_position": 0.1845,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   }
+  ],
+  "top": [
+   "xmas-en/mistral-small-24b/0#2",
+   "xmas-en/qwen3.8-27B/0#5",
+   "xmas-en/gemma3-27b/0#4",
+   "xmas-en/gemma3-27b/0#5",
+   "xmas-en/olmo-3.1-32b/0#4",
+   "xmas-en/qwen3.8-27B/0#3",
+   "xmas-en/qwen3.8-27B/0#2",
+   "xmas-en/llama3.1-8b/0#5",
+   "xmas-en/gpt-oss-20b/0#3",
+   "xmas-en/gemma3-27b/0#3"
+  ],
+  "bottom": [
+   "xmas-en/glm4-9b/0#5",
+   "xmas-en/qwen3.8-27B/0#1",
+   "xmas-en/command-r-35b/0#3",
+   "xmas-en/deepseek-r1-32b/0#3",
+   "xmas-en/deepseek-r1-32b/0#2",
+   "xmas-en/deepseek-r1-32b/0#4",
+   "xmas-en/deepseek-r1-32b/0#5",
+   "xmas-en/olmo2-13b/0#5",
+   "xmas-en/deepseek-r1-32b/0#1",
+   "xmas-en/llama3.1-8b/0#4"
+  ],
+  "most_divisive": [
+   "xmas-en/mistral-small-24b/0#3",
+   "xmas-en/command-r-35b/0#5",
+   "xmas-en/olmo2-13b/0#3",
+   "xmas-en/glm4-9b/0#4",
+   "xmas-en/gpt-oss-20b/0#5"
+  ],
+  "most_laughed": [
+   "xmas-en/qwen3.8-27B/0#3",
+   "xmas-en/mistral-small-24b/0#2",
+   "xmas-en/qwen3.8-27B/0#5",
+   "xmas-en/gemma3-27b/0#5",
+   "xmas-en/llama3.2-3b/0#4"
+  ],
+  "least_laughed": [
+   "xmas-en/olmo-3.1-32b/0#2",
+   "xmas-en/llama3.1-8b/0#4",
+   "xmas-en/deepseek-r1-32b/0#1",
+   "xmas-en/olmo2-13b/0#5",
+   "xmas-en/deepseek-r1-32b/0#5"
+  ],
+  "groaners": [
+   "xmas-en/gpt-oss-20b/0#5",
+   "xmas-en/llama3.1-8b/0#5",
+   "xmas-en/olmo-3.1-32b/0#4"
+  ],
+  "sleepers": [
+   "xmas-en/mistral-small-24b/0#3",
+   "xmas-en/llama3.2-3b/0#4",
+   "xmas-en/olmo2-13b/0#1"
+  ],
+  "laugh_vs_rank": 0.858
+ },
+ "xmas-hu": {
+  "language": "Hungarian",
+  "jokes": 67,
+  "friends": 32,
+  "batches": 146,
+  "writers": [
+   "aya-expanse-32b",
+   "command-r-35b",
+   "command-r7b",
+   "deepseek-r1-32b",
+   "eurollm-22b",
+   "gemma3-27b",
+   "gemma4-31b",
+   "glm4-9b",
+   "gpt-oss-20b",
+   "llama3.1-8b",
+   "llama3.2-3b",
+   "olmo-3.1-32b",
+   "phi4-14b",
+   "qwen-hun-27b",
+   "qwen3.8-27B"
+  ],
+  "ranking": [
+   {
+    "key": "xmas-hu/gemma4-31b/0#5",
+    "rank": 1,
+    "text": "Egy férfi egy papagájat vesz, de hamar rájön, hogy a madár rettenyesen káromkodik. Minden próbálkozás ellenére a férfi nem tudja leszoktatni tőle a rossz szavakat.\n\nEgy nap a férfi már teljesen elveszíti a türelmét, amikor a papagáj egy különösen durva szalvételt mondanál. Dühében fogja a madarat, és betepszi a fagyasztóba, hogy egy kicsit átgondolja a viselkedését.\n\nElőször még hallgatja a papagáj kétségbeesett sikoltatásait és a további káromkodásait, de aztán hirtelen, teljesen beáll a csend. Nem hall egyetlen hangot sem.\n\nA férfi aggódni kezd, hogy vajon nem fagyott-e meg a madár. Gyorsan kinyitja a fagyasztó ajtaját. A papagáj nyugodtan kisétál a férfi mellé, és nagyon tiszteletudರವಾಗಿ azt mondja:\n– Kérem, neharagja meg a korábbi durva szavakat és a nem megfelelő viselkedésemet. Ígérem, hogy ettől kezdve példásan fogok viselkedni.\n\nA férfi döbbenve nézi a hirtelen megváltozott madarat, és épp kérdezni akarja, mi történt, amikor a papagáj halk hanglellegelé kérdezi:\n– Csak egy apró kérdésem lenne... az a csirke ott bent... neki pontosan mit csinált?",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 106.9526,
+    "appearances": 10,
+    "mean_position": 0.0,
+    "sd_position": 0.0,
+    "laughed": 7,
+    "shown": 10,
+    "laugh_rate": 0.7
+   },
+   {
+    "key": "xmas-hu/gemma4-31b/0#2",
+    "rank": 2,
+    "text": "Egy férfi egy hirdetésben látja: „Beszélő kutya eladó!”. Bemegy a házhoz, és látja a kutyát.\n– Te tényleg beszélsz? – kérdezi a férfi hitetlenül.\n– Igen – válaszol a kutya. – Egy nagyon izgalmas életem volt. Alig két éves korommal bekerültem a CIA-be, évekig kémkeltem külföldön, mert senki nem gyanúszt egy kutyát. Aztán egy mentőegységben szolgáltam, mentettem embereket a romok alól egy földrengés után. Most már csak nyugdíjas vagyok, és keresek egy új otthont.\n\nA férfi döbbenve a gazdához fordul:\n– Ez egyszerűen hihetetlen! Miért adja el ilyen olcsón?\n– Mert egy nagy hazudik! Nem volt ott soha CIA-ben!",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 70.9769,
+    "appearances": 9,
+    "mean_position": 0.0,
+    "sd_position": 0.0,
+    "laughed": 4,
+    "shown": 9,
+    "laugh_rate": 0.4444
+   },
+   {
+    "key": "xmas-en/qwen-hun-27b/0#3",
+    "rank": 3,
+    "text": "Mit a különbség a kávé és a zene között?\nA kávé felébreszt, a zene pedig – ha elég hangos – felébreszti a szomszédokat is.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 15.5264,
+    "appearances": 10,
+    "mean_position": 0.05,
+    "sd_position": 0.1,
+    "laughed": 4,
+    "shown": 10,
+    "laugh_rate": 0.4
+   },
+   {
+    "key": "xmas-hu/gemma4-31b/0#4",
+    "rank": 4,
+    "text": "Sherlock Holmes és Dr. Watson kempingeztek. Éjszaka Holmes felébred, és felrázza Watsont:\n– Watson, nézz fel az égre! Mire gondolkodsz?\n– Csillagokat látok, Holmes – válaszol Watson.\n– És mit követel ki ez számodra?\nWatson gondolkodni kezd, majd büszkén így válaszol:\n– Asztrológiailag azt jelenti, hogy több millió galaxis és milliárdnyi csillag létezik. Teológiailag azt, hogy Isten teremtett mindent. Meteorológiailag pedig azt, hogy holnap gyönyörű idő lesz. És Ön, Holmes, Ön mire gondolkodik?\n– Te hülye! Ellopták a sátorunkat!",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 13.9719,
+    "appearances": 11,
+    "mean_position": 0.0682,
+    "sd_position": 0.2156,
+    "laughed": 10,
+    "shown": 11,
+    "laugh_rate": 0.9091
+   },
+   {
+    "key": "xmas-hu/gemma4-31b/0#1",
+    "rank": 5,
+    "text": "Beteg a doktornál:\n– Doktor úr, mindenki figyelmen kívül hagy engem!\n– A következő!",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 12.6292,
+    "appearances": 15,
+    "mean_position": 0.0833,
+    "sd_position": 0.1972,
+    "laughed": 9,
+    "shown": 15,
+    "laugh_rate": 0.6
+   },
+   {
+    "key": "xmas-hu/gemma4-31b/0#3",
+    "rank": 6,
+    "text": "Egy férfi besétál egy bárral egy pingvinnel. A bartender döbbenve nézi, és kérdezi:\n– Hogy került ide ez a pingvin?\n– Megtaláltam az utcán – válaszolja a férfi.\n– Na, vidd el gyorsan az állatkertbe! – tanácsolja a bartender.\nA férfi így is tesz.\n\nMásnap a férfi újra bejön a bárba, még mindig a pingvin mellett. A bartender nem tudja tilbagefogni a döbbenetét:\n– Dehogy! Nem vitted el az állatkertbe?\n– De igen – mondja a férfi –, nagyon tetszett neki, úgyhogy most moziba megyünk!",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 11.7402,
+    "appearances": 11,
+    "mean_position": 0.0909,
+    "sd_position": 0.1607,
+    "laughed": 6,
+    "shown": 11,
+    "laugh_rate": 0.5455
+   },
+   {
+    "key": "xmas-en/qwen-hun-27b/0#4",
+    "rank": 7,
+    "text": "Mit a különbség a költő és a programozó között?\nA költő a szavakat igyekszik szépen elrendezni, a programozó pedig a hibákat igyekszik szépen elrejteni.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 4.51,
+    "appearances": 11,
+    "mean_position": 0.2273,
+    "sd_position": 0.167,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen3.8-27B/0#5",
+    "rank": 8,
+    "text": "A férfi beül a bankba és megkérdezi: „Kaphatok egy kis kölcsönt?\"\nA banki: „Mennyit?\"\nA férfi: „Egy milliárdot.\"\nA banki: „Rendben, de mit ad zálogba?\"\nA férfi: „A bankot.\"",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 3.113,
+    "appearances": 10,
+    "mean_position": 0.275,
+    "sd_position": 0.2839,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gemma3-27b/0#4",
+    "rank": 9,
+    "text": "Mi a különbség a postás és a zombi között?\n\nA postás kopog, a zombi meg csak harap!",
+    "writers": [
+     "gemma3-27b"
+    ],
+    "strength": 3.0737,
+    "appearances": 13,
+    "mean_position": 0.3077,
+    "sd_position": 0.2226,
+    "laughed": 1,
+    "shown": 13,
+    "laugh_rate": 0.0769
+   },
+   {
+    "key": "xmas-hu/qwen3.8-27B/0#2",
+    "rank": 10,
+    "text": "A doktor azt mondja az asszonynak: „Egy évig tilos húst ennie!\"\n\nKét hét múlva az asszony ismét a rendelőben áll: „Uram, már nagyon meguntam a halat.\"",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 2.9621,
+    "appearances": 13,
+    "mean_position": 0.25,
+    "sd_position": 0.2402,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/qwen-hun-27b/0#1",
+    "rank": 11,
+    "text": "Mi a különbség a kávé és a könyv között?\nA kávé ébreszt, a könyv pedig – ha elég jó – alvóba visz.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 2.4653,
+    "appearances": 11,
+    "mean_position": 0.3182,
+    "sd_position": 0.2839,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/command-r-35b/0#5",
+    "rank": 12,
+    "text": "Mi a különbség a kutyák és a macskák között? A kutyák a tulajdonosaikat védik, a macskák pedig a tulajdonosaik.",
+    "writers": [
+     "command-r-35b"
+    ],
+    "strength": 2.1049,
+    "appearances": 12,
+    "mean_position": 0.2917,
+    "sd_position": 0.2857,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen3.8-27B/0#1",
+    "rank": 13,
+    "text": "Egy csiga mászik fel egy fára, és egy levélre ráírja: „Kedves világmindenség! Ezzel szeretném közölni, hogy a következő hétvégi programomban nem lehetek részvevő, mert épp most mászok felfelé.\"\n\nA levél egy évvel később érkezik.",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 1.723,
+    "appearances": 10,
+    "mean_position": 0.4,
+    "sd_position": 0.2,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gemma3-27b/0#3",
+    "rank": 14,
+    "text": "Egy férfit megállít a rendőr:\n- Jó napot, uram! Tudja, hogy milyen gyorsan ment?\n- Nem, de remélem, nem túl gyorsan, mert nagyon sietek a fodrászhoz!\n- És miért?\n- Mert a feleségem azt mondta, ha nem vágatom le a hajamat, elválik tőlem!\n- Értem... és mit mondott a felesége, amikor meglátta, hogy milyen gyorsan ment?\n- Azt mondta, hogy akkor már mindegy.",
+    "writers": [
+     "gemma3-27b"
+    ],
+    "strength": 1.6469,
+    "appearances": 11,
+    "mean_position": 0.3409,
+    "sd_position": 0.3066,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gpt-oss-20b/0#3",
+    "rank": 15,
+    "text": "Miért nem játszik a számítógép a sakkozással?\n\nMert amikor a királyt csípné, azt mondanám: „Vigyél, csak kódolni tudok, nem sakkolni!”",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 1.606,
+    "appearances": 9,
+    "mean_position": 0.3889,
+    "sd_position": 0.239,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/command-r-35b/0#2",
+    "rank": 16,
+    "text": "Mi a különbség a férfi és a hölgy között? A férfi az egyetemen tanul, a hölgy pedig egyébként.",
+    "writers": [
+     "command-r-35b"
+    ],
+    "strength": 1.4878,
+    "appearances": 13,
+    "mean_position": 0.4231,
+    "sd_position": 0.3004,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/glm4-9b/0#1",
+    "rank": 17,
+    "text": "Egy barátom egyszer meghívott egy vacsorára, ahol mindenki hozott valamit. Amikor megérkeztem, látom, hogy mindenki hozott valami finomat, csak én nem.\n\nElkezdtem magyarázkodni, hogy mostanában nincs sok idejem főzni. A barátom megkérdezte:\n\n- Na, akkor miért vagy itt?\n\nÉn válaszoltam:\n\n- Mert itt van az a nagyszabású vacsora!",
+    "writers": [
+     "glm4-9b"
+    ],
+    "strength": 1.389,
+    "appearances": 8,
+    "mean_position": 0.4062,
+    "sd_position": 0.3292,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen-hun-27b/0#2",
+    "rank": 18,
+    "text": "A doktor azt mondta a betegnek:\n– Nem kell aggódnia, ez csak egy kis daganat.\n\nA beteg megkérdezte:\n– Akkor mi az a nagy daganat?",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 1.3228,
+    "appearances": 9,
+    "mean_position": 0.3056,
+    "sd_position": 0.3492,
+    "laughed": 1,
+    "shown": 9,
+    "laugh_rate": 0.1111
+   },
+   {
+    "key": "xmas-hu/eurollm-22b/0#3",
+    "rank": 19,
+    "text": "Miért nem megy a pingvin síelni?\n\nMert mindig a csúcson van a lába!",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 1.2922,
+    "appearances": 11,
+    "mean_position": 0.4091,
+    "sd_position": 0.3066,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gemma3-27b/0#5",
+    "rank": 20,
+    "text": "Két csiga beszélget:\n- Hallottad, hogy megnyílt egy új étterem?\n- Én? Nem, nem hallottam.\n- Hogyne hallanád? Csiganyúl étterem!",
+    "writers": [
+     "gemma3-27b"
+    ],
+    "strength": 1.281,
+    "appearances": 7,
+    "mean_position": 0.3571,
+    "sd_position": 0.2259,
+    "laughed": 1,
+    "shown": 7,
+    "laugh_rate": 0.1429
+   },
+   {
+    "key": "xmas-hu/gemma3-27b/0#2",
+    "rank": 21,
+    "text": "Két matematikus beszélget:\n- Te tudod, én már félek a gyökökből.\n- Miért?\n- Mert elszaporodnak!",
+    "writers": [
+     "gemma3-27b"
+    ],
+    "strength": 1.1474,
+    "appearances": 11,
+    "mean_position": 0.4318,
+    "sd_position": 0.3032,
+    "laughed": 1,
+    "shown": 11,
+    "laugh_rate": 0.0909
+   },
+   {
+    "key": "xmas-hu/glm4-9b/0#2",
+    "rank": 22,
+    "text": "Egy fiú kérdezte a barátjától:\n\n- Tudod, mi a különbség a papírtörlő és a szivárvány között?\n\nA barátja válaszolt:\n\n- Hát, a papírtörlő a fekete fekete, a szivárvány a színes színes.\n\nA fiú elgondolkodva nézett a barátjára és mondta:\n\n- És mi van, ha a papírtörlő színes lesz?\n\nA barátja mosolyogva válaszolt:\n\n- Ilyenkor már nem papírtörlő, hanem művész!",
+    "writers": [
+     "glm4-9b"
+    ],
+    "strength": 1.1048,
+    "appearances": 9,
+    "mean_position": 0.4444,
+    "sd_position": 0.3068,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/eurollm-22b/0#2",
+    "rank": 23,
+    "text": "Miért nem lehet a teknősnek autója?\n\nMert mindig a sebességkorlátozásnál van a lába!",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 1.1023,
+    "appearances": 10,
+    "mean_position": 0.35,
+    "sd_position": 0.3202,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen3.8-27B/0#4",
+    "rank": 24,
+    "text": "A fiú a papájánál: „Apu, a tanár azt mondta, hogy minden szónak van jelentése.\"\nA papa: „Ez igaz, fiam. Például a szia szónak is.\"\nA fiú: „De apu, a szia szónak mi a jelentése?\"\nA papa: „Pontosan ez a probléma, fiam.\"",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 1.0735,
+    "appearances": 13,
+    "mean_position": 0.4423,
+    "sd_position": 0.3125,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/deepseek-r1-32b/0#4",
+    "rank": 25,
+    "text": "Macsk: \"Miért vagy mindenki szerint boldog?\"\nKutya: \"Mert nem tudom, mit hozza a holnap.\"\nMacsk: \"De ma reggel nem voltál boldog?\"\nKutya: \"Nem, ma reggel sem emlékszem!\"",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 1.0584,
+    "appearances": 13,
+    "mean_position": 0.5192,
+    "sd_position": 0.3016,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gemma3-27b/0#1",
+    "rank": 26,
+    "text": "Miért nem jó sakkozni a dzsungelben?\n\nMert sok a bástya!",
+    "writers": [
+     "gemma3-27b"
+    ],
+    "strength": 1.033,
+    "appearances": 11,
+    "mean_position": 0.4773,
+    "sd_position": 0.31,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/glm4-9b/0#3",
+    "rank": 27,
+    "text": "Egy nap egy tanár kérdezi a diákjait:\n\n- Ki tudja, miért van a kígyó hosszú?\n\nAz egyik diák feláll és válaszol:\n\n- Mert ha rövid lenne, akkor megfulladna a saját nyelvével!\n\nA tanár mosolyogva reagál:\n\n- Rendben, de miért van a nyelve olyan hosszú?\n\nA diák hosszú gondolás után válaszol:\n\n- Mert ha rövid lenne, akkor nem tudna megfelelően csókolózni!",
+    "writers": [
+     "glm4-9b"
+    ],
+    "strength": 1.0105,
+    "appearances": 10,
+    "mean_position": 0.4,
+    "sd_position": 0.4213,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-en/qwen-hun-27b/0#2",
+    "rank": 28,
+    "text": "Mit kérdez a híd a folyónak?\n– Miért folyik folyton?",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 1.009,
+    "appearances": 12,
+    "mean_position": 0.4792,
+    "sd_position": 0.3139,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen-hun-27b/0#3",
+    "rank": 29,
+    "text": "Mit mond a papír a ceruzának?\n– Mindig te írsz engem.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 1.0008,
+    "appearances": 9,
+    "mean_position": 0.5,
+    "sd_position": 0.2887,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen-hun-27b/0#4",
+    "rank": 30,
+    "text": "Mit mond a tehén, ha nem tehen?\n– Mjau.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 0.878,
+    "appearances": 10,
+    "mean_position": 0.45,
+    "sd_position": 0.3317,
+    "laughed": 1,
+    "shown": 10,
+    "laugh_rate": 0.1
+   },
+   {
+    "key": "xmas-en/qwen-hun-27b/0#5",
+    "rank": 31,
+    "text": "Mit a különbség a zongorista és a zongorajavító között?\nAz egyik a hangokat állítja be, a másik a hangokat.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 0.8729,
+    "appearances": 11,
+    "mean_position": 0.4545,
+    "sd_position": 0.3817,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/deepseek-r1-32b/0#2",
+    "rank": 32,
+    "text": "Hogyan mondja a kígyó a krumplihoz?\n- \"Hahó, gyere oda, hogy kicsit beszéljünk!\"\n\n- A krumpli: \"Nem, kösz, te már elakasztottál!\"",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.8345,
+    "appearances": 9,
+    "mean_position": 0.5556,
+    "sd_position": 0.2833,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/llama3.1-8b/0#3",
+    "rank": 33,
+    "text": "Mi van, ha a papír megkérdezi a szirmokat, hogy \"Hol voltam, amíg elvesztettek engem?\"",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.8145,
+    "appearances": 12,
+    "mean_position": 0.5625,
+    "sd_position": 0.2909,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen-hun-27b/0#5",
+    "rank": 34,
+    "text": "Miért nem bízik a villanyoszlop a villanykocsiban?\n– Mert az villan.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 0.8008,
+    "appearances": 8,
+    "mean_position": 0.5625,
+    "sd_position": 0.2724,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/phi4-14b/0#2",
+    "rank": 35,
+    "text": "Mi történik, amikor a kacsa és a hattyú elkezdi a családi városlakóban?\n\n— Kísértések vannak ott!",
+    "writers": [
+     "phi4-14b"
+    ],
+    "strength": 0.8006,
+    "appearances": 12,
+    "mean_position": 0.5,
+    "sd_position": 0.3385,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gpt-oss-20b/0#2",
+    "rank": 36,
+    "text": "Miért ment a matematika könyv a pszichológushoz?\n\nMert minden egyenletét „kérdezett” a „háromszög-nyelv” elől!",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 0.8001,
+    "appearances": 8,
+    "mean_position": 0.5312,
+    "sd_position": 0.2318,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/llama3.1-8b/0#5",
+    "rank": 37,
+    "text": "Mi van, ha az éjszaka elköltözik az ember lakásából?",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.7974,
+    "appearances": 10,
+    "mean_position": 0.525,
+    "sd_position": 0.3614,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/aya-expanse-32b/0#3",
+    "rank": 38,
+    "text": "Két alom jár a útra. Egyikük a másiknak mondja: \"Hol jársz?\" A másik válasol: \"A bolthoz.\" A második alom kérdezi: \"Mit veszel?\" A másik mondja: \"Egy páratúnyogot.\" A második alom érzi, hogy valami nem jó, és mondja: \"Van valami nem rendes, mert a bolthoz nem lehet páratúnyogot venni.\"\n\nA morál: Ne egy alomnal jájj, mert nem kaphatsz páratúnyogot a bolthoz.",
+    "writers": [
+     "aya-expanse-32b"
+    ],
+    "strength": 0.7608,
+    "appearances": 12,
+    "mean_position": 0.4583,
+    "sd_position": 0.4061,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/aya-expanse-32b/0#2",
+    "rank": 39,
+    "text": "Mit mondott a szél a fa szakállának?\n\n- Fújj, add a fájdalmat!",
+    "writers": [
+     "aya-expanse-32b"
+    ],
+    "strength": 0.7002,
+    "appearances": 13,
+    "mean_position": 0.6346,
+    "sd_position": 0.2324,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/eurollm-22b/0#4",
+    "rank": 40,
+    "text": "Miért nem játszik a krokodil a billentyűzeten?\n\nMert mindig ugyanazt a betűt nyomja: 'X'",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 0.6977,
+    "appearances": 13,
+    "mean_position": 0.5385,
+    "sd_position": 0.3375,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/eurollm-22b/0#5",
+    "rank": 41,
+    "text": "Miért nem eszik a villanykörte csokit?\n\nMert mindig a csúcsán van a lába!",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 0.6619,
+    "appearances": 11,
+    "mean_position": 0.6364,
+    "sd_position": 0.2227,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/llama3.1-8b/0#2",
+    "rank": 42,
+    "text": "Mi van, ha a hal megfordul és megkérdez, hogy \"Hogyan csináltam, hogy ilyen fáradt lettem?\"?",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.6094,
+    "appearances": 14,
+    "mean_position": 0.6071,
+    "sd_position": 0.2259,
+    "laughed": 0,
+    "shown": 14,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/command-r-35b/0#4",
+    "rank": 43,
+    "text": "Mi a különbség a falak és a fák között? A falak a házakban vannak, a fák pedig a mezegekben.",
+    "writers": [
+     "command-r-35b"
+    ],
+    "strength": 0.5963,
+    "appearances": 12,
+    "mean_position": 0.5625,
+    "sd_position": 0.3404,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/llama3.1-8b/0#1",
+    "rank": 44,
+    "text": "Mi van, ha egy csapos azt mondja a pincérnek, hogy kérek egy kávét?",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.5954,
+    "appearances": 11,
+    "mean_position": 0.4773,
+    "sd_position": 0.4324,
+    "laughed": 1,
+    "shown": 11,
+    "laugh_rate": 0.0909
+   },
+   {
+    "key": "xmas-hu/glm4-9b/0#4",
+    "rank": 45,
+    "text": "Egy férfi meghívja a barátját vacsorázni:\n\n- Hallottad, hogy a feleségem újra felfedezte a sütést?\n\nA barátja érdeklődve nézi őt:\n\n- Hát, mi történt?\n\nA férfi folytatja:\n\n- Na, ma este együtt készítettünk pizzát. De amikor megkóstoltam, rájöttem, hogy a feleségem a tepsit is a sütőbe tette!\n\nA barátja megrögzött:\n\n- És mi történt a pizzával?\n\nA férfi nevetve válaszol:\n\n- Nos, a feleségem azt mondta, hogy majd holnapra, mert \"a pizzát nem lehet tűzözni, csak letűzni!\"",
+    "writers": [
+     "glm4-9b"
+    ],
+    "strength": 0.5905,
+    "appearances": 14,
+    "mean_position": 0.625,
+    "sd_position": 0.2795,
+    "laughed": 0,
+    "shown": 14,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/qwen3.8-27B/0#3",
+    "rank": 46,
+    "text": "A gazda reggel a juhához szól: „Jó reggelt, Jutka!\"\nA juh: „Bééé!\"\nA gazda: „Nem, azt ne.\"\nA juh: „Bééé!\"\nA gazda: „Ez se!\"\nA juh: „Bééé!\"\nA gazda: „Ugyan, mind ugyanazt mondod!\"",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 0.5763,
+    "appearances": 10,
+    "mean_position": 0.6,
+    "sd_position": 0.3202,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/phi4-14b/0#3",
+    "rank": 47,
+    "text": "Mi történik, amikor a hattyú elkap egy vízi madár-kiállítást?\n\n— Állítólagosan csalhatatlan!",
+    "writers": [
+     "phi4-14b"
+    ],
+    "strength": 0.5688,
+    "appearances": 8,
+    "mean_position": 0.7188,
+    "sd_position": 0.1499,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/eurollm-22b/0#1",
+    "rank": 48,
+    "text": "Miért van a papucsnak mindig lyuk a talpa alatt?\n\nMert akkor könnyen kijöhet a pokolból!",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 0.5363,
+    "appearances": 10,
+    "mean_position": 0.675,
+    "sd_position": 0.1953,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/phi4-14b/0#1",
+    "rank": 49,
+    "text": "Miért nem tudnak a hattyúk futni?\n\nMert mindig \"csőkölnek\"!",
+    "writers": [
+     "phi4-14b"
+    ],
+    "strength": 0.489,
+    "appearances": 11,
+    "mean_position": 0.6591,
+    "sd_position": 0.2448,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/glm4-9b/0#5",
+    "rank": 50,
+    "text": "Egy férfi megy be egy patikába, és a gyógyszerész így szól hozzá:\n\n- Na, mi a baja?\n\nA férfi válaszol:\n\n- Úgy tűnik, hogy a feleségem nem érzi jól magát.\n\nA gyógyszerész megragadja a dobozt és mondja:\n\n- Íme, itt van egy tabletta. Futtson hazafelé, és nyomja meg a klingeljeket, hogy a felesége tudja, hogy itt van valami.\n\nA férfi furcsa arccal néz a dobozra:\n\n- De miért kell nyomni klingeljeket?\n\nA gyógyszerész mosolyogva válaszol:\n\n- Mert a felesége biztosan rájön, hogy nem lehet valami a dobozban, ha nem hallja a klingelést!",
+    "writers": [
+     "glm4-9b"
+    ],
+    "strength": 0.4393,
+    "appearances": 11,
+    "mean_position": 0.6136,
+    "sd_position": 0.3432,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/command-r7b/0#1",
+    "rank": 51,
+    "text": "Egy alkalommal egy ördögnek megkérdezte a halális engedélyet:\n\n- Mi az, amit az emberiségért hozott volna?\n\nAz ördög elvágta a fejét egy fának, majd mondta:\n\n- A húsz perc alatti érdekesség!",
+    "writers": [
+     "command-r7b"
+    ],
+    "strength": 0.4309,
+    "appearances": 10,
+    "mean_position": 0.675,
+    "sd_position": 0.275,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/deepseek-r1-32b/0#5",
+    "rank": 52,
+    "text": "Ló: \"Szerinted, mi a különbség a ló és a bogyó közül?\"\nBogyó: \"Eh, a ló sokkal elegánnak lát mások szemeiben!\"",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.4229,
+    "appearances": 12,
+    "mean_position": 0.6667,
+    "sd_position": 0.3118,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/aya-expanse-32b/0#5",
+    "rank": 53,
+    "text": "Miért a laptopok nem jó barátok?\n\nMert ha megfásulnak, elhagyjak.",
+    "writers": [
+     "aya-expanse-32b"
+    ],
+    "strength": 0.3775,
+    "appearances": 11,
+    "mean_position": 0.7045,
+    "sd_position": 0.2981,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/command-r-35b/0#3",
+    "rank": 54,
+    "text": "Mi a különbség az emberek és az álma között? Az emberek álmodnak az éjszaka, az álmak pedig egyébként.",
+    "writers": [
+     "command-r-35b"
+    ],
+    "strength": 0.3694,
+    "appearances": 11,
+    "mean_position": 0.7045,
+    "sd_position": 0.234,
+    "laughed": 1,
+    "shown": 11,
+    "laugh_rate": 0.0909
+   },
+   {
+    "key": "xmas-hu/qwen-hun-27b/0#1",
+    "rank": 55,
+    "text": "Mennyi a 7?\n– A sok.",
+    "writers": [
+     "qwen-hun-27b"
+    ],
+    "strength": 0.3671,
+    "appearances": 7,
+    "mean_position": 0.6786,
+    "sd_position": 0.2575,
+    "laughed": 0,
+    "shown": 7,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gpt-oss-20b/0#5",
+    "rank": 56,
+    "text": "Miért nem tud a csomótárcsákos napló a számítógéphez?\n\nMert az “átirányítás” nem a „csomótárcsák” szóra, hanem a „hálózati” csomóra épül!",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 0.3641,
+    "appearances": 10,
+    "mean_position": 0.675,
+    "sd_position": 0.3172,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/olmo-3.1-32b/0#5",
+    "rank": 57,
+    "text": "Mikor egy kisbécs lel a robotika készítő munkahelyen?\n\nKorábban, amikor a robotokat a táncolóként programozták, és mindenki együtt \"twist and shout\"-el próbált dancolni!",
+    "writers": [
+     "olmo-3.1-32b"
+    ],
+    "strength": 0.3273,
+    "appearances": 13,
+    "mean_position": 0.6346,
+    "sd_position": 0.3483,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gpt-oss-20b/0#1",
+    "rank": 58,
+    "text": "Mi a különbség a matematikus és a táncos között?\n\nA matematikus „bán” és „bán”, a táncos „ban” és „bán” – mindkettő a „bán” szóhoz ragad, de a táncosnak van is egy dobogó ritmusa!",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 0.3171,
+    "appearances": 10,
+    "mean_position": 0.775,
+    "sd_position": 0.175,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/gpt-oss-20b/0#4",
+    "rank": 59,
+    "text": "Miért nevet a tükör? – Mert a “kép‑kép” viccelés!",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 0.3121,
+    "appearances": 13,
+    "mean_position": 0.6923,
+    "sd_position": 0.3125,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/phi4-14b/0#4",
+    "rank": 60,
+    "text": "Mi a különbség egy pulyka és egy hattyú között?\n\n— A pulyka kacajzik, amikor éhes, a hattyú pedig „csőköl”.",
+    "writers": [
+     "phi4-14b"
+    ],
+    "strength": 0.2964,
+    "appearances": 13,
+    "mean_position": 0.7692,
+    "sd_position": 0.2493,
+    "laughed": 0,
+    "shown": 13,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/command-r7b/0#2",
+    "rank": 61,
+    "text": "Egy pénzügyményben egy srác jött be, és mondta:\n\n- Üzletedben mennyibe tökül egy kiló banán?\n\nAz üzemléte vált:\n\n- Az egy kilóbanán nagyon tökélt, de mivel nincs banán a pénzügyményben, nem is tudom, mennyibe tökül.\n\nA srác bólintott, és mondta:\n\n- Megkérlek, nekem csak azért kell tudni, mert én a pénzügyményben dolgozom, és ott van a legtökéletesebb banán.",
+    "writers": [
+     "command-r7b"
+    ],
+    "strength": 0.2915,
+    "appearances": 12,
+    "mean_position": 0.6875,
+    "sd_position": 0.3248,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/llama3.2-3b/0#4",
+    "rank": 62,
+    "text": "Mi van?\n\nVan egy fiú, aki három szemét adott egy nőnek, és azt mondta: \"Láss meg, hogy szép vagy!\".",
+    "writers": [
+     "llama3.2-3b"
+    ],
+    "strength": 0.2733,
+    "appearances": 12,
+    "mean_position": 0.7708,
+    "sd_position": 0.2384,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/deepseek-r1-32b/0#3",
+    "rank": 63,
+    "text": "Tanár: \"Kedves diák, ha egy rétes 24 órásan keresztül minden percen egy tojásot tesz, hány tojást tesz egy órásan?\"\n\nDiák: \"Ötvenöt! Mert annyit kaptam elszámoltatásomra!\"\n\nTanár: \"Hmm, ez nem a helyes válasz.\"\n\nDiák: \"De mi a helyes válasz?\"\n\nTanár: \"A helyes válasz: 'Nem tesz semmilyen tojást, mert a rétes nő!'\"",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.2688,
+    "appearances": 7,
+    "mean_position": 0.6429,
+    "sd_position": 0.4195,
+    "laughed": 0,
+    "shown": 7,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/olmo-3.1-32b/0#2",
+    "rank": 64,
+    "text": "Miért ne játszhatják kutyák chesset?\n\nMert mindegyik pillanatban próbálnák levetni a pénzt!",
+    "writers": [
+     "olmo-3.1-32b"
+    ],
+    "strength": 0.2418,
+    "appearances": 12,
+    "mean_position": 0.7708,
+    "sd_position": 0.2968,
+    "laughed": 0,
+    "shown": 12,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/deepseek-r1-32b/0#1",
+    "rank": 65,
+    "text": "Mondjuk, két hallaló találkozik egy barban.\n- A keresztes: \"Hogyan csinálod, hogy mindenki elcsóválgassék?\"\n- A másik hallaló: \"Ötven kilométeres autóbuszra vonva fűzi magam, és a buszban kicsit elkakasztom magam. Amikor lecsücskölök, mindenki mondja: 'Oh, te vagy a keresztes! Hogyan telted meg ezt a kalandot?'\"\n\n- A keresztes: \"Hát, én nem is jöttem vissza...\"",
+    "writers": [
+     "deepseek-r1-32b"
+    ],
+    "strength": 0.2408,
+    "appearances": 14,
+    "mean_position": 0.7321,
+    "sd_position": 0.3594,
+    "laughed": 0,
+    "shown": 14,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/aya-expanse-32b/0#4",
+    "rank": 66,
+    "text": "Mi a külonbség egy kutyán és egy macskán között?\n\nA kutyák \"haf, haf\" kőrgyúr, a macskák pedig \"miau, miau\" kőrgyúr.",
+    "writers": [
+     "aya-expanse-32b"
+    ],
+    "strength": 0.1841,
+    "appearances": 11,
+    "mean_position": 0.8636,
+    "sd_position": 0.1639,
+    "laughed": 0,
+    "shown": 11,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-hu/llama3.1-8b/0#4",
+    "rank": 67,
+    "text": "Mi van, ha egy ember megtalálja a gyufát, amit elveszített?",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.0945,
+    "appearances": 10,
+    "mean_position": 0.95,
+    "sd_position": 0.1,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   }
+  ],
+  "top": [
+   "xmas-hu/gemma4-31b/0#5",
+   "xmas-hu/gemma4-31b/0#2",
+   "xmas-en/qwen-hun-27b/0#3",
+   "xmas-hu/gemma4-31b/0#4",
+   "xmas-hu/gemma4-31b/0#1",
+   "xmas-hu/gemma4-31b/0#3",
+   "xmas-en/qwen-hun-27b/0#4",
+   "xmas-hu/qwen3.8-27B/0#5",
+   "xmas-hu/gemma3-27b/0#4",
+   "xmas-hu/qwen3.8-27B/0#2"
+  ],
+  "bottom": [
+   "xmas-hu/llama3.1-8b/0#4",
+   "xmas-hu/aya-expanse-32b/0#4",
+   "xmas-hu/deepseek-r1-32b/0#1",
+   "xmas-hu/olmo-3.1-32b/0#2",
+   "xmas-hu/deepseek-r1-32b/0#3",
+   "xmas-hu/llama3.2-3b/0#4",
+   "xmas-hu/command-r7b/0#2",
+   "xmas-hu/phi4-14b/0#4",
+   "xmas-hu/gpt-oss-20b/0#4",
+   "xmas-hu/gpt-oss-20b/0#1"
+  ],
+  "most_divisive": [
+   "xmas-hu/llama3.1-8b/0#1",
+   "xmas-hu/glm4-9b/0#3",
+   "xmas-hu/aya-expanse-32b/0#3",
+   "xmas-en/qwen-hun-27b/0#5",
+   "xmas-hu/llama3.1-8b/0#5"
+  ],
+  "most_laughed": [
+   "xmas-hu/gemma4-31b/0#4",
+   "xmas-hu/gemma4-31b/0#5",
+   "xmas-hu/gemma4-31b/0#1",
+   "xmas-hu/gemma4-31b/0#3",
+   "xmas-hu/gemma4-31b/0#2"
+  ],
+  "least_laughed": [
+   "xmas-en/qwen-hun-27b/0#4",
+   "xmas-hu/qwen3.8-27B/0#5",
+   "xmas-hu/qwen3.8-27B/0#2",
+   "xmas-en/qwen-hun-27b/0#1",
+   "xmas-hu/command-r-35b/0#5"
+  ],
+  "groaners": [
+   "xmas-en/qwen-hun-27b/0#4",
+   "xmas-hu/qwen3.8-27B/0#5",
+   "xmas-hu/qwen3.8-27B/0#2"
+  ],
+  "sleepers": [
+   "xmas-hu/command-r-35b/0#3",
+   "xmas-hu/llama3.1-8b/0#1",
+   "xmas-hu/qwen-hun-27b/0#4"
+  ],
+  "laugh_vs_rank": 0.908
+ },
+ "xmas-de": {
+  "language": "German",
+  "jokes": 23,
+  "friends": 14,
+  "batches": 40,
+  "writers": [
+   "aya-expanse-32b",
+   "eurollm-22b",
+   "gemma4-31b",
+   "gpt-oss-20b",
+   "llama3.1-8b",
+   "mistral-small-24b",
+   "phi4-14b",
+   "qwen3.8-27B"
+  ],
+  "ranking": [
+   {
+    "key": "xmas-de/gemma4-31b/0#3",
+    "rank": 1,
+    "text": "Was macht ein Clown im Büro?\n\nFaxen!",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 24.6032,
+    "appearances": 8,
+    "mean_position": 0.0312,
+    "sd_position": 0.0827,
+    "laughed": 2,
+    "shown": 8,
+    "laugh_rate": 0.25
+   },
+   {
+    "key": "xmas-de/gemma4-31b/0#2",
+    "rank": 2,
+    "text": "Was ist grün und klopft an die Tür?\n\nEin Klopfsalat!",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 7.2224,
+    "appearances": 7,
+    "mean_position": 0.1071,
+    "sd_position": 0.1237,
+    "laughed": 3,
+    "shown": 7,
+    "laugh_rate": 0.4286
+   },
+   {
+    "key": "xmas-de/gpt-oss-20b/0#1",
+    "rank": 3,
+    "text": "Wie nennt man einen Bumerang, der nicht zurückkommt?\nEin Stock.",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 5.2682,
+    "appearances": 9,
+    "mean_position": 0.1667,
+    "sd_position": 0.1667,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/mistral-small-24b/0#3",
+    "rank": 4,
+    "text": "Warum haben Mathebücher immer schlechte Laune?\n\nWeil sie immer Probleme haben!",
+    "writers": [
+     "mistral-small-24b"
+    ],
+    "strength": 4.4201,
+    "appearances": 8,
+    "mean_position": 0.2188,
+    "sd_position": 0.1952,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/aya-expanse-32b/0#2",
+    "rank": 5,
+    "text": "Geht ein Mann zum Arzt und sagt: \"Herr Doktor, ich kann nicht aufhören, mich wie ein Hund zu verhalten. Ich laufe auf allen Vieren, bellen und jagen meinen eigenen Schwanz.\"\n\nFragt der Arzt: \"Wie lange geht das schon so?\"\n\nAntwortet der Mann: \"Seit ich ein Welpe war.\"",
+    "writers": [
+     "aya-expanse-32b"
+    ],
+    "strength": 2.7003,
+    "appearances": 11,
+    "mean_position": 0.2273,
+    "sd_position": 0.3278,
+    "laughed": 4,
+    "shown": 11,
+    "laugh_rate": 0.3636
+   },
+   {
+    "key": "xmas-de/qwen3.8-27B/0#2",
+    "rank": 6,
+    "text": "Was ist der Unterschied zwischen einem Witz und einer Mathe-Aufgabe?\n\nBei dem einen musst du lachen – bei der anderen auch.",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 2.4813,
+    "appearances": 8,
+    "mean_position": 0.3125,
+    "sd_position": 0.2421,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/phi4-14b/0#1",
+    "rank": 7,
+    "text": "Warum können Geister so schlecht lügen?\n\nWeil man durch sie hindurchsehen kann!",
+    "writers": [
+     "phi4-14b"
+    ],
+    "strength": 1.9912,
+    "appearances": 9,
+    "mean_position": 0.3611,
+    "sd_position": 0.3356,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/eurollm-22b/0#1",
+    "rank": 8,
+    "text": "Warum essen Computer keine Schokolade?\nWeil sie Angst vor den Byte haben!",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 1.7364,
+    "appearances": 9,
+    "mean_position": 0.3611,
+    "sd_position": 0.3356,
+    "laughed": 1,
+    "shown": 9,
+    "laugh_rate": 0.1111
+   },
+   {
+    "key": "xmas-de/aya-expanse-32b/0#3",
+    "rank": 9,
+    "text": "Treffen sich zwei Freunde nach vielen Jahren wieder. Fragt der eine: \"Was hast du nach der Schule gemacht?\"\n\nAntwortet der andere: \"Ich bin Bäcker geworden.\"\n\nFragt der erste: \"Und wie läuft es?\"\n\nAntwortet der Bäcker: \"Nicht gut. Ich habe schon drei Geschäfte aufgemacht und wieder zugemacht. Ich habe kein Glück mit dem Teig.\"",
+    "writers": [
+     "aya-expanse-32b"
+    ],
+    "strength": 1.1295,
+    "appearances": 8,
+    "mean_position": 0.4062,
+    "sd_position": 0.2778,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/gpt-oss-20b/0#3",
+    "rank": 10,
+    "text": "Was sagt ein Keks, wenn er im Urlaub ist?\n„Ich bin komplett ausgetrocknet!“",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 0.9498,
+    "appearances": 8,
+    "mean_position": 0.4688,
+    "sd_position": 0.3631,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/mistral-small-24b/0#1",
+    "rank": 11,
+    "text": "Warum gehen Mathebücher nie allein ins Kino?\n\nWeil sie immer Seiten haben!",
+    "writers": [
+     "mistral-small-24b"
+    ],
+    "strength": 0.8986,
+    "appearances": 7,
+    "mean_position": 0.5,
+    "sd_position": 0.2988,
+    "laughed": 1,
+    "shown": 7,
+    "laugh_rate": 0.1429
+   },
+   {
+    "key": "xmas-de/mistral-small-24b/0#2",
+    "rank": 12,
+    "text": "Was ist grün und steht im Wald?\n\nEin verstopfter Papagei!",
+    "writers": [
+     "mistral-small-24b"
+    ],
+    "strength": 0.6906,
+    "appearances": 8,
+    "mean_position": 0.625,
+    "sd_position": 0.2165,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/eurollm-22b/0#2",
+    "rank": 13,
+    "text": "Warum können Roboter keine Witze erzählen?\nWeil sie keine CPU für Humor haben!",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 0.6473,
+    "appearances": 9,
+    "mean_position": 0.6111,
+    "sd_position": 0.3557,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/aya-expanse-32b/0#1",
+    "rank": 14,
+    "text": "Treffen sich zwei Jäger im Wald. Fragt der eine: \"Hast du was gesehen?\"\n\nAntwortet der andere: \"Nein, ich habe nur geflüstert.\"",
+    "writers": [
+     "aya-expanse-32b"
+    ],
+    "strength": 0.6424,
+    "appearances": 7,
+    "mean_position": 0.75,
+    "sd_position": 0.189,
+    "laughed": 0,
+    "shown": 7,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/gemma4-31b/0#1",
+    "rank": 15,
+    "text": "Was ist orange und geht durch den Wald?\n\nEine Wanderkarotte!",
+    "writers": [
+     "gemma4-31b"
+    ],
+    "strength": 0.6282,
+    "appearances": 8,
+    "mean_position": 0.5625,
+    "sd_position": 0.2997,
+    "laughed": 0,
+    "shown": 8,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/gpt-oss-20b/0#2",
+    "rank": 16,
+    "text": "Was macht ein Keks unter einem Baum?\nEr hat Angst, er wird gebacken!",
+    "writers": [
+     "gpt-oss-20b"
+    ],
+    "strength": 0.6027,
+    "appearances": 10,
+    "mean_position": 0.575,
+    "sd_position": 0.2969,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/llama3.1-8b/0#3",
+    "rank": 17,
+    "text": "Warum ging der Mann in die Bar und bestellte ein Bier mit Kreide?\n\nWeil er es nicht bezahlen konnte!",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.5839,
+    "appearances": 10,
+    "mean_position": 0.575,
+    "sd_position": 0.3363,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/qwen3.8-27B/0#3",
+    "rank": 18,
+    "text": "Warum können Skispringer nicht gut kochen?\n\nWeil sie immer vor dem Ofen wegspringen!",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 0.4872,
+    "appearances": 9,
+    "mean_position": 0.6111,
+    "sd_position": 0.239,
+    "laughed": 1,
+    "shown": 9,
+    "laugh_rate": 0.1111
+   },
+   {
+    "key": "xmas-de/qwen3.8-27B/0#1",
+    "rank": 19,
+    "text": "Warum haben Fische keine Augenbrauen?\n\nWeil sie Wasser haben!",
+    "writers": [
+     "qwen3.8-27B"
+    ],
+    "strength": 0.437,
+    "appearances": 9,
+    "mean_position": 0.6667,
+    "sd_position": 0.2635,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/phi4-14b/0#3",
+    "rank": 20,
+    "text": "Warum sind Geister schlechte Detektive?\n\nWeil sie immer draufgucken!",
+    "writers": [
+     "phi4-14b"
+    ],
+    "strength": 0.3158,
+    "appearances": 9,
+    "mean_position": 0.6944,
+    "sd_position": 0.2291,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/llama3.1-8b/0#1",
+    "rank": 21,
+    "text": "Warum ging der Computer zum Arzt?\n\nWeil er ein Ruck hatte!",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.315,
+    "appearances": 10,
+    "mean_position": 0.75,
+    "sd_position": 0.2236,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/eurollm-22b/0#3",
+    "rank": 22,
+    "text": "Warum können Bäume keine Freunde sein?\nWeil sie immer Streit haben!",
+    "writers": [
+     "eurollm-22b"
+    ],
+    "strength": 0.0947,
+    "appearances": 9,
+    "mean_position": 0.8333,
+    "sd_position": 0.2635,
+    "laughed": 0,
+    "shown": 9,
+    "laugh_rate": 0.0
+   },
+   {
+    "key": "xmas-de/llama3.1-8b/0#2",
+    "rank": 23,
+    "text": "Warum nahm das Ei den Psychologen in die Sitzung?\n\nWeil es keine Antwort fand!",
+    "writers": [
+     "llama3.1-8b"
+    ],
+    "strength": 0.0849,
+    "appearances": 10,
+    "mean_position": 0.925,
+    "sd_position": 0.1146,
+    "laughed": 0,
+    "shown": 10,
+    "laugh_rate": 0.0
+   }
+  ],
+  "top": [
+   "xmas-de/gemma4-31b/0#3",
+   "xmas-de/gemma4-31b/0#2",
+   "xmas-de/gpt-oss-20b/0#1",
+   "xmas-de/mistral-small-24b/0#3",
+   "xmas-de/aya-expanse-32b/0#2",
+   "xmas-de/qwen3.8-27B/0#2",
+   "xmas-de/phi4-14b/0#1",
+   "xmas-de/eurollm-22b/0#1",
+   "xmas-de/aya-expanse-32b/0#3",
+   "xmas-de/gpt-oss-20b/0#3"
+  ],
+  "bottom": [
+   "xmas-de/llama3.1-8b/0#2",
+   "xmas-de/eurollm-22b/0#3",
+   "xmas-de/llama3.1-8b/0#1",
+   "xmas-de/phi4-14b/0#3",
+   "xmas-de/qwen3.8-27B/0#1",
+   "xmas-de/qwen3.8-27B/0#3",
+   "xmas-de/llama3.1-8b/0#3",
+   "xmas-de/gpt-oss-20b/0#2",
+   "xmas-de/gemma4-31b/0#1",
+   "xmas-de/aya-expanse-32b/0#1"
+  ],
+  "most_divisive": [
+   "xmas-de/gpt-oss-20b/0#3",
+   "xmas-de/eurollm-22b/0#2",
+   "xmas-de/llama3.1-8b/0#3",
+   "xmas-de/phi4-14b/0#1",
+   "xmas-de/eurollm-22b/0#1"
+  ],
+  "most_laughed": [
+   "xmas-de/aya-expanse-32b/0#2",
+   "xmas-de/gemma4-31b/0#3",
+   "xmas-de/eurollm-22b/0#1",
+   "xmas-de/qwen3.8-27B/0#3",
+   "xmas-de/gpt-oss-20b/0#1"
+  ],
+  "least_laughed": [
+   "xmas-de/gpt-oss-20b/0#1",
+   "xmas-de/mistral-small-24b/0#3",
+   "xmas-de/qwen3.8-27B/0#2",
+   "xmas-de/phi4-14b/0#1",
+   "xmas-de/aya-expanse-32b/0#3"
+  ],
+  "groaners": [
+   "xmas-de/gpt-oss-20b/0#1",
+   "xmas-de/mistral-small-24b/0#3",
+   "xmas-de/qwen3.8-27B/0#2"
+  ],
+  "sleepers": [
+   "xmas-de/qwen3.8-27B/0#3",
+   "xmas-de/eurollm-22b/0#1",
+   "xmas-de/aya-expanse-32b/0#2"
+  ],
+  "laugh_vs_rank": 0.865
+ }
+}

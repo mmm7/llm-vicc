@@ -22,3 +22,6 @@ data/judge_queue.log
 data/judge_queue.out
 data/judge_queue.pid
 data/judge_queue.stop
+
+# built report (the published copy is docs/)
+build/

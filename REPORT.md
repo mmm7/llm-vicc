@@ -15,6 +15,8 @@ The idea: a full public report, serious in tone and playful in content: a mock s
 
 ## Structure
 
+Every section ends with a small box of **odd findings**, the kind of thing nobody planned to look for. They are collected in the next part as we find them, so they are not forgotten.
+
 0. **Front matter**: title, mock-serious abstract, a "headline results" box with four or five numbers.
 1. **The jokes themselves** (the headline)
    - Joke of the study; the golden top 10 and bottom 10 with text, model, language, laugh count.
@@ -23,7 +25,7 @@ The idea: a full public report, serious in tone and playful in content: a mock s
    - Figure: how the pool was made (raw generations, cleaned, deduplicated, rated).
 2. **The models as joke tellers**
    - Leaderboard per language and overall: strength, laugh rate, share of the top 10, always with the number of jokes (most models wrote only 3–5).
-   - **Refusals and nonsense rate**, as their own columns (see data work below).
+   - **How the models fail**: one table, a row per model, columns Refusal, Essay or long story, Incoherent or nonsense (merged), Wrong language, and in every cell the counts as EN/HU/DE (a dash for none), next to how many jokes the model wrote in each language. Counts, not percentages: a model wrote only 5, 5 and 3 jokes. Two llama3.2-3b answers (a number puzzle and a bare "not a joke") fit none of the columns; they go in a footnote and in the totals. Plus a separate column for chattiness (how often the cleaner had to strip an intro or an explanation); that is not a failure, only a habit.
    - Originality: famous jokes against original ones. Comedic fatigue (ordinal in the conversation). Size and thinking against funniness. GPU time per laugh. Consistency across languages.
 3. **The models as judges**
    - Leaderboard: rho with the golden ranking by language, with the ceiling (`DESIGN.md`, "Final evaluation"); price and dollars per correlation point; position bias; self-agreement; run-to-run noise; language effect.
@@ -40,7 +42,23 @@ The idea: a full public report, serious in tone and playful in content: a mock s
    - Needs a new run: every judge ranks the exact batches the friends saw (about 290 batches per judge in the three languages).
 6. **Languages**: correlation between languages of writer strength and judge quality; reliability by language.
 7. **Methods, limitations (mock), acknowledgements** by animal.
-8. **Appendix**: all 23 judges by language and metric; all models by language; every joke ranked with text; the per-friend table by alias; the prompts verbatim; the designs; costs.
+8. **Appendix** (A, every joke ranked with its full text, writers, laugh rate and average place, **built**; the rest still to do): all 23 judges by language and metric; all models by language; every joke ranked with text; the per-friend table by alias; the prompts verbatim; the designs; costs.
+
+## Odd findings (collected as we go)
+
+Each is a candidate for the box at the end of its section. All numbers below were checked against the data on 2026-12-23.
+
+**Section 1, the jokes**
+- **The Kannada winner.** The Hungarian joke of the study (the parrot that swears, by gemma4-31b) has a Kannada fragment in the middle of a Hungarian word: *tiszteletudರವಾಗಿ*. The intended word is *tisztelettudóan* ("respectfully"; confirmed by the native speaker, 2026-12-23); the model got as far as *tiszteletud-*, dropping a *t*, and the next piece came out in Kannada. The Kannada piece, ರವಾಗಿ (*-ravāgi*), is Kannada's adverb ending, doing the job of "-ly" in the slot where the sentence needed one. The text the friends saw had it, and all 10 friends who got that joke ranked it **first**. Kept in the pool unedited, on purpose. **Explained in the report** (a note after the Hungarian joke of the study; built automatically whenever a winner contains Kannada).
+- **Repetition: the English pool is mostly the same jokes.** 80 usable English generations came to only **33 distinct jokes**; Hungarian 69 to 67 and German 24 to 23. In English the models converge on the same dad jokes: the scarecrow pun (*outstanding in his field*) from 11 of the 17 models, the atoms pun 10 times (8 models, two of them twice), the fake noodle from 10 models (*impasta*) from 10, the skeletons, the math book, the bicycle (*two tired*). And the English winner, the *can't opener* pun, was told by four of them independently. In Hungarian and German, with no memorised jokes to fall back on, the models made jokes up instead.
+- **A model repeats itself too**: the same model told the same joke twice in one language, e.g. phi4-14b twice in both Hungarian and German (the German ghosts-can't-lie joke), command-r-35b once in Hungarian. (A third case, mistral-small-24b telling the same Dutch joke three times, is out of scope with Dutch and Czech.)
+
+- **The bottom of the English table is deepseek-r1-32b's**: it wrote five of the nine lowest-ranked English jokes (places 25 and 27 to 30; mostly puns on a theme, e.g. *fin-ance*, *wool-come*), and none of them made a single friend laugh. Check the exact count with the final table before printing.
+
+**Section 2, the models as joke tellers**
+- **The wrong-language model.** qwen-hun-27b, the Hungarian fine-tune, was asked for English jokes and answered in Hungarian **all five times** (*Természetesen, egy rövid tréfa…*, *Szívesen! Íme egy újabb…*): it was tuned so hard for Hungarian that it forgot it could do anything else. Those five were moved to the Hungarian event and rated there. Count it as its own column in the failure table.
+- **Chattiness**: from 0 of 10 replies needing cleaning (command-r-35b) to 19 of 19 (phi4-14b, eurollm-22b).
+- Refusals are one model's habit: mistral-small-24b refused all five Hungarian requests (the English and German ones it told).
 
 ## The public address (vicc.50.hu)
 
@@ -54,18 +72,18 @@ The closed page of a friend (their own link, Hungarian, English or German) shows
 
 | Need | Source | State |
 |---|---|---|
-| Golden ranking and per-friend agreement, leave-one-out | `data/human_ratings.csv` (exported from the closed `rating.db`, 2026-12-23) | analysis code exists for the golden ranking; per-friend scores not built |
-| Refusals and nonsense rate | exclusion reasons in `annotations.json`, `finish_reason`, empty replies, wrong language, stripped explanations and intros, share of a model's jokes in the bottom quartile | not tabulated; the reasons need categorising first |
+| Golden ranking and per-friend agreement, leave-one-out | `data/human_ratings.csv` (exported from the closed `rating.db`, 2026-12-23) | golden ranking done (`results/jokes.json`); per-friend scores not built |
+| Refusals and nonsense rate | exclusion reasons in `annotations.json`, `finish_reason`, empty replies, wrong language, stripped explanations and intros, share of a model's jokes in the bottom quartile | categories decided (refusal; essay or long story; incoherent or nonsense; wrong language); counts per model and language are known, the table is not built into the report yet |
 | Originality (famous or not) | a labelling pass with a frontier model, cheap | not done |
 | Fastest batch | `batches.assigned_at`, `submitted_at` | available |
 | Judges on the friends' own batches | new judge run on the exact human batches | not done; a few dollars |
 | Self-preference | judge and writer overlap in the data | not built |
-| Figures | matplotlib (SVG) | not installed |
+| Figures | matplotlib (SVG), WeasyPrint, numpy, markdown | installed; Figure 1 built |
 
 ## Build order
 
 1. Data audit: categorise refusals and nonsense, label originality, per-friend scores.
-2. Numbers and figures per section, in report order, into `results.json`.
+2. Numbers and figures, **one section at a time** (a vertical slice: `results/<section>.json`, figure, HTML, PDF), not all results first: the shape of a result depends on how it is shown. Order: section 1 and the skeleton (**done**: `jokes results jokes`, `jokes report`), then 3 (judges), then 2 (writers), then 4, 5 and 6.
 3. HTML skeleton, the build, the PDF; check pages by rendering them to images.
 4. The judge run on the friends' batches, then section 5.
 5. Personal summaries.
