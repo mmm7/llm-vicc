@@ -1,7 +1,15 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>The LLM Joke Study</h1>
-<p>A double-blind study of jokes told by open-weight language models running on a single home server. Friends rank the jokes in small batches without knowing which model wrote which.</p>
-<p>The results will be published on this page at Christmas 2026.</p>
-<p>You can ask for a rating link from Máté.</p>
+<p>Language models running on a single home server wrote jokes in several languages. Friends ranked them in small batches without knowing which model wrote which, and language models ranked them too. The questions: are machines funny, and do they know funny when they see it?</p>
+{% if report_url %}
+<p>The results are in.</p>
+<p class="actions">
+  <a class="linkbutton" href="/report">Read the report</a>
+  <a class="linkbutton" href="/report.pdf">PDF</a>
+  {% if code_url %}<a class="linkbutton" href="{{ code_url }}">Code and data</a>{% endif %}
+</p>
+{% else %}
+<p>Rating is closed. Thank you to everyone who rated! The results are coming at Christmas.</p>
+{% endif %}
 {% endblock %}

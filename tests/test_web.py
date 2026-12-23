@@ -142,7 +142,7 @@ def test_phase_cli(site, tmp_path, monkeypatch):
 def test_main_page(site):
     client, _ = site
     response = client.get("/")
-    assert response.status_code == 200 and "ask for a rating link" in response.text
+    assert response.status_code == 200 and "Rating is closed" in response.text
     assert "@" not in response.text  # no contact details
 
 
@@ -282,3 +282,34 @@ def test_status_counts_laughs(site, tmp_path, monkeypatch):
     monkeypatch.setattr(rating, "DB_PATH", tmp_path / "rating.db")
     result = CliRunner().invoke(cli.app, ["status", "-e", "xmas-en"])
     assert "made me laugh: 3 presses; 2 of 33 jokes with at least one" in result.output
+
+
+def test_home_page_without_a_report_says_results_are_coming(site):
+    client, _ = site
+    r = client.get("/")
+    assert r.status_code == 200 and "Rating is closed" in r.text and "Read the report" not in r.text
+    assert r.headers["x-robots-tag"] == "noindex"
+    assert client.get("/report", follow_redirects=False).status_code == 404
+    assert client.get("/report.pdf", follow_redirects=False).status_code == 404
+
+
+def test_home_page_with_a_report_links_and_redirects(tmp_path):
+    from dataclasses import replace
+
+    config = replace(load(), report_url="https://example.github.io/study", code_url="https://github.com/x/y")
+    client = TestClient(create_app(config, rating_path=tmp_path / "r.db"))
+    html = client.get("/").text
+    assert "Read the report" in html and "Rating is closed" not in html
+    assert 'href="/report"' in html and 'href="/report.pdf"' in html and 'href="https://github.com/x/y"' in html
+    r = client.get("/report", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (302, "https://example.github.io/study/")
+    r = client.get("/report.pdf", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (302, "https://example.github.io/study/report.pdf")
+    no_code = replace(config, code_url="")
+    assert "Code and data" not in TestClient(create_app(no_code, rating_path=tmp_path / "r.db")).get("/").text
+
+
+def test_robots_keeps_crawlers_off_the_personal_links(site):
+    client, _ = site
+    r = client.get("/robots.txt")
+    assert r.status_code == 200 and "Disallow: /e/" in r.text and r.headers["content-type"].startswith("text/plain")

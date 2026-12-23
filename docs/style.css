@@ -1,0 +1,6 @@
+body { font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; background: #fff; margin: 0; }
+main { max-width: 680px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 28px; line-height: 1.2; }
+code { background: #f4f1ea; padding: 1px 5px; border-radius: 4px; }
+img { max-width: 100%; height: auto; }
+.note { background: #fff7e0; border-left: 4px solid #e0b000; padding: 8px 14px; border-radius: 4px; }

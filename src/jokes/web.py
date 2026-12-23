@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.datastructures import FormData
@@ -89,7 +89,20 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
 
     @app.get("/")
     def home(request: Request):
-        return page(request, "home.html")
+        return page(request, "home.html", report_url=config.report_url, code_url=config.code_url)
+
+    @app.get("/report")
+    @app.get("/report.pdf")
+    def report(request: Request):
+        """A stable address for the published report, wherever it is hosted."""
+        if not config.report_url:
+            raise HTTPException(404, "The report is not published yet.")
+        target = config.report_url + ("/report.pdf" if request.url.path.endswith(".pdf") else "/")
+        return RedirectResponse(target, status_code=302, headers=HEADERS)
+
+    @app.get("/robots.txt")
+    def robots():
+        return PlainTextResponse("User-agent: *\nDisallow: /e/\n", headers=HEADERS)
 
     @app.get("/healthz")
     def healthz():

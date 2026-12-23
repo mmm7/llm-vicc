@@ -35,6 +35,8 @@ class Config:
     jokes_per_conversation: int
     batch_size: int
     public_url: str
+    report_url: str  # the published report; empty until it exists
+    code_url: str  # the public repository; optional
     events: dict[str, Event]
 
     def event(self, name: str) -> Event:
@@ -50,6 +52,7 @@ def load(path: Path = CONFIG_PATH) -> Config:
         raise SystemExit("config.toml: `models` ended up inside [litellm]; move it above the first [table].")
     gen = raw.get("generation", {})
     rating = raw.get("rating", {})
+    site = raw.get("site", {})
     default_share = float(rating.get("max_share_per_friend", 0.5))
     models = list(raw.get("models", []))
     conversations = int(gen.get("conversations", 1))
@@ -79,5 +82,7 @@ def load(path: Path = CONFIG_PATH) -> Config:
         jokes_per_conversation=jokes_per_conversation,
         batch_size=int(rating.get("batch_size", 5)),
         public_url=str(rating.get("public_url", "")).rstrip("/"),
+        report_url=str(site.get("report_url", "")).rstrip("/"),
+        code_url=str(site.get("code_url", "")).rstrip("/"),
         events=events,
     )

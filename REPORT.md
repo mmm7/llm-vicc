@@ -41,6 +41,10 @@ The idea: a full public report, serious in tone and playful in content: a mock s
 7. **Methods, limitations (mock), acknowledgements** by animal.
 8. **Appendix**: all 23 judges by language and metric; all models by language; every joke ranked with text; the per-friend table by alias; the prompts verbatim; the designs; costs.
 
+## The public address (vicc.50.hu)
+
+The app serves a small landing page at `https://vicc.50.hu/`: title, two sentences, and "Rating is closed… results are coming" until `[site] report_url` is set in `config.toml`; then buttons for the report, the PDF and (with `code_url`) the code. `/report` and `/report.pdf` redirect (302) to the report on GitHub Pages, so the links stay valid if it moves; both return 404 until `report_url` is set. `/robots.txt` disallows `/e/`. The landing page stays `noindex` for now (change in `base.html` when it should be found). `docs/` holds a test page for GitHub Pages (source: branch `main`, folder `/docs`, with an empty `.nojekyll`); the build will replace it. The VM needs a deploy for any of this to show.
+
 ## Personalised page
 
 The closed page of a friend (their own link, Hungarian, English or German) shows a quick summary for their alias: batches done, how their ranking compared with the crowd's, their laugh rate, their fastest batch, any award, the AI they are most like, and a link to the report. `jokes report` writes a small `personal.json` per alias, which is deployed to the VM like `friends.json`; the page looks the alias up through the token, so tokens never leave the VM. Dutch and Czech friends get the thank-you page and the link, without statistics. (Not yet agreed; assumed.)
