@@ -707,6 +707,17 @@ def results_jokes(
     typer.echo(f"wrote {results.build_jokes(ratings)}")
 
 
+@results_app.command("judges")
+def results_judges(
+    ratings: Annotated[Path | None, typer.Option(help="The friends' ratings CSV; default data/human_ratings.csv.")] = None,
+    rounds: Annotated[int, typer.Option(help="Bootstrap rounds for the intervals (about 8 minutes at 100).")] = 100,
+) -> None:
+    """Section 3: every judge against the friends, per language, with costs, noise, self-preference and similarity."""
+    from jokes import results
+
+    typer.echo(f"wrote {results.build_judges(ratings, rounds)}")
+
+
 @app.command("report")
 def report_cmd(
     out: Annotated[Path | None, typer.Option(help="Output folder; default build/report.")] = None,

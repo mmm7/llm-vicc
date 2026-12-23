@@ -20,6 +20,11 @@ h2.appendix { break-before: page; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: .8em 0 1.4em; }
 th { text-align: left; border-bottom: 2px solid var(--ink); padding: 4px 8px 4px 0; }
 td { border-bottom: 1px solid var(--rule); padding: 5px 8px 5px 0; vertical-align: top; }
+table.compact { font-size: 12.5px; }
+table.compact td:first-child { white-space: nowrap; }
+table.wide { font-size: 10.5px; }
+.nowrap { white-space: nowrap; }
+table.wide td, table.wide th { padding-right: 5px; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 figure { margin: 1.4em 0; } figure img { width: 100%; height: auto; }
 figcaption { font-size: 13px; color: var(--muted); margin-top: .3em; }

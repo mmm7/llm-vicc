@@ -29,8 +29,7 @@
 </nav>
 
 {% for s in sections %}
-{% if s.id == "jokes" %}{% include "sec_jokes.html.j2" %}
-{% elif s.id == "appendix" %}{% include "sec_appendix.html.j2" %}
+{% if not s.placeholder %}{% include "sec_" ~ s.id ~ ".html.j2" %}
 {% else %}<section class="placeholder" id="{{ s.id }}">
 <h2>{{ s.title }}</h2>
 <p class="placeholder-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>

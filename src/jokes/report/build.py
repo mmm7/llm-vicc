@@ -19,19 +19,91 @@ DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 # a Lorem ipsum placeholder, and `build(final=True)` refuses to build while any is left.
 SECTIONS = [
     {"id": "abstract", "title": "Abstract", "real": False},
-    {"id": "jokes", "title": "1. The jokes themselves", "real": True},
+    {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"]},
     {"id": "writers", "title": "2. The models as joke tellers", "real": False},
-    {"id": "judges", "title": "3. The models as judges", "real": False},
+    {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"]},
     {"id": "awards", "title": "4. Human awards", "real": False},
     {"id": "humans-vs-ai", "title": "5. Humans against AIs", "real": False},
     {"id": "languages", "title": "6. Languages", "real": False},
     {"id": "methods", "title": "7. Methods, limitations and thanks", "real": False},
-    {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True},
+    {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
+    {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
 ]
 
 
-def placeholders() -> list[str]:
-    return [s["id"] for s in SECTIONS if not s["real"]]
+def is_built(section: dict, results_dir: Path | None = None) -> bool:
+    """A section is real when it has a template and every results file it reads exists."""
+    root = Path(results_dir or results.RESULTS_DIR)
+    return section["real"] and all((root / f"{n}.json").exists() for n in section.get("needs", []))
+
+
+def placeholders(results_dir: Path | None = None) -> list[str]:
+    return [s["id"] for s in SECTIONS if not is_built(s, results_dir)]
+
+
+def similarity_summary(judges: dict, top: int = 12) -> dict:
+    """Average agreement among the judges shown in Figure 3, and between them and the friends."""
+    sim = judges["similarity"]
+    idx = {n: i for i, n in enumerate(sim["names"])}
+    chosen = figures.closest_to_friends(judges, top)
+    ai = [n for n in chosen if n != "friends"]
+    pair = [sim["matrix"][idx[a]][idx[b]] for k, a in enumerate(ai) for b in ai[k + 1:]]
+    friend = [sim["matrix"][idx[a]][idx["friends"]] for a in ai]
+    return {"among": sum(pair) / len(pair), "with_friends": sum(friend) / len(friend), "n": len(ai), "floor": figures.similarity_floor(judges, top)}
+
+
+def top_rows(judges: dict, events: list[str]) -> list[dict]:
+    """Per language: chance, the friends' own consistency and the judges' overlap with the friends' top 5 and top 10."""
+    import statistics
+
+    out = []
+    for ev in events:
+        e = judges["events"][ev]
+        base = e.get("top_baseline")
+        if not base:
+            continue
+        row = {"language": e["language"], "jokes": base["jokes"]}
+        for k in (5, 10):
+            vals = [j[f"top{k}"] for j in e["judges"]]
+            row[k] = {"chance": base[f"top{k}_chance"], "halves": base[f"top{k}_halves"], "best": max(vals), "median": statistics.median(vals)}
+        out.append(row)
+    return out
+
+
+def stock_events(judges: dict) -> list[dict]:
+    """Languages where some joke was told by four or more models: the stock jokes, with what to say about them."""
+    out = []
+    for ev, data in judges.get("stock", {}).get("events", {}).items():
+        if "stock" in data["groups"]:
+            out.append({"event": ev, "language": judges["events"][ev]["language"], **data["groups"]["stock"],
+                        "top5_stock": data["friends_top5_stock"], "ranks": data["friends_top5_stock_ensemble_ranks"],
+                        "jokes_total": len(data["jokes"])})
+    return out
+
+
+def judge_table(judges: dict, events: list[str]) -> list[dict]:
+    """One row per judge for the cost table, best first."""
+    rows = {}
+    for ev in events:
+        for j in judges["events"][ev]["judges"]:
+            r = rows.setdefault(j["judge"], {"name": j["judge"], "rho": dict.fromkeys(events), "taus": [], "biased": False})
+            r["rho"][ev] = f"{j['rho']:.2f}" if j["rho"] is not None else None
+            if j["rho"] is not None:
+                r.setdefault("rhos", []).append(j["rho"])
+            if j["self_tau"] is not None:
+                r["taus"].append(j["self_tau"])
+            r["biased"] |= (j["bias_share"] or 0) > judges["bias_flag"]
+            if (j["bias_share"] or 0) > judges["bias_flag"] and (j["bias_share"] > r.get("slot_share", 0)):
+                r["slot_share"], r["slot"] = j["bias_share"], f"#{j['bias_pos']} in {j['bias_share']:.0%} ({ev[-2:].upper()})"
+    for name, r in rows.items():
+        c = judges["judges"][name]
+        r["kind"] = c["kind"]
+        r["mean"] = sum(r.get("rhos", [0])) / max(1, len(r.get("rhos", [])))
+        r["cost"] = f"${c['usd']:.2f}" if c["usd"] is not None else f"{c['hours']:.1f} h"
+        r["tokens"] = f"{c['tokens_out_per_call']:.0f}" if c["tokens_out_per_call"] is not None else "–"
+        r["tau"] = f"{sum(r['taus']) / len(r['taus']):+.2f}" if r["taus"] else "–"
+        r.setdefault("slot", "")
+    return sorted(rows.values(), key=lambda r: -r["mean"])
 
 
 def _oneline(text: str) -> str:
@@ -57,13 +129,29 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
     jokes = results.read("jokes", results_dir)
     events = [e for e in results.EVENTS if e in jokes]
     rhos = [jokes[e]["laugh_vs_rank"] for e in events]
-    return {
+    extra = {}
+    if (Path(results_dir or results.RESULTS_DIR) / "judges.json").exists():
+        jd = results.read("judges", results_dir)
+        je = [e for e in events if e in jd["events"]]
+        extra = {
+            "judges": jd,
+            "judge_rows": judge_table(jd, je),
+            "self_pref": sorted(jd["self_preference"], key=lambda p: (not p["measured"], -(p["own_bonus"] or 0))),
+            "ceilings": ", ".join(f"{jd['events'][e]['ceiling']:.2f} in {jd['events'][e]['language']}" for e in je),
+            "sim": similarity_summary(jd),
+            "top_rows": top_rows(jd, je),
+            "stock": stock_events(jd),
+            "ensemble_n": len(jd.get("stock", {}).get("ensemble", [])),
+            "self_by_judge": {p["judge"]: p for p in jd["self_preference"]},
+            "ranks_per_joke": min(j["per_joke"] for e in je for j in jd["events"][e]["judges"]),
+        }
+    return extra | {
         "built": date.today().isoformat(),
         "code_url": code_url or "https://github.com/mmm7/llm-vicc",
         "jokes": jokes,
         "events": events,
         "colours": figures.COLOURS,
-        "sections": [{**s, "placeholder": not s["real"]} for s in SECTIONS],
+        "sections": [{**s, "placeholder": not is_built(s, results_dir)} for s in SECTIONS],
         "totals": {
             "jokes": sum(jokes[e]["jokes"] for e in events),
             "batches": sum(jokes[e]["batches"] for e in events),
@@ -77,14 +165,19 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
 
 
 def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = True, code_url: str = "", final: bool = False) -> Path:
-    if final and placeholders():
-        raise ValueError("Not final: placeholder sections left: " + ", ".join(placeholders()))
+    if final and placeholders(results_dir):
+        raise ValueError("Not final: placeholder sections left: " + ", ".join(placeholders(results_dir)))
     out = Path(out or DEFAULT_OUT)
     ctx = context(results_dir, code_url)
     if out.exists():
         shutil.rmtree(out)
     (out / "figures").mkdir(parents=True)
     figures.laughs_vs_rank(ctx["jokes"], out / "figures" / "laughs_vs_rank.svg")
+    if "judges" in ctx:
+        figures.judge_dots(ctx["judges"], out / "figures" / "judge_dots.svg")
+        figures.judge_similarity(ctx["judges"], out / "figures" / "judge_similarity.svg")
+        for s in ctx["stock"]:
+            figures.stock_slope(ctx["judges"]["stock"], s["event"], s["language"], out / "figures" / f"stock_{s['event'][-2:]}.svg")
     shutil.copy(HERE / "report.css", out / "report.css")
     (out / ".nojekyll").touch()
     env = Environment(loader=FileSystemLoader(HERE), autoescape=select_autoescape(["j2", "html"]))

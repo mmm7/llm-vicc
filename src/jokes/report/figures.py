@@ -44,3 +44,134 @@ def laughs_vs_rank(jokes: dict, path: Path) -> Path:
     fig.savefig(path, format="svg", bbox_inches="tight")
     plt.close(fig)
     return path
+
+
+def judge_dots(judges: dict, path: Path) -> Path:
+    """Every judge's agreement with the friends, one dot per language, against what even a perfect judge could reach."""
+    events = [e for e in COLOURS if e in judges["events"]]
+    names: dict[str, dict] = {}
+    for ev in events:
+        for j in judges["events"][ev]["judges"]:
+            names.setdefault(j["judge"], {})[ev] = j
+    mean = lambda d: sum(j["rho"] for j in d.values() if j["rho"] is not None) / max(1, sum(j["rho"] is not None for j in d.values()))
+    order = sorted(names, key=lambda n: -mean(names[n]))
+    fig, ax = plt.subplots(figsize=(8.6, 0.27 * len(order) + 1.6))
+    ys = list(range(len(order)))[::-1]
+    for ev in events:
+        ceiling = judges["events"][ev]["ceiling"]
+        ax.axvline(ceiling, color=COLOURS[ev], lw=1.1, ls=(0, (4, 3)), alpha=.8, zorder=1)
+    ax.axvline(0, color="#999999", lw=1, zorder=1)
+    for y, n in zip(ys, order):
+        for k, ev in enumerate(events):
+            j = names[n].get(ev)
+            if not j or j["rho"] is None:
+                continue
+            yy = y + (1 - k) * 0.17
+            ax.plot([j["lo"], j["hi"]], [yy, yy], color=COLOURS[ev], lw=1.3, alpha=.55, solid_capstyle="round", zorder=2)
+            ax.scatter([j["rho"]], [yy], s=26, color=COLOURS[ev], edgecolor="white", linewidth=.9, zorder=3)
+    labels = []
+    for n in order:
+        flagged = any(j["bias_share"] is not None and j["bias_share"] > judges["bias_flag"] for j in names[n].values())
+        labels.append(n + (" †" if flagged else ""))
+    ax.set_yticks(ys, labels, fontsize=8.6)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(-0.35, 1.0)
+    ax.set_ylim(-0.7, len(order) - 0.3)
+    ax.set_xlabel("Agreement with the friends' ranking (Spearman ρ); dashed lines: the most a judge could reach")
+    handles = [plt.Line2D([], [], marker="o", ls="", color=COLOURS[e], label=judges["events"][e]["language"]) for e in events]
+    ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=9)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+SIMILARITY_FLOOR = 0.6  # the colour scale starts here: every pair shown agrees at least this much
+
+
+def closest_to_friends(judges: dict, top: int = 12) -> list[str]:
+    """The friends, then the judges whose rankings are closest to theirs."""
+    sim = judges["similarity"]
+    names, matrix = sim["names"], sim["matrix"]
+    idx = {n: i for i, n in enumerate(names)}
+    score = {n: matrix[idx[n]][idx["friends"]] for n in names if n != "friends" and matrix[idx[n]][idx["friends"]] is not None}
+    return ["friends"] + sorted(score, key=lambda n: -score[n])[:top]
+
+
+def similarity_floor(judges: dict, top: int = 12) -> float:
+    """Where the colour scale starts: 0.6, or lower (in steps of 0.1) if some pair shown agrees less than that."""
+    sim = judges["similarity"]
+    idx = {n: i for i, n in enumerate(sim["names"])}
+    chosen = closest_to_friends(judges, top)
+    low = min(sim["matrix"][idx[a]][idx[b]] for a in chosen for b in chosen if sim["matrix"][idx[a]][idx[b]] is not None)
+    return min(SIMILARITY_FLOOR, math.floor(low * 10) / 10)
+
+
+def judge_similarity(judges: dict, path: Path, top: int = 12) -> Path:
+    """Which judges rank the jokes alike: the friends and the twelve judges closest to them."""
+    sim = judges["similarity"]
+    names, matrix = sim["names"], sim["matrix"]
+    idx = {n: i for i, n in enumerate(names)}
+    chosen = closest_to_friends(judges, top)
+    m = [[matrix[idx[a]][idx[b]] for b in chosen] for a in chosen]
+    fig, ax = plt.subplots(figsize=(7.6, 6.6))
+    shown = [[(v if v is not None else float("nan")) for v in row] for row in m]
+    floor = similarity_floor(judges, top)
+    im = ax.imshow(shown, cmap="Blues", vmin=floor, vmax=1)
+    ax.set_xticks(range(len(chosen)), chosen, rotation=60, ha="right", fontsize=8.5)
+    ax.set_yticks(range(len(chosen)), chosen, fontsize=8.5)
+    ax.grid(False)
+    for i, row in enumerate(m):
+        for j, v in enumerate(row):
+            if v is not None:
+                ax.text(j, i, f"{v:.2f}".lstrip("0") if v < 1 else "1", ha="center", va="center", fontsize=7.2,
+                        color="white" if v > 0.82 else INK)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    fig.colorbar(im, ax=ax, shrink=.7, label="Agreement (Spearman ρ)")
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+def _short(text: str, n: int) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def stock_slope(stock: dict, event: str, language: str, path: Path, label_top: int = 5) -> Path:
+    """Each joke's rank among the friends against its rank among the good judges; jokes many models told are highlighted."""
+    data = stock["events"][event]
+    rows = data["jokes"]
+    n = len(rows)
+    colour = COLOURS.get(event, "#257de0")
+    fig, ax = plt.subplots(figsize=(8.4, 0.155 * n + 1.1))
+    for r in rows:
+        hot = r["writers"] >= 4
+        ax.plot([0, 1], [r["friends_rank"], r["ensemble_rank"]], color=colour if hot else "#c9c9c9",
+                lw=2.2 if hot else 0.9, alpha=1 if hot else 0.9, zorder=3 if hot else 2, solid_capstyle="round")
+        ax.scatter([0, 1], [r["friends_rank"], r["ensemble_rank"]], s=22 if hot else 9, color=colour if hot else "#b0b0b0",
+                   edgecolor="white", linewidth=.7, zorder=4 if hot else 3)
+        if hot:
+            ax.text(-0.04, r["friends_rank"], f'{_short(r["text"], 34)}  ×{r["writers"]}   #{r["friends_rank"]}', ha="right", va="center", fontsize=8, color=INK)
+            ax.text(1.04, r["ensemble_rank"], f'#{r["ensemble_rank"]}', ha="left", va="center", fontsize=8, color=colour)
+        elif r["ensemble_rank"] <= label_top:
+            ax.text(1.04, r["ensemble_rank"], f'#{r["ensemble_rank"]}  {_short(r["text"], 34)}', ha="left", va="center", fontsize=8, color="#555555")
+    ax.set_xlim(-1.45, 2.35)
+    ax.set_ylim(n + 0.8, 0.2)
+    ax.set_xticks([0, 1], ["Friends' rank", "Good judges' rank"], fontsize=9.5)
+    ax.xaxis.tick_top()
+    ax.set_yticks([])
+    ax.tick_params(axis="x", length=0)
+    ax.grid(False)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path

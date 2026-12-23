@@ -1,5 +1,7 @@
 import json
+import math
 
+import pytest
 from typer.testing import CliRunner
 
 from jokes import cli, rating, results
@@ -117,7 +119,7 @@ def test_every_section_is_in_the_contents_and_has_its_anchor(tmp_path):
     for s in build.SECTIONS:
         assert f'href="#{s["id"]}"' in nav and f'id="{s["id"]}"' in html, s["id"]
         assert html.count(f'id="{s["id"]}"') == 1
-    assert html.count("Lorem ipsum") == len(build.placeholders()) == 7
+    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 8
 
 
 def test_a_final_build_refuses_placeholders(tmp_path):
@@ -128,3 +130,88 @@ def test_a_final_build_refuses_placeholders(tmp_path):
         build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False, final=True)
     res = CliRunner().invoke(cli.app, ["report", "--final", "--no-pdf", "--out", str(tmp_path / "o2")])
     assert res.exit_code != 0 and "placeholder" in res.output + str(res.exception)
+
+
+def judge_records():
+    """Three batches of five of the six jokes; a judge that agrees with the friends, one that reverses them,
+    and a paid one with token usage. Each judged twice."""
+    d = design()
+    keys = list(d["xmas-en"]["jokes"])
+    d["xmas-en"]["batches"] = [keys[0:5], keys[1:6], [keys[0], keys[2], keys[3], keys[4], keys[5]]] * 4
+    recs = []
+    for judge_name, flip in (("m0", False), ("reverser", True), ("or-cheap", False)):
+        for b, batch in enumerate(d["xmas-en"]["batches"]):
+            for rep in (0, 1):
+                order = sorted(batch, reverse=flip)
+                recs.append({"judge": judge_name, "event": "xmas-en", "batch": b, "rep": rep,
+                             "batch_hash": results.judge.batch_hash(batch), "order": batch, "ranking": order,
+                             "laughed": [], "error": None, "latency_s": 2.0,
+                             "usage": {"completion_tokens": 100, "cost": 0.01 if judge_name == "or-cheap" else None}})
+    return d, recs
+
+
+def more_friends():
+    return [{**r, "alias": r["alias"] + "x"} for r in rows()] + rows()
+
+
+def test_judges_section_scores_costs_and_similarity(tmp_path):
+    d, recs = judge_records()
+    sec = results.judges_section(d, recs, more_friends(), rounds=5, events=("xmas-en",))
+    ev = sec["events"]["xmas-en"]
+    by = {j["judge"]: j for j in ev["judges"]}
+    assert by["m0"]["rho"] > 0.9 and by["reverser"]["rho"] < -0.9
+    assert ev["ceiling"] == pytest.approx(math.sqrt(ev["reliability"]), abs=1e-3)
+    assert len(by["m0"]["passes"]) == 2 and by["m0"]["self_tau"] == 1.0
+    assert sec["judges"]["or-cheap"]["kind"] == "frontier" and sec["judges"]["or-cheap"]["usd"] == pytest.approx(0.24, abs=1e-3)
+    assert sec["judges"]["m0"]["usd"] is None and sec["judges"]["m0"]["tokens_out_per_call"] == 100
+    sim = sec["similarity"]
+    assert sim["names"][0] == "friends" and sim["matrix"][0][0] == 1.0
+    assert sim["matrix"][sim["names"].index("m0")][0] > 0.9 > sim["matrix"][0][sim["names"].index("reverser")]
+    sp = {p["judge"]: p for p in sec["self_preference"]}
+    assert sp["m0"]["jokes"] == 1 and sp["m0"]["measured"] and 0 < sp["m0"]["chance"] <= 1 and "reverser" not in sp
+    path = results.write("judges", sec, [], tmp_path)
+    assert json.loads(path.read_text(encoding="utf-8"))["events"]["xmas-en"]["judges"][0]["judge"] in by  # valid JSON, no NaN
+
+
+def test_the_judges_section_appears_only_when_its_results_exist(tmp_path):
+    d, recs = judge_records()
+    results.write("jokes", results.jokes_section(d, more_friends(), events=("xmas-en",)), [], tmp_path / "res")
+    html = (build.build(tmp_path / "o1", results_dir=tmp_path / "res", pdf=False) / "index.html").read_text(encoding="utf-8")
+    assert "judges" in build.placeholders(tmp_path / "res") and "Figure 2" not in html
+    results.write("judges", results.judges_section(d, recs, more_friends(), rounds=5, events=("xmas-en",)), [], tmp_path / "res")
+    out = build.build(tmp_path / "o2", results_dir=tmp_path / "res", pdf=False)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert "judges" not in build.placeholders(tmp_path / "res") and "Figure 2" in html and "reverser" in html
+    appendix = html.split('id="appendix-judges"')[1]
+    assert "Appendix B" in html and "reverser" in appendix and "<h3 class=\"l-en\">English</h3>" in appendix
+    assert "wrote no jokes" in appendix and "local" in appendix  # the paid-looking and the free judges both get a cost cell
+    assert (out / "figures" / "judge_dots.svg").exists() and (out / "figures" / "judge_similarity.svg").exists()
+
+
+def test_the_cost_table_names_the_favourite_slot_of_a_biased_judge():
+    judges = {"bias_flag": 0.4, "events": {"xmas-de": {"judges": [
+        {"judge": "stuck", "rho": 0.1, "self_tau": 0.5, "bias_share": 0.89, "bias_pos": 3},
+        {"judge": "reads", "rho": 0.8, "self_tau": 0.9, "bias_share": 0.25, "bias_pos": 2}]}},
+        "judges": {n: {"kind": "local", "usd": None, "hours": 1.0, "tokens_out_per_call": 10.0} for n in ("stuck", "reads")}}
+    rows = {r["name"]: r for r in build.judge_table(judges, ["xmas-de"])}
+    assert rows["stuck"]["slot"] == "#3 in 89% (DE)" and rows["stuck"]["biased"] and rows["reads"]["slot"] == "" and not rows["reads"]["biased"]
+
+
+def test_top_baselines_and_stock_jokes(tmp_path):
+    d, recs = judge_records()
+    d["xmas-en"]["jokes"]["e/m0/0#1"]["members"] = ["e/m9/0#1", "e/m8/0#1", "e/m7/0#1"]  # told by four models
+    sec = results.judges_section(d, recs, more_friends(), rounds=5, events=("xmas-en",))
+    base = sec["events"]["xmas-en"]["top_baseline"]
+    assert base["top5_halves"] == 5.0 and base["top5_chance"] == pytest.approx(25 / 6, abs=0.01) and base["top10_chance"] == 10.0
+    st = sec["stock"]["events"]["xmas-en"]
+    assert "m0" in sec["stock"]["ensemble"] and "reverser" not in sec["stock"]["ensemble"]  # the ensemble keeps competent judges
+    assert st["groups"]["stock"]["jokes"] == 1 and st["groups"]["one"]["jokes"] == 5
+    assert st["friends_top5_stock"] == 1 and st["friends_top5_stock_ensemble_ranks"] == [1]
+    row = next(r for r in st["jokes"] if r["key"] == "e/m0/0#1")
+    assert (row["writers"], row["friends_rank"], row["ensemble_rank"]) == (4, 1, 1)
+    results.write("judges", sec, [], tmp_path / "res")
+    results.write("jokes", results.jokes_section(d, more_friends(), events=("xmas-en",)), [], tmp_path / "res")
+    out = build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert (out / "figures" / "stock_en.svg").exists() and "Figure 4" in html and "Friends vs friends" in html
+    assert "two random halves of the friends share 5.0" in html  # the appendix gives the baseline too
