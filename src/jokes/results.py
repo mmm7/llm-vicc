@@ -800,3 +800,110 @@ def languages_section(jokes: dict, writers: dict, judges: dict, events=EVENTS) -
 def build_languages(results_dir: Path | None = None) -> Path:
     inputs = {n: read(n, results_dir) for n in ("jokes", "writers", "judges")}
     return write("languages", languages_section(**inputs), [Path(results_dir or RESULTS_DIR) / f"{n}.json" for n in inputs], results_dir)
+
+
+# ---- section 5: humans against AIs --------------------------------------------------------------------------
+
+FRIENDS_LOGS = (DATA_DIR / "judgments_friends_api.jsonl", DATA_DIR / "judgments_friends_local.jsonl")
+PANEL_SIZES = (1, 2, 3, 5, 8, 13, 21)  # friends in a panel; the last point is always "everybody else"
+PANEL_DRAWS = 8
+
+
+def _batch_rho(order: list[str], other) -> float:
+    """Rank correlation between a friend's order of five jokes (best first) and another ordering or strength per joke.
+
+    `other` is a dict of strengths (higher is better) or a list of keys (best first). A panel that knows nothing about
+    these jokes (all tied) counts as no agreement, 0."""
+    if isinstance(other, dict):
+        score = [-math.log(other[k]) for k in order]
+    else:
+        pos = {k: i for i, k in enumerate(other)}
+        score = [pos[k] for k in order]
+    r = analyze.spearman(list(range(len(order))), score)
+    return 0.0 if r != r else r
+
+
+def _curve_point(n: int, vals: list[float], rng: random.Random, rounds: int = 1000) -> dict:
+    boots = sorted(statistics.fmean(rng.choices(vals, k=len(vals))) for _ in range(rounds))
+    return {"friends": n, "mean": _num(statistics.fmean(vals), 3), "lo": _num(boots[int(.05 * rounds)], 3), "hi": _num(boots[int(.95 * rounds) - 1], 3)}
+
+
+def equivalent_friends(curve: list[dict], value: float) -> dict:
+    """Where on the panel curve a judge's score falls: interpolated on a log scale of the number of friends."""
+    pts = [(p["friends"], p["mean"]) for p in curve]
+    if value <= pts[0][1]:
+        return {"friends": None, "where": "below one friend"}
+    if value >= pts[-1][1]:
+        return {"friends": pts[-1][0], "where": "at least everybody else"}
+    for (n0, v0), (n1, v1) in zip(pts, pts[1:]):
+        if v0 <= value <= v1:
+            t = (value - v0) / (v1 - v0) if v1 > v0 else 0.0
+            return {"friends": _num(math.exp(math.log(n0) + t * (math.log(n1) - math.log(n0))), 1), "where": "between"}
+    return {"friends": None, "where": "below one friend"}
+
+
+def humans_vs_ai_section(design: dict, fdesign: dict, source, records: list[dict], events=EVENTS, seed: int = 1,
+                         draws: int = PANEL_DRAWS) -> dict:
+    """The judges against the friends on the friends' own batches.
+
+    The yardstick is how well something predicts a friend's ranking of their own five jokes, as a rank correlation per
+    batch, averaged. A panel of N other friends predicts with the Plackett-Luce ranking of their ratings; a judge
+    predicts with the ranking it gave the same five jokes. The judge is then read off the panel's curve: it is worth about
+    as many friends as the curve says."""
+    rows = analyze.ratings_rows(source)
+    rng = random.Random(seed)
+    cur = judge.latest(records)
+    out = {"events": {}, "panel_sizes": list(PANEL_SIZES), "draws": draws}
+    for ev in events:
+        d, fd = design[ev], fdesign[ev]
+        items = list(d["jokes"])
+        ent = _entries(rows, ev, analyze.key_index(d))
+        orders = {a: {no: [x["key"] for x in sorted(b, key=lambda x: x["rank"])] for no, b in bs.items() if len(b) >= 2} for a, bs in ent.items()}
+        pool = {a: [o for o in bs.values()] for a, bs in orders.items()}
+        # the panel curve
+        per_batch: dict[int, dict[tuple, list[float]]] = {}
+        for a, bs in orders.items():
+            others = [b for b in pool if b != a]
+            sizes = [n for n in PANEL_SIZES if n < len(others)] + [len(others)]
+            for n in sizes:
+                for _ in range(draws if n < len(others) else 1):
+                    chosen = rng.sample(others, n) if n < len(others) else others
+                    strength = analyze.fit_pl([o for b in chosen for o in pool[b]], items)
+                    for no, o in bs.items():
+                        per_batch.setdefault(n if n < len(others) else -1, {}).setdefault((a, no), []).append(_batch_rho(o, strength))
+        curve = []
+        everybody = [statistics.fmean(v) for v in per_batch.get(-1, {}).values()]
+        for n in sorted(k for k in per_batch if k != -1):
+            curve.append(_curve_point(n, [statistics.fmean(v) for v in per_batch[n].values()], rng))
+        full = len({a for a in pool})  # friends in this language; the last point is "everybody else"
+        curve.append(_curve_point(full - 1, everybody, rng))
+        # the judges on the same batches
+        who = {i: tuple(w) for i, w in enumerate(fd["who"])}
+        scores: dict[str, dict[tuple, float]] = {}
+        unreadable: dict[str, int] = {}
+        for (j, e, batch, rep), r in cur.items():
+            if e != ev or rep != 0 or batch >= len(fd["batches"]) or r["batch_hash"] != judge.batch_hash(fd["batches"][batch]):
+                continue
+            if not r["ranking"]:
+                unreadable[j] = unreadable.get(j, 0) + 1
+                continue
+            a, no = who[batch]
+            mine = orders.get(a, {}).get(no)
+            if mine:
+                scores.setdefault(j, {})[(a, no)] = _batch_rho(mine, r["ranking"])
+        judges = []
+        for j, vals in scores.items():
+            pt = _curve_point(0, list(vals.values()), rng)
+            judges.append({"judge": j, "batches": len(vals), "unreadable": unreadable.get(j, 0), "mean": pt["mean"], "lo": pt["lo"], "hi": pt["hi"],
+                           **{"equivalent": equivalent_friends(curve, pt["mean"])}})
+        out["events"][ev] = {"language": LANGUAGES[ev], "friends": len(pool), "batches": sum(len(b) for b in orders.values()),
+                             "curve": curve, "judges": sorted(judges, key=lambda r: -r["mean"])}
+    return out
+
+
+def build_humans_vs_ai(source: Path | None = None, results_dir: Path | None = None, draws: int = PANEL_DRAWS) -> Path:
+    source = Path(source or rating.PUBLIC_CSV)
+    design, fdesign = judge.load_design(), judge.load_design(judge.FRIENDS_DESIGN_PATH)
+    records = [r for p in FRIENDS_LOGS for r in judge.read_log(p)]
+    return write("humans_vs_ai", humans_vs_ai_section(design, fdesign, source, records, draws=draws),
+                 [source, judge.DESIGN_PATH, judge.FRIENDS_DESIGN_PATH, *[p for p in FRIENDS_LOGS if p.exists()]], results_dir)

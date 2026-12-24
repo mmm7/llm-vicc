@@ -178,6 +178,8 @@ uv run jokes judge design -k 20                       # once: the batches every 
 uv run jokes judge design --add-k 10                  # later: more batches; what is judged stays valid
 uv run jokes judge run -m llama3.1-8b -e xmas-en --limit 20     # small pilot
 uv run jokes judge run -m MODEL --workers 8 --limit 500        # an API model with a spending cap
+uv run jokes judge friends-design  # write the friends' own batches as a design (data/judge_batches_friends.json)
+uv run jokes judge run -m MODEL --design data/judge_batches_friends.json --log data/judgments_friends_api.jsonl   # the judges on the friends' batches (one log per running process)
 uv run jokes judge status                             # progress, unreadable answers, laugh rate, position bias
 uv run jokes judge strip                              # data/judgments.full.jsonl (with reasoning, not in git) -> data/judgments.jsonl (committed)
 uv run jokes analyze judges --markdown out.md          # do the judges agree with the friends? (reads data/rating.db, or the public data/human_ratings.csv)
@@ -207,6 +209,7 @@ The public report (a web page and a PDF from one HTML source) is built from smal
 ```sh
 uv run jokes export-ratings        # data/rating.db -> data/human_ratings.csv (aliases only, no tokens, no clock times; committed)
 uv run jokes results jokes         # section 1: golden ranking, top and bottom lists -> results/jokes.json (reads the public CSV only)
+uv run jokes results humans-vs-ai  # section 5: judges against the friends on the friends' own batches (about 35 s) -> results/humans_vs_ai.json; needs data/judge_batches_friends.json and the two data/judgments_friends_*.jsonl logs
 uv run jokes results languages     # section 6: the languages side by side -> results/languages.json (needs jokes.json, writers.json, judges.json)
 uv run jokes results awards        # section 4: the awards, from data/human_ratings.csv alone -> results/awards.json
 uv run jokes results writers       # section 2: how each model failed, and how the friends ranked its jokes -> results/writers.json (seconds; needs results/jokes.json, the catalog data/jokes.db and data/generations.jsonl)

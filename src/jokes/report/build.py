@@ -23,9 +23,8 @@ SECTIONS = [
     {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"]},
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"]},
     {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"]},
-    {"id": "humans-vs-ai", "title": "5. Humans against AIs", "real": False},
-    {"id": "languages", "title": "6. Languages", "real": True, "needs": ["languages"]},
-    {"id": "methods", "title": "7. Methods, limitations and thanks", "real": False},
+    {"id": "languages", "title": "5. Languages", "real": True, "needs": ["languages"]},
+    {"id": "methods", "title": "6. Methods, limitations and thanks", "real": False},
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
     {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
     {"id": "appendix-writers", "title": "Appendix C. Every model as a joke teller", "real": True, "needs": ["writers"]},
@@ -99,6 +98,58 @@ def gpu_summary(writers: dict) -> dict | None:
     }
 
 
+def equivalent_text(e: dict) -> str:
+    """'about 10', 'under 1', 'all 31 or more': what a judge is worth in friends."""
+    if e["where"] == "below one friend":
+        return "under 1"
+    if e["where"] == "at least everybody else":
+        return f"≥ {e['friends']:.0f}"
+    return f"{e['friends']:.0f}" if e["friends"] >= 5 else f"{e['friends']:.1f}"
+
+
+def hva_rows(hva: dict, events: list[str]) -> list[dict]:
+    """One row per judge: what it is worth in friends, and the raw agreement, per language; best first."""
+    rows: dict[str, dict] = {}
+    for ev in events:
+        for j in hva["events"][ev]["judges"]:
+            r = rows.setdefault(j["judge"], {"name": j["judge"], "cells": dict.fromkeys(events), "means": []})
+            r["cells"][ev] = {"worth": equivalent_text(j["equivalent"]), "mean": j["mean"], "batches": j["batches"]}
+            r["means"].append(j["mean"])
+    for r in rows.values():
+        r["avg"] = sum(r["means"]) / len(r["means"])
+    return sorted(rows.values(), key=lambda r: -r["avg"])
+
+
+def hva_summary(hva: dict, events: list[str]) -> list[dict]:
+    """Per language what the panel of friends reaches, and where the best judges stand on it."""
+    out = []
+    for ev in events:
+        e = hva["events"][ev]
+        judges = e["judges"]
+        best = judges[0]
+        out.append({"event": ev, "language": e["language"], "one": e["curve"][0]["mean"], "everybody": e["curve"][-1]["mean"],
+                    "others": e["curve"][-1]["friends"], "batches": e["batches"], "best": best["judge"], "best_mean": best["mean"],
+                    "best_worth": equivalent_text(best["equivalent"]),
+                    "beat_all": [j["judge"] for j in judges if j["equivalent"]["where"] == "at least everybody else"],
+                    "worse_than_one": sum(j["equivalent"]["where"] == "below one friend" for j in judges), "judges": len(judges)})
+    return out
+
+
+def loved_gaps(judges: dict, events: list[str], per_side: int = 2) -> list[dict]:
+    """Per language the jokes the friends rated far above (and far below) what the good judges did."""
+    out = []
+    for ev in events:
+        rows = judges.get("stock", {}).get("events", {}).get(ev, {}).get("jokes", [])
+        if not rows:
+            continue
+        gap = lambda r: r["friends_z"] - r["ensemble_z"]
+        ranked = sorted(rows, key=gap)
+        out.append({"event": ev, "language": judges["events"][ev]["language"],
+                    "of": len(rows), "friends": [dict(r, gap=gap(r)) for r in ranked[::-1][:per_side]],
+                    "judges": [dict(r, gap=gap(r)) for r in ranked[:per_side]]})
+    return out
+
+
 def failure_rows(writers: dict, events: list[str]) -> tuple[list[dict], int]:
     """Rows of the failure table (counts as EN/HU/DE, most failures first) and the replies that fit no column."""
     cell = lambda m, key: "/".join(str(writers["failures"][m][e][key]) for e in events if writers["failures"][m][e]["written"] or True)
@@ -169,6 +220,10 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         rows, other = failure_rows(wd, events)
         order = sorted(wd["models"], key=lambda m: -(wd["models"][m]["mean_z"] if wd["models"][m]["mean_z"] is not None else -9))
         extra |= {"writers": wd, "gpu": gpu_summary(wd), "fail_rows": rows, "other_failures": other, "model_order": order}
+    if (Path(results_dir or results.RESULTS_DIR) / "humans_vs_ai.json").exists():
+        hv = results.read("humans_vs_ai", results_dir)
+        he = [e for e in results.EVENTS if e in hv["events"]]
+        extra |= {"hva": hv, "hva_rows": hva_rows(hv, he), "hva_events": he, "hva_sum": hva_summary(hv, he)}
     if (Path(results_dir or results.RESULTS_DIR) / "languages.json").exists():
         extra |= {"languages": results.read("languages", results_dir)}
     if (Path(results_dir or results.RESULTS_DIR) / "awards.json").exists():
@@ -188,6 +243,8 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
             "self_by_judge": {p["judge"]: p for p in jd["self_preference"]},
             "ranks_per_joke": min(j["per_joke"] for e in je for j in jd["events"][e]["judges"]),
         }
+    if "hva" in extra and "judges" in extra:
+        extra["loved"] = loved_gaps(extra["judges"], extra["hva_events"])
     return extra | {
         "built": date.today().isoformat(),
         "code_url": code_url or "https://github.com/mmm7/llm-vicc",
@@ -216,6 +273,8 @@ def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = 
         shutil.rmtree(out)
     (out / "figures").mkdir(parents=True)
     figures.laughs_vs_rank(ctx["jokes"], out / "figures" / "laughs_vs_rank.svg")
+    if "hva" in ctx:
+        figures.panel_curves(ctx["hva"], out / "figures" / "panel_curves.svg")
     if "languages" in ctx:
         figures.writers_bump(ctx["languages"], out / "figures" / "writers_bump.svg")
         figures.judges_bump(ctx["languages"], out / "figures" / "judges_bump.svg")

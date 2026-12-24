@@ -746,6 +746,14 @@ def results_awards() -> None:
     typer.echo(f"wrote {results.build_awards()}")
 
 
+@results_app.command("humans-vs-ai")
+def results_humans_vs_ai() -> None:
+    """Section 5: the judges against the friends on the friends' own batches (about a minute per language)."""
+    from jokes import results
+
+    typer.echo(f"wrote {results.build_humans_vs_ai()}")
+
+
 @results_app.command("languages")
 def results_languages() -> None:
     """Section 6: the three languages side by side (needs results/jokes.json, writers.json and judges.json)."""

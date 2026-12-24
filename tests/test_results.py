@@ -4,7 +4,7 @@ import math
 import pytest
 from typer.testing import CliRunner
 
-from jokes import cli, rating, results
+from jokes import cli, judge, rating, results
 from jokes.report import build
 
 
@@ -119,7 +119,7 @@ def test_every_section_is_in_the_contents_and_has_its_anchor(tmp_path):
     for s in build.SECTIONS:
         assert f'href="#{s["id"]}"' in nav and f'id="{s["id"]}"' in html, s["id"]
         assert html.count(f'id="{s["id"]}"') == 1
-    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 9
+    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 8
 
 
 def test_a_final_build_refuses_placeholders(tmp_path):
@@ -374,3 +374,33 @@ def test_repeats_of_finds_self_repeats_and_jokes_many_models_told():
     assert r["self"] == [{"model": "m1", "times": 2, "rank": 2, "text": "B"}]
     assert r["most_told"][0] == {"text": "A", "models": 4, "times": 4, "rank": 1} and len(r["most_told"]) == 1  # one-model jokes are no news
     assert r["share_of_many"] == pytest.approx(4 / 7, abs=1e-3)
+
+
+def test_equivalent_friends_reads_a_judge_off_the_panel_curve():
+    curve = [{"friends": 1, "mean": 0.2}, {"friends": 4, "mean": 0.4}, {"friends": 16, "mean": 0.6}]
+    assert results.equivalent_friends(curve, 0.1) == {"friends": None, "where": "below one friend"}
+    assert results.equivalent_friends(curve, 0.9) == {"friends": 16, "where": "at least everybody else"}
+    e = results.equivalent_friends(curve, 0.3)  # halfway between 1 and 4 friends on a log scale: 2
+    assert e["where"] == "between" and e["friends"] == pytest.approx(2.0, abs=0.05)
+
+
+def test_humans_vs_ai_scores_judges_on_the_friends_own_batches():
+    keys = [f"xmas-en/m{c}/0#1" for c in "abcde"]
+    design = {"xmas-en": {"jokes": {k: {"text": k, "members": []} for k in keys}}}
+    rows, batches, who = [], [], []
+    for alias, order in (("Owl", keys), ("Fox", keys), ("Hen", keys), ("Elk", keys[::-1])):
+        for no in (1, 2, 3):
+            batches.append(keys), who.append([alias, no])
+            for pos, k in enumerate(keys, 1):
+                rows.append({"event": "xmas-en", "alias": alias, "batch_no": no, "position": pos, "joke_key": k, "member_keys": "",
+                             "rank": order.index(k) + 1, "laughed": 0, "seconds": 30})
+    fdesign = {"xmas-en": {"batches": batches, "who": who}}
+
+    def rec(name, order, batch):
+        return {"judge": name, "event": "xmas-en", "batch": batch, "rep": 0, "batch_hash": judge.batch_hash(batches[batch]), "ranking": order, "error": None}
+    records = [rec("with", keys, i) for i in range(12)] + [rec("against", keys[::-1], i) for i in range(12)]
+    s = results.humans_vs_ai_section(design, fdesign, rows, records, events=("xmas-en",), draws=2)["events"]["xmas-en"]
+    by = {j["judge"]: j for j in s["judges"]}
+    assert s["friends"] == 4 and s["batches"] == 12 and s["curve"][-1]["friends"] == 3  # "everybody else" is three friends
+    assert by["with"]["mean"] == pytest.approx(0.5, abs=0.01) and by["against"]["mean"] == pytest.approx(-0.5, abs=0.01)  # three agree, Elk does not
+    assert by["with"]["batches"] == 12 and [j["judge"] for j in s["judges"]] == ["with", "against"]

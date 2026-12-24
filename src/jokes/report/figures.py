@@ -365,3 +365,24 @@ def judges_bump(languages: dict, path: Path, label: int = 3) -> Path:
     mark = {p["judge"] for p in ranked[:label]} | {p["judge"] for p in ranked[-2:]}
     ceil = {e: v["ceiling"] for e, v in languages["events"].items()}
     return _slope(pts, "judge", path, mark, "height: the judge’s agreement with the friends; dashes: the most a judge could reach", "no agreement", ceil)
+
+
+def panel_curves(hva: dict, path: Path) -> Path:
+    """How well a panel of N friends predicts one more friend, with the number of friends on a log scale."""
+    fig, ax = plt.subplots(figsize=(7.4, 4.2))
+    for ev, v in hva["events"].items():
+        xs = [p["friends"] for p in v["curve"]]
+        ax.fill_between(xs, [p["lo"] for p in v["curve"]], [p["hi"] for p in v["curve"]], color=COLOURS[ev], alpha=.14, linewidth=0)
+        ax.plot(xs, [p["mean"] for p in v["curve"]], color=COLOURS[ev], lw=2, marker="o", ms=4.5, label=v["language"])
+    ax.set_xscale("log")
+    ax.set_xticks([1, 2, 3, 5, 8, 13, 21, 31], ["1", "2", "3", "5", "8", "13", "21", "31"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlabel("Friends in the panel (log scale)")
+    ax.set_ylabel("Agreement with one more friend")
+    ax.set_ylim(0, None)
+    ax.legend(frameon=False, loc="lower right", fontsize=9)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path

@@ -17,3 +17,12 @@
 {% for j in judge_rows %}{% set c = judges.judges[j.name] %}{% set p = self_by_judge.get(j.name) %}<tr><td>{{ j.name }}</td><td>{{ c.kind }}</td><td class="n">{{ c.calls }}</td><td class="n">{{ "$%.2f"|format(c.usd) if c.usd is not none else "local" }}</td><td class="n">{{ "%.0f"|format(c.tokens_out_per_call) if c.tokens_out_per_call is not none else "–" }}</td><td class="n">{{ c.seconds_per_call }}</td><td class="n">{{ c.hours }}</td>{% if p and p.measured %}<td class="n">{{ p.jokes }}</td><td class="n">{{ "%+.2f"|format(p.own_bonus) }}</td><td class="n">{{ "<0.1%" if p.chance < 0.001 else "%.1f%%"|format(100*p.chance) }}</td>{% elif p %}<td class="n" colspan="3">not measurable (mean ρ {{ "%.2f"|format(p.mean_rho) }})</td>{% else %}<td class="n" colspan="3">wrote no jokes</td>{% endif %}</tr>
 {% endfor %}</table>
 <p class="aside">Calls are all passes in all three languages. Cost is what OpenRouter charged, taken from the judgment log; local models cost GPU time, shown as seconds per call and hours in all (the machine ran one call at a time). The own-joke bonus is explained in section 3; judges that barely track the friends cannot be measured.</p>
+
+{% if hva_rows %}
+<h3>What each judge is worth in friends</h3>
+<table class="compact">
+<tr><th>Judge</th>{% for e in hva_events %}<th class="n">{{ hva.events[e].language }}</th>{% endfor %}</tr>
+{% for r in hva_rows %}<tr><td>{{ r.name }}</td>{% for e in hva_events %}<td class="n">{% if r.cells[e] %}{{ r.cells[e].worth }} <span class="small">({{ "%.2f"|format(r.cells[e].mean) }})</span>{% else %}–{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</table>
+<p class="aside">The number is how many friends it takes, on the curve of the panel figure in Section 3, to predict one more friend as well as this judge does; in brackets, the agreement itself. “Under 1” is worse than a single friend. “≥ N” is at least as good as all the other friends together ({% for e in hva_events %}{{ hva.events[e].curve[-1].friends }} in {{ hva.events[e].language }}{{ " and " if loop.revindex0 == 1 else (", " if not loop.last) }}{% endfor %}), which is all the curve can say. A number between is read off the curve on a log scale. Each judge ranked every batch once.</p>
+{% endif %}

@@ -1,0 +1,928 @@
+{
+ "meta": {
+  "section": "humans_vs_ai",
+  "computed": "2026-12-24",
+  "inputs": {
+   "human_ratings.csv": "7111eec6b172",
+   "judge_batches.json": "4e4881bf1990",
+   "judge_batches_friends.json": "72812fec5283",
+   "judgments_friends_api.jsonl": "caa49aa1477c",
+   "judgments_friends_local.jsonl": "64c3a942da8d"
+  }
+ },
+ "events": {
+  "xmas-en": {
+   "language": "English",
+   "friends": 23,
+   "batches": 90,
+   "curve": [
+    {
+     "friends": 1,
+     "mean": 0.287,
+     "lo": 0.246,
+     "hi": 0.329
+    },
+    {
+     "friends": 2,
+     "mean": 0.355,
+     "lo": 0.305,
+     "hi": 0.402
+    },
+    {
+     "friends": 3,
+     "mean": 0.425,
+     "lo": 0.38,
+     "hi": 0.471
+    },
+    {
+     "friends": 5,
+     "mean": 0.452,
+     "lo": 0.397,
+     "hi": 0.505
+    },
+    {
+     "friends": 8,
+     "mean": 0.495,
+     "lo": 0.444,
+     "hi": 0.547
+    },
+    {
+     "friends": 13,
+     "mean": 0.56,
+     "lo": 0.505,
+     "hi": 0.613
+    },
+    {
+     "friends": 21,
+     "mean": 0.595,
+     "lo": 0.541,
+     "hi": 0.649
+    },
+    {
+     "friends": 22,
+     "mean": 0.59,
+     "lo": 0.531,
+     "hi": 0.648
+    }
+   ],
+   "judges": [
+    {
+     "judge": "or-gemini-4-hydrogen",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.524,
+     "lo": 0.467,
+     "hi": 0.576,
+     "equivalent": {
+      "friends": 9.9,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-gemini-4-neon",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.522,
+     "lo": 0.467,
+     "hi": 0.584,
+     "equivalent": {
+      "friends": 9.8,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-claude-opus-5.5",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.506,
+     "lo": 0.432,
+     "hi": 0.567,
+     "equivalent": {
+      "friends": 8.7,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-gpt-6-luna",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.501,
+     "lo": 0.44,
+     "hi": 0.562,
+     "equivalent": {
+      "friends": 8.4,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-gpt-6.2-sol",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.479,
+     "lo": 0.407,
+     "hi": 0.549,
+     "equivalent": {
+      "friends": 6.7,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "gemma4-31b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.466,
+     "lo": 0.4,
+     "hi": 0.534,
+     "equivalent": {
+      "friends": 5.8,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "gpt-oss-20b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.411,
+     "lo": 0.332,
+     "hi": 0.482,
+     "equivalent": {
+      "friends": 2.8,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-claude-sonnet-5.5",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.41,
+     "lo": 0.336,
+     "hi": 0.483,
+     "equivalent": {
+      "friends": 2.8,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "gemma4-26b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.326,
+     "lo": 0.246,
+     "hi": 0.409,
+     "equivalent": {
+      "friends": 1.5,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-claude-haiku-5.5",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.301,
+     "lo": 0.216,
+     "hi": 0.382,
+     "equivalent": {
+      "friends": 1.2,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3.8-27B",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.299,
+     "lo": 0.214,
+     "hi": 0.377,
+     "equivalent": {
+      "friends": 1.1,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3-30b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.282,
+     "lo": 0.2,
+     "hi": 0.369,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "qwen3.6-35b-a3b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.281,
+     "lo": 0.203,
+     "hi": 0.359,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "phi4-14b",
+     "batches": 89,
+     "unreadable": 1,
+     "mean": 0.236,
+     "lo": 0.153,
+     "hi": 0.32,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "qwen3-14b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.226,
+     "lo": 0.143,
+     "hi": 0.311,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "llama3.1-8b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.223,
+     "lo": 0.139,
+     "hi": 0.311,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "mistral-small-24b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.183,
+     "lo": 0.102,
+     "hi": 0.26,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "olmo-3.1-32b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.157,
+     "lo": 0.07,
+     "hi": 0.244,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "glm4-9b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.028,
+     "lo": -0.062,
+     "hi": 0.11,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "aya-expanse-32b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": -0.003,
+     "lo": -0.09,
+     "hi": 0.086,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "command-r-35b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": -0.021,
+     "lo": -0.106,
+     "hi": 0.061,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    }
+   ]
+  },
+  "xmas-hu": {
+   "language": "Hungarian",
+   "friends": 32,
+   "batches": 146,
+   "curve": [
+    {
+     "friends": 1,
+     "mean": 0.124,
+     "lo": 0.095,
+     "hi": 0.152
+    },
+    {
+     "friends": 2,
+     "mean": 0.216,
+     "lo": 0.183,
+     "hi": 0.25
+    },
+    {
+     "friends": 3,
+     "mean": 0.244,
+     "lo": 0.205,
+     "hi": 0.279
+    },
+    {
+     "friends": 5,
+     "mean": 0.287,
+     "lo": 0.241,
+     "hi": 0.329
+    },
+    {
+     "friends": 8,
+     "mean": 0.357,
+     "lo": 0.305,
+     "hi": 0.406
+    },
+    {
+     "friends": 13,
+     "mean": 0.401,
+     "lo": 0.346,
+     "hi": 0.453
+    },
+    {
+     "friends": 21,
+     "mean": 0.419,
+     "lo": 0.361,
+     "hi": 0.477
+    },
+    {
+     "friends": 31,
+     "mean": 0.446,
+     "lo": 0.382,
+     "hi": 0.505
+    }
+   ],
+   "judges": [
+    {
+     "judge": "or-claude-opus-5.5",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.47,
+     "lo": 0.417,
+     "hi": 0.525,
+     "equivalent": {
+      "friends": 31,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "gemma4-31b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.466,
+     "lo": 0.402,
+     "hi": 0.527,
+     "equivalent": {
+      "friends": 31,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "or-gpt-6.2-sol",
+     "batches": 144,
+     "unreadable": 0,
+     "mean": 0.443,
+     "lo": 0.383,
+     "hi": 0.503,
+     "equivalent": {
+      "friends": 29.7,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-claude-sonnet-5.5",
+     "batches": 143,
+     "unreadable": 0,
+     "mean": 0.438,
+     "lo": 0.374,
+     "hi": 0.503,
+     "equivalent": {
+      "friends": 27.6,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-gemini-4-neon",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.423,
+     "lo": 0.349,
+     "hi": 0.489,
+     "equivalent": {
+      "friends": 22.2,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-gpt-6-luna",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.417,
+     "lo": 0.354,
+     "hi": 0.479,
+     "equivalent": {
+      "friends": 19.9,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3.8-27B",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.414,
+     "lo": 0.353,
+     "hi": 0.473,
+     "equivalent": {
+      "friends": 18.4,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-gemini-4-hydrogen",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.411,
+     "lo": 0.345,
+     "hi": 0.474,
+     "equivalent": {
+      "friends": 17.0,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-claude-haiku-5.5",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.41,
+     "lo": 0.338,
+     "hi": 0.475,
+     "equivalent": {
+      "friends": 16.5,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "gemma4-26b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.401,
+     "lo": 0.335,
+     "hi": 0.462,
+     "equivalent": {
+      "friends": 13.0,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3.6-35b-a3b",
+     "batches": 69,
+     "unreadable": 0,
+     "mean": 0.349,
+     "lo": 0.248,
+     "hi": 0.443,
+     "equivalent": {
+      "friends": 7.6,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3-30b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.316,
+     "lo": 0.247,
+     "hi": 0.385,
+     "equivalent": {
+      "friends": 6.1,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3-14b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.284,
+     "lo": 0.212,
+     "hi": 0.353,
+     "equivalent": {
+      "friends": 4.8,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "gpt-oss-20b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.254,
+     "lo": 0.19,
+     "hi": 0.322,
+     "equivalent": {
+      "friends": 3.4,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "phi4-14b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.171,
+     "lo": 0.106,
+     "hi": 0.238,
+     "equivalent": {
+      "friends": 1.4,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "glm4-9b",
+     "batches": 145,
+     "unreadable": 1,
+     "mean": 0.065,
+     "lo": -0.003,
+     "hi": 0.131,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "mistral-small-24b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.048,
+     "lo": -0.019,
+     "hi": 0.118,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "olmo-3.1-32b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.043,
+     "lo": -0.021,
+     "hi": 0.11,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "llama3.1-8b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": -0.014,
+     "lo": -0.087,
+     "hi": 0.052,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "aya-expanse-32b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": -0.017,
+     "lo": -0.093,
+     "hi": 0.056,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "command-r-35b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": -0.13,
+     "lo": -0.203,
+     "hi": -0.062,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    }
+   ]
+  },
+  "xmas-de": {
+   "language": "German",
+   "friends": 14,
+   "batches": 40,
+   "curve": [
+    {
+     "friends": 1,
+     "mean": 0.272,
+     "lo": 0.204,
+     "hi": 0.34
+    },
+    {
+     "friends": 2,
+     "mean": 0.352,
+     "lo": 0.294,
+     "hi": 0.41
+    },
+    {
+     "friends": 3,
+     "mean": 0.419,
+     "lo": 0.355,
+     "hi": 0.479
+    },
+    {
+     "friends": 5,
+     "mean": 0.472,
+     "lo": 0.393,
+     "hi": 0.547
+    },
+    {
+     "friends": 8,
+     "mean": 0.516,
+     "lo": 0.431,
+     "hi": 0.597
+    },
+    {
+     "friends": 13,
+     "mean": 0.53,
+     "lo": 0.443,
+     "hi": 0.625
+    }
+   ],
+   "judges": [
+    {
+     "judge": "or-gpt-6.2-sol",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.595,
+     "lo": 0.515,
+     "hi": 0.675,
+     "equivalent": {
+      "friends": 13,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "or-gemini-4-neon",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.58,
+     "lo": 0.48,
+     "hi": 0.67,
+     "equivalent": {
+      "friends": 13,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "or-claude-sonnet-5.5",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.58,
+     "lo": 0.465,
+     "hi": 0.675,
+     "equivalent": {
+      "friends": 13,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "or-gemini-4-hydrogen",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.57,
+     "lo": 0.487,
+     "hi": 0.65,
+     "equivalent": {
+      "friends": 13,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "or-claude-opus-5.5",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.562,
+     "lo": 0.455,
+     "hi": 0.667,
+     "equivalent": {
+      "friends": 13,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "or-gpt-6-luna",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.537,
+     "lo": 0.452,
+     "hi": 0.625,
+     "equivalent": {
+      "friends": 13,
+      "where": "at least everybody else"
+     }
+    },
+    {
+     "judge": "gemma4-31b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.512,
+     "lo": 0.412,
+     "hi": 0.6,
+     "equivalent": {
+      "friends": 7.7,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "gemma4-26b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.492,
+     "lo": 0.39,
+     "hi": 0.593,
+     "equivalent": {
+      "friends": 6.2,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3.8-27B",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.42,
+     "lo": 0.318,
+     "hi": 0.522,
+     "equivalent": {
+      "friends": 3.0,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "or-claude-haiku-5.5",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.375,
+     "lo": 0.253,
+     "hi": 0.475,
+     "equivalent": {
+      "friends": 2.3,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3-30b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.23,
+     "lo": 0.113,
+     "hi": 0.34,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "qwen3-14b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.195,
+     "lo": 0.07,
+     "hi": 0.312,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "gpt-oss-20b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.193,
+     "lo": 0.07,
+     "hi": 0.312,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "phi4-14b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.133,
+     "lo": -0.0,
+     "hi": 0.26,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "olmo-3.1-32b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.075,
+     "lo": -0.057,
+     "hi": 0.217,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "mistral-small-24b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.072,
+     "lo": -0.03,
+     "hi": 0.18,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "aya-expanse-32b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.068,
+     "lo": -0.07,
+     "hi": 0.198,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "command-r-35b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": -0.04,
+     "lo": -0.163,
+     "hi": 0.078,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "glm4-9b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": -0.065,
+     "lo": -0.197,
+     "hi": 0.073,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    },
+    {
+     "judge": "llama3.1-8b",
+     "batches": 39,
+     "unreadable": 1,
+     "mean": -0.077,
+     "lo": -0.195,
+     "hi": 0.036,
+     "equivalent": {
+      "friends": null,
+      "where": "below one friend"
+     }
+    }
+   ]
+  }
+ },
+ "panel_sizes": [
+  1,
+  2,
+  3,
+  5,
+  8,
+  13,
+  21
+ ],
+ "draws": 8
+}
