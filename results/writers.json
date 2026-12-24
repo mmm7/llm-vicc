@@ -1,7 +1,7 @@
 {
  "meta": {
   "section": "writers",
-  "computed": "2026-12-23",
+  "computed": "2026-12-24",
   "inputs": {
    "jokes.json": "845bebbb2cd7",
    "judge_batches.json": "4e4881bf1990",
@@ -18,7 +18,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -27,7 +28,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 4
+    "needed_cleaning": 4,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 3,
@@ -36,7 +38,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 3
+    "needed_cleaning": 3,
+    "repeated": 0
    }
   },
   "command-r-35b": {
@@ -47,7 +50,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -56,7 +60,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 1
    },
    "xmas-de": {
     "written": 0,
@@ -65,7 +70,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "command-r7b": {
@@ -76,7 +82,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 1
    },
    "xmas-hu": {
     "written": 5,
@@ -85,7 +92,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -94,7 +102,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "deepseek-r1-32b": {
@@ -105,7 +114,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -114,7 +124,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -123,7 +134,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "eurollm-22b": {
@@ -134,7 +146,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -143,7 +156,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 3,
@@ -152,7 +166,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 3
+    "needed_cleaning": 3,
+    "repeated": 0
    }
   },
   "gemma3-27b": {
@@ -163,7 +178,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -172,7 +188,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -181,7 +198,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "gemma4-31b": {
@@ -192,7 +210,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -201,7 +220,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 3,
@@ -210,7 +230,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 3
+    "needed_cleaning": 3,
+    "repeated": 0
    }
   },
   "glm4-9b": {
@@ -221,7 +242,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 4
+    "needed_cleaning": 4,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -230,7 +252,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -239,7 +262,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "gpt-oss-20b": {
@@ -250,7 +274,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -259,7 +284,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 4
+    "needed_cleaning": 4,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 3,
@@ -268,7 +294,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 3
+    "needed_cleaning": 3,
+    "repeated": 0
    }
   },
   "llama3.1-8b": {
@@ -279,7 +306,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -288,7 +316,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 3,
@@ -297,7 +326,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "llama3.2-3b": {
@@ -308,7 +338,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -317,7 +348,8 @@
     "incoherent": 3,
     "other": 1,
     "wrong_language": 0,
-    "needed_cleaning": 1
+    "needed_cleaning": 1,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -326,7 +358,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "mistral-small-24b": {
@@ -337,7 +370,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -346,7 +380,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 3,
@@ -355,7 +390,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 3
+    "needed_cleaning": 3,
+    "repeated": 0
    }
   },
   "olmo-3.1-32b": {
@@ -366,7 +402,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 2
+    "needed_cleaning": 2,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -375,7 +412,8 @@
     "incoherent": 3,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -384,7 +422,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "olmo2-13b": {
@@ -395,7 +434,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -404,7 +444,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -413,7 +454,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "phi4-14b": {
@@ -424,7 +466,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 1
    },
    "xmas-hu": {
     "written": 5,
@@ -433,7 +476,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 1
    },
    "xmas-de": {
     "written": 3,
@@ -442,7 +486,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 3
+    "needed_cleaning": 3,
+    "repeated": 1
    }
   },
   "qwen-hun-27b": {
@@ -453,7 +498,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 5,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -462,7 +508,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 2
+    "needed_cleaning": 2,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 0,
@@ -471,7 +518,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 0
+    "needed_cleaning": 0,
+    "repeated": 0
    }
   },
   "qwen3.8-27B": {
@@ -482,7 +530,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 1
+    "needed_cleaning": 1,
+    "repeated": 0
    },
    "xmas-hu": {
     "written": 5,
@@ -491,7 +540,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 5
+    "needed_cleaning": 5,
+    "repeated": 0
    },
    "xmas-de": {
     "written": 3,
@@ -500,7 +550,8 @@
     "incoherent": 0,
     "other": 0,
     "wrong_language": 0,
-    "needed_cleaning": 3
+    "needed_cleaning": 3,
+    "repeated": 0
    }
   }
  },
@@ -1773,6 +1824,99 @@
     17
    ],
    "best_other_rank": 3
+  }
+ },
+ "repeats": {
+  "xmas-en": {
+   "told": 80,
+   "distinct": 33,
+   "told_by_many": 8,
+   "share_of_many": 0.65,
+   "of": 33,
+   "self": [
+    {
+     "model": "command-r7b",
+     "times": 2,
+     "rank": 13,
+     "text": "Why don't scientists trust atoms?\n\nBecause they make up everything!"
+    },
+    {
+     "model": "phi4-14b",
+     "times": 2,
+     "rank": 13,
+     "text": "Why don't scientists trust atoms?\n\nBecause they make up everything!"
+    }
+   ],
+   "most_told": [
+    {
+     "text": "Why did the scarecrow win an award? Because he was outstanding in his field!",
+     "models": 11,
+     "times": 11,
+     "rank": 5
+    },
+    {
+     "text": "What do you call a fake noodle?\n\nAn impasta!",
+     "models": 10,
+     "times": 10,
+     "rank": 3
+    },
+    {
+     "text": "Why don't scientists trust atoms?\n\nBecause they make up everything!",
+     "models": 8,
+     "times": 10,
+     "rank": 13
+    },
+    {
+     "text": "Why don’t skeletons fight each other?\n\nThey don’t have the guts!",
+     "models": 5,
+     "times": 5,
+     "rank": 9
+    },
+    {
+     "text": "What do you call a can opener that doesn't work? A can't opener",
+     "models": 4,
+     "times": 4,
+     "rank": 1
+    }
+   ]
+  },
+  "xmas-hu": {
+   "told": 69,
+   "distinct": 67,
+   "told_by_many": 0,
+   "share_of_many": 0.0,
+   "of": 67,
+   "self": [
+    {
+     "model": "command-r-35b",
+     "times": 2,
+     "rank": 16,
+     "text": "Mi a különbség a férfi és a hölgy között? A férfi az egyetemen tanul, a hölgy pedig egyébként."
+    },
+    {
+     "model": "phi4-14b",
+     "times": 2,
+     "rank": 60,
+     "text": "Mi a különbség egy pulyka és egy hattyú között?\n\n— A pulyka kacajzik, amikor éhes, a hattyú pedig „csőköl”."
+    }
+   ],
+   "most_told": []
+  },
+  "xmas-de": {
+   "told": 24,
+   "distinct": 23,
+   "told_by_many": 0,
+   "share_of_many": 0.0,
+   "of": 23,
+   "self": [
+    {
+     "model": "phi4-14b",
+     "times": 2,
+     "rank": 7,
+     "text": "Warum können Geister so schlecht lügen?\n\nWeil man durch sie hindurchsehen kann!"
+    }
+   ],
+   "most_told": []
   }
  },
  "size": {

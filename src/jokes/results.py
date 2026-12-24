@@ -435,6 +435,11 @@ def writers_section(design: dict, jokes_data: dict, catalog_path: Path | None = 
         k = index[ev][g["key"]]
         by_model[g["model"]][ev].append({"key": k, "ordinal": int(g["key"].split("#")[1]), "z": zs[ev][k], "row": info[ev][k]})
 
+    for m in models:
+        for ev in events:
+            items = by_model[m][ev]
+            failures[m][ev]["repeated"] = len(items) - len({i["key"] for i in items})  # a joke told again by the same model
+
     leaderboard: dict[str, list[dict]] = {}
     for ev in events:
         rows = []
@@ -512,6 +517,7 @@ def writers_section(design: dict, jokes_data: dict, catalog_path: Path | None = 
                                   sum(len(by_model[m][ev]) for ev in events),
                                   sum(i["row"]["laughed"] for ev in events for i in by_model[m][ev]),
                                   sum(i["row"]["shown"] for ev in events for i in by_model[m][ev]))
+    repeats = {ev: repeats_of(ev, by_model, info[ev], design[ev]) for ev in events}
     standouts = {}
     for ev in events:
         s = standout(ev, leaderboard[ev], by_model, info[ev], zs[ev])
@@ -519,11 +525,33 @@ def writers_section(design: dict, jokes_data: dict, catalog_path: Path | None = 
             standouts[ev] = s
 
     return {
-        "failures": failures, "leaderboard": leaderboard, "models": meta, "standouts": standouts,
+        "failures": failures, "leaderboard": leaderboard, "models": meta, "standouts": standouts, "repeats": repeats,
         "size": {"rho": _num(analyze.spearman([s for s, _, _ in sized], [z for _, z, _ in sized]), 3) if len(sized) >= 3 else None, "models": len(sized)},
         "thinking": {"thinks": len(think), "plain": len(plain), "thinks_mean_z": mean_of(think), "plain_mean_z": mean_of(plain)},
         "fatigue": fatigue,
         "wrong_language": sorted({(g["model"], g["event"], g["rate_event"]) for g in gens if g["rate_event"] != g["event"]}),
+    }
+
+
+def repeats_of(event: str, by_model: dict, info: dict, design_event: dict, shown: int = 5) -> dict:
+    """Jokes told more than once: by the same model again, and by many models independently."""
+    told: dict[str, list[str]] = {}
+    for m, evs in by_model.items():
+        for i in evs[event]:
+            told.setdefault(i["key"], []).append(m)
+    selfs = []
+    for k, ms in told.items():
+        for m in sorted(set(ms)):
+            if ms.count(m) > 1:
+                selfs.append({"model": m, "times": ms.count(m), "rank": info[k]["rank"], "text": info[k]["text"]})
+    many = sorted(told, key=lambda k: (-len(set(told[k])), info[k]["rank"]))
+    return {
+        "told": sum(len(v) for v in told.values()), "distinct": len(told),
+        "told_by_many": sum(len(set(v)) >= STOCK_MODELS for v in told.values()),
+        "share_of_many": _num(sum(len(v) for v in told.values() if len(set(v)) >= STOCK_MODELS) / max(1, sum(len(v) for v in told.values())), 3),
+        "of": len(info), "self": selfs,
+        "most_told": [{"text": info[k]["text"], "models": len(set(told[k])), "times": len(told[k]), "rank": info[k]["rank"]}
+                      for k in many[:shown] if len(set(told[k])) > 1],
     }
 
 

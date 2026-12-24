@@ -252,7 +252,7 @@ def test_writers_section_counts_failures_and_ranks_the_jokes_of_each_model(tmp_p
     db, log = writers_world(tmp_path)
     w = results.writers_section(d, jokes, db, log, events=("xmas-en",), draws=50)
     f = w["failures"]
-    assert f["m1"]["xmas-en"] == {"written": 3, "refusal": 1, "essay": 1, "incoherent": 0, "other": 0, "wrong_language": 0, "needed_cleaning": 1}
+    assert f["m1"]["xmas-en"] == {"written": 3, "refusal": 1, "essay": 1, "incoherent": 0, "other": 0, "wrong_language": 0, "needed_cleaning": 1, "repeated": 0}
     assert f["m2"]["xmas-en"]["wrong_language"] == 1 and f["m0"]["xmas-en"]["written"] == 1
     assert w["wrong_language"] == [["m2", "xmas-en", "xmas-hu"]] or w["wrong_language"] == [("m2", "xmas-en", "xmas-hu")]
     board = w["leaderboard"]["xmas-en"]
@@ -363,3 +363,14 @@ def test_languages_section_compares_languages_over_what_both_have():
     assert s["judges"]["in_all"] == 3 and s["judges"]["pairs"][2]["rho"] == 1.0  # j4 has no number in English: left out
     assert s["specialists"] == {}  # none of the named models is in this toy data
     assert s["events"]["xmas-en"]["best_judge"] == "j1" and s["events"]["xmas-en"]["judges"] == 3
+
+
+def test_repeats_of_finds_self_repeats_and_jokes_many_models_told():
+    info = {"a": {"rank": 1, "text": "A"}, "b": {"rank": 2, "text": "B"}, "c": {"rank": 3, "text": "C"}}
+    mk = lambda *keys: [{"key": k} for k in keys]
+    by_model = {"m1": {"e": mk("a", "b", "b")}, "m2": {"e": mk("a")}, "m3": {"e": mk("a", "c")}, "m4": {"e": mk("a")}}
+    r = results.repeats_of("e", by_model, info, {})
+    assert (r["told"], r["distinct"], r["told_by_many"]) == (7, 3, 1)  # "a" was told by all four models
+    assert r["self"] == [{"model": "m1", "times": 2, "rank": 2, "text": "B"}]
+    assert r["most_told"][0] == {"text": "A", "models": 4, "times": 4, "rank": 1} and len(r["most_told"]) == 1  # one-model jokes are no news
+    assert r["share_of_many"] == pytest.approx(4 / 7, abs=1e-3)

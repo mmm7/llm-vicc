@@ -107,7 +107,7 @@ def failure_rows(writers: dict, events: list[str]) -> tuple[list[dict], int]:
         total = lambda key: sum(per[e][key] for e in events)
         other += total("other")
         row = {"model": m, "fails": sum(total(k) for k in ("refusal", "essay", "incoherent", "other", "wrong_language"))}
-        for key in ("written", "refusal", "essay", "incoherent", "wrong_language", "needed_cleaning"):
+        for key in ("written", "refusal", "essay", "incoherent", "wrong_language", "needed_cleaning", "repeated"):
             vals = [per[e][key] for e in events]
             asked = [per[e]["written"] > 0 for e in events]
             row[key] = "–" if key != "written" and not any(vals) else "/".join(str(v) if a else "·" for v, a in zip(vals, asked))
