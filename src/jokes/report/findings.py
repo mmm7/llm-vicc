@@ -19,6 +19,10 @@ def _f(x: float, nd: int = 2) -> str:
     return f"{x:.{nd}f}"
 
 
+def ORD(k: int) -> str:
+    return f"{k}{'th' if 10 <= k % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')}"
+
+
 WORDS = ["none", "one", "two", "three", "four", "five"]
 
 
@@ -76,8 +80,7 @@ def build(ctx: dict) -> list[dict]:
             f"viewings that ended in a laugh, {g['best']} earns about {_round_hundreds(g['best_per_hour'])} laughs an hour. "
             f"{g['funniest']} makes the friends laugh most often ({100 * g['funniest_rate']:.0f}% of viewings, against "
             f"{100 * g['overall_rate']:.0f}% overall) but takes {g['funniest_seconds']:.0f} seconds a reply, which leaves it at "
-            f"{_round_hundreds(g['funniest_per_hour'])} an hour." + "".join(
-                f" {m} spent {s_:.0f} seconds a reply and earned no laugh in {n} viewings." for m, n, s_ in g["none"]),
+            f"{_round_hundreds(g['funniest_per_hour'])} an hour.",
             see=())
 
     if judges and ctx.get("hva_sum"):
@@ -125,6 +128,38 @@ def build(ctx: dict) -> list[dict]:
                 + (f"All {top['appearances']} friends who saw it ranked it first. " if unanimous else "")
                 + "It stayed in the pool unedited, on purpose.",
                 see=("languages",))
+
+    if writers:
+        gp = {m: v["gpu"] for m, v in writers["models"].items() if v.get("gpu")}
+        silent = [m for m, g in gp.items() if g["laughed"] == 0 and g["shown"] >= 50]
+        if len(silent) == 1:
+            m, g = silent[0], gp[silent[0]]
+            rest = {k: v for k, v in gp.items() if k != m}
+            nxt = min(rest, key=lambda k: (rest[k]["laughed"] / rest[k]["shown"]))
+            tot_l, tot_s = sum(v["laughed"] for v in gp.values()), sum(v["shown"] for v in gp.values())
+            odds = len(gp) * (1 - tot_l / tot_s) ** g["shown"]
+            one_in = f"{int(float(f'{1 / odds:.2g}')):,}" if odds > 0 else "millions"
+            places = []
+            for e in events:
+                rows = writers["leaderboard"].get(e, [])
+                hit = [i for i, r in enumerate(rows) if r["model"] == m]
+                if hit:
+                    k = hit[0] + 1
+                    places.append(f"{'last' if k == len(rows) else ORD(k)} of {len(rows)} in {name.get(e, e)}")
+            secs = g["seconds_later"]
+            fs = ctx.get("friend_seconds")
+            add("silence", "odd", "writers",
+                f"{m} thought for {secs:.0f} seconds before every joke and was never laughed at: no laugh in {g['shown']} viewings, "
+                f"where the next-worst model got {rest[nxt]['laughed']} in {rest[nxt]['shown']}.",
+                f"<b>Not one friend ever ticked “made me laugh” on a joke by {m}.</b> Its jokes were shown {g['shown']} times; "
+                f"the next-worst model, {nxt}, got {rest[nxt]['laughed']} laughs in {rest[nxt]['shown']} viewings, and across all "
+                f"models the friends laughed in {100 * tot_l / tot_s:.0f}% of viewings. If every viewing were an independent "
+                f"{100 * tot_l / tot_s:.0f}% chance, a model with {g['shown']} viewings and no laugh would turn up about once in "
+                f"{one_in:s} studies of this size (counting {len(gp)} models, not one named in advance). It was not a one-language slip, as it came "
+                f"{', '.join(places)}, among the models that wrote in them. "
+                f"Meanwhile it thinks for about {secs:.0f} seconds before every reply"
+                + (f", which is longer than a friend spent on a joke (a median of {fs:.0f} seconds)." if fs and secs > fs else "."),
+                see=())
 
     rep = (writers or {}).get("repeats", {}).get("xmas-en")
     if rep and rep["told_by_many"]:

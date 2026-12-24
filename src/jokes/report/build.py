@@ -247,6 +247,21 @@ def friend_aliases(path: Path | None = None) -> list[str]:
         return sorted({row["alias"] for row in csv.DictReader(f)})
 
 
+def seconds_per_joke(path: Path | None = None) -> float | None:
+    """The median time a friend spent per joke: batch time over batch size (the public ratings file has seconds per batch)."""
+    path = Path(path or RATINGS)
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8", newline="") as f:
+        batches = {(r["event"], r["alias"], r["batch_no"]): int(r["seconds"]) for r in csv.DictReader(f)}
+        sizes = {}
+    with path.open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            sizes[(r["event"], r["alias"], r["batch_no"])] = sizes.get((r["event"], r["alias"], r["batch_no"]), 0) + 1
+    per = sorted(batches[k] / sizes[k] for k in batches if sizes[k])
+    return per[len(per) // 2] if per else None
+
+
 def methods_facts(writers: dict, judges: dict, jokes: dict, events: list[str]) -> dict:
     """The counts Section 6 quotes: what was asked, what came back, who judged, how much it took."""
     per_event = []
@@ -322,6 +337,7 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         "glitch": {e: has_kannada(jokes[e]["ranking"][0]["text"]) for e in events},
         "unanimous": {e: jokes[e]["ranking"][0]["mean_position"] == 0 for e in events},
     }
+    ctx["friend_seconds"] = seconds_per_joke()
     if ctx.get("writers") and ctx.get("judges"):
         ctx["methods"] = methods_facts(ctx["writers"], ctx["judges"], jokes, events)
     ctx["findings"] = findings.build(ctx)
