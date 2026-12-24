@@ -10,7 +10,7 @@
 </figure>
 
 <h3>What the judges cost</h3>
-<table class="compact">
+<table class="compact cost">
 <tr><th>Judge</th><th>Kind</th><th class="n">EN</th><th class="n">HU</th><th class="n">DE</th><th class="n">Cost</th><th class="n">Output tokens per call</th><th class="n">Agrees with itself</th><th>Favourite slot</th></tr>
 <tr><td><i>The ceiling</i></td><td></td>{% for ev in events %}<td class="n">{{ "%.2f"|format(judges.events[ev].ceiling) }}</td>{% endfor %}<td></td><td></td><td></td><td></td></tr>
 {% for j in judge_rows %}<tr><td>{{ j.name }}{{ " †" if j.biased else "" }}</td><td>{{ j.kind }}</td>{% for ev in events %}<td class="n">{{ j.rho[ev] if j.rho[ev] is not none else "–" }}</td>{% endfor %}<td class="n">{{ j.cost }}</td><td class="n">{{ j.tokens }}</td><td class="n">{{ j.tau }}</td><td>{{ j.slot }}</td></tr>

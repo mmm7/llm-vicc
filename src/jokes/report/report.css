@@ -22,7 +22,9 @@ aside.finding.odd { border-left-color: #f47230; }
 aside.finding p { margin: .3em 0; }
 .finding-kind { font-family: "DejaVu Sans", sans-serif; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .see { font-family: "DejaVu Sans", sans-serif; font-size: 12px; color: var(--muted); }
-ul.glance { padding-left: 1.2em; } ul.glance li { margin: .45em 0; } ul.glance a { font-family: "DejaVu Sans", sans-serif; font-size: 12px; white-space: nowrap; }
+p.glance { background: var(--tint); border-left: 4px solid var(--accent); border-radius: 4px; padding: 5px 12px; margin: .4em 0; font-size: .93em; line-height: 1.4; break-inside: avoid; }
+p.glance.odd { border-left-color: #f47230; }
+p.glance a { font-family: "DejaVu Sans", sans-serif; font-size: 11px; white-space: nowrap; }
 .motto { font-family: "DejaVu Serif", Georgia, serif; font-style: italic; color: var(--muted); margin: -.1em 0 1.1em; font-size: .95em; }
 .trace { white-space: pre-wrap; font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; line-height: 1.45; background: var(--tint); border-radius: 6px; padding: 10px 14px; color: #444; }
 .chat-user, .chat-answer { font-size: .95em; border-left: 3px solid #f47230; padding-left: 12px; margin: .6em 0 1.2em; }
@@ -32,6 +34,7 @@ th { text-align: left; border-bottom: 2px solid var(--ink); padding: 4px 8px 4px
 td { border-bottom: 1px solid var(--rule); padding: 5px 8px 5px 0; vertical-align: top; }
 table.compact { font-size: 12.5px; }
 table.compact td:first-child { white-space: nowrap; }
+table.cost td:last-child { white-space: nowrap; } table.cost th:nth-child(7) { width: 4.6em; } table.cost th:nth-child(8) { width: 5em; }
 table.awards th:nth-child(1) { width: 17%; } table.awards th:nth-child(2) { width: 47%; } table.awards th:nth-child(3) { width: 36%; }
 table.awards td { vertical-align: top; } table.awards td:nth-child(2) { white-space: nowrap; }
 table.wide { font-size: 10.5px; }
