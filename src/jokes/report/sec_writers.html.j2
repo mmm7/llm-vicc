@@ -46,3 +46,4 @@
 </figure>
 
 {% if writers.fatigue.all %}{% set fa = writers.fatigue.all %}<p><b>Does a model run out of jokes?</b> Comparing each model’s first, second, … fifth joke (after taking out that model’s own average), later jokes rank {{ "lower" if fa.rho < 0 else "higher" }} (rank correlation {{ "%+.2f"|format(fa.rho) }} over {{ fa.observations }} jokes). Shuffling the order of each model’s jokes gives a correlation at least that large {{ "%.0f"|format(100 * fa.chance) }}% of the time, so {% if fa.chance > 0.05 %}this is within what chance produces: no evidence of fatigue{% else %}chance is an unlikely explanation{% endif %}.</p>{% endif %}
+{% include "verdict.html.j2" %}

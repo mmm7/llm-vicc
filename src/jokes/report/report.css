@@ -67,3 +67,5 @@ section.placeholder h2 { margin-top: 2.2em; }
   body { font-size: 10.5pt; } main { max-width: none; padding: 0; } h1 { font-size: 26pt; } h2 { font-size: 16pt; break-after: avoid; }
   #summary { break-before: page; } h3, figure, blockquote.joke, tr { break-inside: avoid; } h3 { break-after: avoid; } .lead { break-after: avoid; } .aside { break-inside: avoid; } .noprint { display: none; }
 }
+
+.verdict { font-style: italic; text-align: center; margin: 1.8em 2em .6em; padding-top: .8em; border-top: 1px solid var(--rule); break-inside: avoid; } .verdict b { font-style: normal; font-family: "DejaVu Sans", sans-serif; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: .4em; }

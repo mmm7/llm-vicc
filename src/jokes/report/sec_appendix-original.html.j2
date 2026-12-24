@@ -11,3 +11,4 @@
 <div class="chat-answer" lang="hu">{{ original.answer }}</div>
 {% if original.followups %}<p class="followups">The chat then offered these follow-ups: {% for f in original.followups %}“{{ f }}”{{ "; " if not loop.last }}{% endfor %}.</p>{% endif %}
 {% endif %}
+{% include "verdict.html.j2" %}

@@ -21,16 +21,16 @@ DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 SECTIONS = [
     {"id": "abstract", "title": "Abstract", "real": False},
     {"id": "summary", "title": "At a glance", "real": True},
-    {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"], "motto": "The jokes write themselves."},
-    {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "Tell me you’re a language model without telling me you’re a language model."},
-    {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher."},
-    {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"], "motto": "Thank you, thank you. I’d like to thank the other four jokes in my batch."},
-    {"id": "languages", "title": "5. Languages", "real": True, "needs": ["languages"], "motto": "Why did the Kannada letters cross the Hungarian word? To get to the other suffix."},
-    {"id": "methods", "title": "6. Methods, limitations and thanks", "real": True, "needs": ["jokes", "writers", "judges"], "motto": "No friends were harmed in the making of this report. Several were bored."},
+    {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"], "motto": "The jokes write themselves.", "verdict": "The friends agree, the laughter agrees with the friends, and the winners are a can-opener pun, a parrot in the freezer and a clown in the office."},
+    {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "Living tissue over a metal endoskeleton.", "verdict": "No amount of size, price or thinking time buys a sense of humour."},
+    {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher.", "verdict": "The best machines are worth a roomful of friends; the worst, less than one. Choose your machine carefully."},
+    {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"], "motto": "Thank you, thank you. I’d like to thank the other four jokes in my batch.", "verdict": "The awards are imaginary, the animals are real, and every one of them is deserved."},
+    {"id": "languages", "title": "5. Languages", "real": True, "needs": ["languages"], "motto": "Why did the Kannada letters cross the Hungarian word? To get to the other suffix.", "verdict": "Humour does not travel well, but taste has a passport."},
+    {"id": "methods", "title": "6. Methods, limitations and thanks", "real": True, "needs": ["jokes", "writers", "judges"], "motto": "No friends were harmed in the making of this report. Several were bored.", "verdict": "Further research is needed, and so are further friends."},
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
     {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
     {"id": "appendix-writers", "title": "Appendix C. Every model as a joke teller", "real": True, "needs": ["writers"]},
-    {"id": "appendix-original", "title": "Appendix D. How it all started", "real": True, "motto": "In the beginning there was silence and darkness."},
+    {"id": "appendix-original", "title": "Appendix D. How it all started", "real": True, "motto": "In the beginning there was silence and darkness.", "verdict": "This was not funny, but it made me laugh."},
 ]
 
 
