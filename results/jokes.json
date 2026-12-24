@@ -1,7 +1,7 @@
 {
  "meta": {
   "section": "jokes",
-  "computed": "2026-12-23",
+  "computed": "2026-12-24",
   "inputs": {
    "human_ratings.csv": "7111eec6b172",
    "judge_batches.json": "4e4881bf1990"
@@ -2133,5 +2133,111 @@
    "xmas-de/aya-expanse-32b/0#2"
   ],
   "laugh_vs_rank": 0.865
+ },
+ "tiring": {
+  "usual_batches": {
+   "xmas-en": 4,
+   "xmas-hu": 5,
+   "xmas-de": 3
+  },
+  "min_batches": 3,
+  "all": [
+   {
+    "batch": 1,
+    "batches": 69,
+    "jokes": 345,
+    "laughed": 40,
+    "rate": 0.1159,
+    "lo": 0.0905,
+    "hi": 0.1473,
+    "seconds": 113,
+    "agreement": 0.665
+   },
+   {
+    "batch": 2,
+    "batches": 64,
+    "jokes": 320,
+    "laughed": 24,
+    "rate": 0.075,
+    "lo": 0.0542,
+    "hi": 0.1029,
+    "seconds": 83.5,
+    "agreement": 0.62
+   },
+   {
+    "batch": 3,
+    "batches": 63,
+    "jokes": 315,
+    "laughed": 19,
+    "rate": 0.0603,
+    "lo": 0.0418,
+    "hi": 0.0864,
+    "seconds": 75,
+    "agreement": 0.654
+   },
+   {
+    "batch": 4,
+    "batches": 50,
+    "jokes": 250,
+    "laughed": 24,
+    "rate": 0.096,
+    "lo": 0.0695,
+    "hi": 0.1311,
+    "seconds": 74.5,
+    "agreement": 0.608
+   },
+   {
+    "batch": 5,
+    "batches": 30,
+    "jokes": 150,
+    "laughed": 8,
+    "rate": 0.0533,
+    "lo": 0.0303,
+    "hi": 0.0922,
+    "seconds": 76.5,
+    "agreement": 0.603
+   }
+  ],
+  "stayers": [
+   {
+    "batch": 1,
+    "batches": 63,
+    "jokes": 315,
+    "laughed": 37,
+    "rate": 0.1175,
+    "lo": 0.0908,
+    "hi": 0.1506,
+    "seconds": 113,
+    "agreement": 0.67
+   },
+   {
+    "batch": 2,
+    "batches": 63,
+    "jokes": 315,
+    "laughed": 24,
+    "rate": 0.0762,
+    "lo": 0.0551,
+    "hi": 0.1045,
+    "seconds": 84,
+    "agreement": 0.619
+   },
+   {
+    "batch": 3,
+    "batches": 63,
+    "jokes": 315,
+    "laughed": 19,
+    "rate": 0.0603,
+    "lo": 0.0418,
+    "hi": 0.0864,
+    "seconds": 75,
+    "agreement": 0.654
+   }
+  ],
+  "stayer_entries": 63,
+  "laughed_less": 19,
+  "laughed_more": 8,
+  "laughed_same": 36,
+  "faster": 49,
+  "slower": 14
  }
 }

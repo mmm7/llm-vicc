@@ -6,6 +6,7 @@ Only aliases and counts go in: these files are committed.
 
 from __future__ import annotations
 
+import collections
 import hashlib
 import json
 import math
@@ -92,7 +93,71 @@ def jokes_section(design: dict, source, events=EVENTS) -> dict:
             "sleepers": sorted(gap, key=lambda k: gap[k])[:3],  # laughed at a lot, ranked poorly
             "laugh_vs_rank": round(analyze.spearman([laugh_order[k] for k in laugh_order], [gold_order[k] for k in laugh_order]), 3),
         }
+    out["tiring"] = tiring_section(design, analyze.ratings_rows(source), {e: {r["key"]: r["strength"] for r in out[e]["ranking"]} for e in events}, events)
     return out
+
+
+TIRING_STAYERS = 3  # a friend who ranked at least this many batches in a language is a "stayer"
+TIRING_BUCKETS = 5  # batches 5 and later are counted together
+
+
+def tiring_section(design: dict, rows: list[dict], strengths: dict, events) -> dict:
+    """Do the friends get tired? Laughs, time and agreement with the golden ranking by the number of the batch a friend is on.
+
+    Batches are numbered per friend and language. `all` counts every batch; `stayers` only the friends who did at least
+    TIRING_STAYERS batches in a language, and only their first TIRING_STAYERS batches, so the same people are compared.
+    """
+    batches: dict[tuple, list[tuple[int, str, int, int]]] = {}
+    for ev in events:
+        index = analyze.key_index(design[ev])
+        for r in rows:
+            if r["event"] != ev:
+                continue
+            keys = [r["joke_key"], *[m for m in r["member_keys"].split("|") if m]]
+            k = next((index[m] for m in keys if m in index), None)
+            if k is not None:
+                batches.setdefault((ev, r["alias"], r["batch_no"]), []).append((r["rank"], k, r["laughed"] or 0, r.get("seconds") or 0))
+    done = collections.Counter((ev, a) for ev, a, _ in batches)
+    stats = []
+    for (ev, alias, no), items in batches.items():
+        golden = {k: i for i, k in enumerate(sorted((k for _, k, _, _ in items), key=lambda k: -strengths[ev][k]), 1)}
+        rho = analyze.spearman([rk for rk, _, _, _ in items], [golden[k] for _, k, _, _ in items]) if len(items) >= 3 else float("nan")
+        stats.append({"ev": ev, "alias": alias, "no": no, "n": len(items), "laughed": sum(x[2] for x in items), "seconds": items[0][3], "rho": rho,
+                      "stayer": done[(ev, alias)] >= TIRING_STAYERS})
+
+    def summarise(sel, buckets):
+        out = []
+        for b in range(1, buckets + 1):
+            rs = [s for s in sel if (min(s["no"], buckets) == b)]
+            if not rs:
+                continue
+            n, k = sum(s["n"] for s in rs), sum(s["laughed"] for s in rs)
+            lo, hi = wilson(k, n)
+            rhos = [s["rho"] for s in rs if s["rho"] == s["rho"]]
+            out.append({"batch": b, "batches": len(rs), "jokes": n, "laughed": k, "rate": round(k / n, 4), "lo": round(lo, 4), "hi": round(hi, 4),
+                        "seconds": statistics.median(s["seconds"] for s in rs), "agreement": _num(statistics.fmean(rhos), 3) if rhos else None})
+        return out
+
+    stayers = [s for s in stats if s["stayer"] and s["no"] <= TIRING_STAYERS]
+    people: dict[tuple, dict[int, int]] = {}
+    for s in stayers:
+        people.setdefault((s["ev"], s["alias"]), {})[s["no"]] = s["laughed"]
+    first_last = [(v[1], v[TIRING_STAYERS]) for v in people.values() if 1 in v and TIRING_STAYERS in v]
+    quicker = [(next(s["seconds"] for s in stayers if (s["ev"], s["alias"], s["no"]) == (ev, a, 1)),
+                next(s["seconds"] for s in stayers if (s["ev"], s["alias"], s["no"]) == (ev, a, TIRING_STAYERS))) for ev, a in people]
+    last = collections.defaultdict(collections.Counter)  # language -> how many batches a friend ended on -> friends
+    for (ev, a), n in ((k, max(no for e2, a2, no in batches if (e2, a2) == k)) for k in done):
+        last[ev][n] += 1
+    return {
+        "usual_batches": {ev: max(c, key=lambda n: (c[n], n)) for ev, c in last.items()},
+        "min_batches": TIRING_STAYERS,
+        "all": summarise(stats, TIRING_BUCKETS),
+        "stayers": summarise(stayers, TIRING_STAYERS),
+        "stayer_entries": len(people),
+        "laughed_less": sum(1 for a, b in first_last if b < a), "laughed_more": sum(1 for a, b in first_last if b > a),
+        "laughed_same": sum(1 for a, b in first_last if b == a),
+        "faster": sum(1 for a, b in quicker if b < a), "slower": sum(1 for a, b in quicker if b > a),
+    }
 
 
 def write(section: str, data: dict, inputs: list[Path], results_dir: Path | None = None) -> Path:

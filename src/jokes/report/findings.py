@@ -165,6 +165,23 @@ def build(ctx: dict) -> list[dict]:
                 + (f", which is longer than a friend spent on a joke (a median of {fs:.0f} seconds)." if fs and secs > fs else "."),
                 see=(), bold="never laughed at")
 
+    t = (jokes or {}).get("tiring")
+    if t and len(t["stayers"]) >= 3 and t["stayers"][-1]["hi"] < t["stayers"][0]["lo"]:
+        a, c = t["stayers"][0], t["stayers"][-1]
+        ratio = c["rate"] / a["rate"] if a["rate"] else 0
+        how = "half as often" if 0.4 <= ratio <= 0.6 else f"{100 * (1 - ratio):.0f}% less often"
+        less = 1 - c["seconds"] / a["seconds"]
+        took = "a third less" if 0.28 <= less <= 0.38 else f"{100 * less:.0f}% less"
+        add("tiring", "odd", "jokes",
+            f"By their third batch the friends laughed {how} and took {took} time over it, while ranking just as carefully.",
+            f"<b>Friends who stayed for {t['min_batches']} batches laughed {how} in their third batch than in their first.</b> The same {t['stayer_entries']} "
+            f"friend-language entries laughed at {100 * a['rate']:.0f}% of the jokes in their first batch and {100 * c['rate']:.0f}% in their third "
+            f"(90% ranges {100 * a['lo']:.0f}–{100 * a['hi']:.0f}% and {100 * c['lo']:.0f}–{100 * c['hi']:.0f}%), and the median batch took "
+            f"{a['seconds']:.0f} seconds, then {c['seconds']:.0f}; {t['faster']} of {t['stayer_entries']} were faster the third time. Their "
+            "rankings agreed with the golden ranking as well as before. So the laugh tick is a resource that runs out, and a batch is a good joke "
+            "told to a tired audience.",
+            bold=how)
+
     rep = (writers or {}).get("repeats", {}).get("xmas-en")
     if rep and rep["told_by_many"]:
         m = rep["most_told"][0]

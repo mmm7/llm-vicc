@@ -47,6 +47,32 @@ def laughs_vs_rank(jokes: dict, path: Path) -> Path:
     return path
 
 
+def tiring(jokes: dict, path: Path) -> Path:
+    """Laughs, time and agreement with the golden ranking by the number of the batch a friend is on."""
+    t = jokes["tiring"]
+    panels = [("rate", "Laughed (% of jokes)", 100), ("seconds", "Median seconds per batch", 1), ("agreement", "Agreement with the golden ranking", 1)]
+    fig, axes = plt.subplots(1, 3, figsize=(9.2, 3.0))
+    for ax, (key, label, scale) in zip(axes, panels):
+        for series, colour, width, size in (("all", "#b5b5b5", 1.2, 4), ("stayers", INK, 2.0, 6)):
+            pts = [p for p in t[series] if p[key] is not None]
+            x = [p["batch"] for p in pts]
+            y = [scale * p[key] for p in pts]
+            ax.plot(x, y, "-o", color=colour, lw=width, ms=size, zorder=3 if series == "stayers" else 2)
+            if key == "rate" and series == "stayers":
+                ax.vlines(x, [100 * p["lo"] for p in pts], [100 * p["hi"] for p in pts], color=colour, lw=1.2, zorder=2)
+        ax.set_title(label, loc="left", fontsize=10, color=INK)
+        ax.set_xlabel("Batch a friend is on")
+        ax.set_xticks(range(1, 6))
+        ax.set_ylim(0, 1) if key == "agreement" else ax.set_ylim(bottom=0)
+    axes[1].annotate("every friend", (5, t["all"][-1]["seconds"]), xytext=(0, 16), textcoords="offset points", ha="center", fontsize=8.5, color="#8a8a8a")
+    axes[1].annotate("friends who did 3 or more", (2, t["stayers"][1]["seconds"]), xytext=(4, -26), textcoords="offset points", ha="left", fontsize=8.5, color=INK)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 def judge_dots(judges: dict, path: Path) -> Path:
     """Every judge's agreement with the friends, one dot per language, against what even a perfect judge could reach."""
     events = [e for e in COLOURS if e in judges["events"]]

@@ -34,4 +34,14 @@
 {{ small(dv, ev) }}
 {% endfor %}
 
-<p class="aside">Ranks come from a Plackett–Luce fit to all the batches (each joke was seen by many friends, in batches with different company). Laughed = share of the friends who saw the joke and ticked it. Every joke, with its full text and numbers, is in <a href="#appendix">the appendix</a>.</p>
+<p class="aside">Ranks come from a <a href="https://en.wikipedia.org/wiki/Bradley%E2%80%93Terry_model#Plackett%E2%80%93Luce_model">Plackett–Luce</a> fit to all the batches (each joke was seen by many friends, in batches with different company). Laughed = share of the friends who saw the joke and ticked it. Every joke, with its full text and numbers, is in <a href="#appendix">the appendix</a>.</p>
+
+{% if jokes.tiring and jokes.tiring.stayers|length >= 2 %}{% set t = jokes.tiring %}{% set sa = t.stayers %}
+<h3>Do the friends get tired?</h3>
+<p>Each friend had a share of the pool to rank, and most ranked all of it. The share was {% for ev, n in t.usual_batches.items() %}{% if loop.first %}{{ n }} batches in {{ jokes[ev].language }}{% else %}{{ n }} in {{ jokes[ev].language }}{% endif %}{{ ", " if not loop.last }}{% endfor %}. That matters for the grey line below: the fourth batch is English and Hungarian only, the fifth is Hungarian only, so the right end of the grey line says as much about Hungarian jokes as about tired friends. The black line follows only the {{ t.stayer_entries }} friends (counted per language) who did at least {{ t.min_batches }} batches, and only their first {{ t.min_batches }}, when all three languages are still in the room, so it compares the same people with themselves.</p>
+<figure>
+  <img src="figures/tiring.svg" alt="Three line charts by batch number: laughs per joke fall, time per batch falls, agreement stays flat">
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Left to right: how often a joke made a friend laugh, how long a batch took, and how well the friend’s ranking agreed with the golden ranking, by the number of the batch the friend was on. The thin vertical lines are 90% ranges for the share of laughs.</figcaption>
+</figure>
+<p>The laughter did not survive. Friends laughed at {{ "%.0f"|format(100 * sa[0].rate) }}% of the jokes in their first batch, {{ "%.0f"|format(100 * sa[1].rate) }}% in the second and {{ "%.0f"|format(100 * sa[-1].rate) }}% in the third. They also hurried: the median batch took {{ "%.0f"|format(sa[0].seconds) }} seconds the first time and {{ "%.0f"|format(sa[-1].seconds) }} the third, and {{ t.faster }} of the {{ t.stayer_entries }} were quicker the third time. Efficient, one might say; humourless, one might also say. What did not change is the quality of the ranking: agreement with the golden ranking stays between {{ "%.2f"|format(sa|map(attribute="agreement")|min) }} and {{ "%.2f"|format(sa|map(attribute="agreement")|max) }}. The friends were tired, not careless: they still knew what they thought, they had just stopped pretending to enjoy it. The jokes were drawn at random, so the later batches did not hold worse jokes. The audience just got older.</p>
+{% endif %}

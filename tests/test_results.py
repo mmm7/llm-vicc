@@ -419,3 +419,18 @@ def test_findings_take_their_numbers_from_the_results_and_skip_what_is_missing()
     assert "0.87 in English" in out["reliability"]["short"] and out["reliability"]["home"] == "jokes"
     assert "380" in out["laugh-tick"]["short"] and out["laugh-tick"]["kind"] == "odd" and "Head over Heart" in str(out["laugh-tick"]["long"])
     assert out["reliability"]["see"] == ["Section 3|judges", "Section 5|languages"]
+
+
+def test_tiring_follows_the_same_friends_through_their_batches():
+    rs = []
+    for f in range(4):  # everybody does 3 batches: laughing at 2 jokes, then 1, then 0, and getting quicker
+        for b, (laughs, secs) in enumerate([(2, 100), (1, 60), (0, 40)], 1):
+            for i in range(6):
+                rs.append({"event": "xmas-en", "alias": f"A{f}", "batch_no": b, "position": i + 1, "joke_key": f"e/m{i}/0#1",
+                           "member_keys": "e/m9/0#1" if i == 0 else "", "rank": i + 1, "laughed": 1 if i < laughs else 0, "seconds": secs})
+    rs += [{**r, "alias": "Z", "batch_no": 1, "laughed": 0} for r in rs if r["alias"] == "A0" and r["batch_no"] == 1]  # one friend who did one batch
+    t = results.jokes_section(design(), rs, events=("xmas-en",))["tiring"]
+    assert [p["batch"] for p in t["stayers"]] == [1, 2, 3] and t["stayer_entries"] == 4  # Z is not a stayer
+    assert [p["laughed"] for p in t["stayers"]] == [8, 4, 0] and [p["seconds"] for p in t["stayers"]] == [100, 60, 40]
+    assert t["faster"] == 4 and t["laughed_less"] == 4 and t["laughed_more"] == 0
+    assert t["all"][0]["batches"] == 5 and t["stayers"][0]["agreement"] == 1.0

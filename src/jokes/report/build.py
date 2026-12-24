@@ -353,6 +353,8 @@ def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = 
         shutil.rmtree(out)
     (out / "figures").mkdir(parents=True)
     figures.laughs_vs_rank(ctx["jokes"], out / "figures" / "laughs_vs_rank.svg")
+    if (ctx["jokes"].get("tiring") or {}).get("stayers", [None] * 0)[1:]:
+        figures.tiring(ctx["jokes"], out / "figures" / "tiring.svg")
     if "hva" in ctx:
         figures.panel_curves(ctx["hva"], out / "figures" / "panel_curves.svg")
     if "languages" in ctx:

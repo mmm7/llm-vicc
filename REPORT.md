@@ -53,6 +53,8 @@ Every section ends with a small box of **odd findings**, the kind of thing nobod
 - All of it is generated from the results files by `src/jokes/report/findings.py` (`build(ctx)`); a finding whose data is missing is left out. To change the list or the wording, edit that file.
 - Currently 4 findings (friends' ranking solid; gemma stands apart in Hungarian; best judges close to the friends; humour does not travel but taste does) and 9 odd ones (deepseek-r1-32b never laughed at: 0 of 125 viewings, the only such model; GPU cost of a laugh; Kannada winner; 80 jokes are 33; language training did not help; qwen3.8 worse than qwen3.6; machines agree with each other; laugh tick = rank first; the original joke). Candidates left out: mistral refusing all Hungarian requests, size and thinking (folded into gemma), top-5 is low in English, deepseek-r1's jokes.
 
+- **Friends get tired** (built 2026-12-24 as "Do the friends get tired?" at the end of Section 1; `tiring` block in `results/jokes.json`, `tiring_section()` in `results.py`, Figure in `figures.tiring`): the same friends (63 friend-language entries with 3+ batches) laugh at 12% of the jokes in their first batch, 8% in the second and 6% in the third, and take 113, 84, then 75 seconds per batch (49 of 63 faster in the third); agreement with the golden ranking stays 0.62-0.67. Shown as a weird finding in the summary. Batch numbers are per friend and language.
+
 ## Odd findings (collected as we go)
 
 Each is a candidate for the box at the end of its section. All numbers below were checked against the data on 2026-12-23.
