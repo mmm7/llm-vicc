@@ -870,6 +870,7 @@ def build_languages(results_dir: Path | None = None) -> Path:
 # ---- section 5: humans against AIs --------------------------------------------------------------------------
 
 FRIENDS_LOGS = (DATA_DIR / "judgments_friends_api.jsonl", DATA_DIR / "judgments_friends_local.jsonl")
+TWIN_MIN_BATCHES = 3  # batches a friend must have ranked in a language for a judge to count as agreeing with them every time
 PANEL_SIZES = (1, 2, 3, 5, 8, 13, 21)  # friends in a panel; the last point is always "everybody else"
 PANEL_DRAWS = 8
 
@@ -919,6 +920,8 @@ def humans_vs_ai_section(design: dict, fdesign: dict, source, records: list[dict
     rng = random.Random(seed)
     cur = judge.latest(records)
     out = {"events": {}, "panel_sizes": list(PANEL_SIZES), "draws": draws}
+    tops = {"batches": 0, "winner": 0, "top2": 0, "exact": 0}  # judge-batches whose order of five matches the friend's
+    trips: dict[tuple, list[int]] = {}  # (judge, friend, event) -> [batches, top-2 in order, exact]
     for ev in events:
         d, fd = design[ev], fdesign[ev]
         items = list(d["jokes"])
@@ -956,6 +959,15 @@ def humans_vs_ai_section(design: dict, fdesign: dict, source, records: list[dict
             mine = orders.get(a, {}).get(no)
             if mine:
                 scores.setdefault(j, {})[(a, no)] = _batch_rho(mine, r["ranking"])
+                if len(mine) == 5 and len(r["ranking"]) == 5:
+                    tops["batches"] += 1
+                    tops["winner"] += mine[0] == r["ranking"][0]
+                    tops["top2"] += mine[:2] == r["ranking"][:2]
+                    tops["exact"] += mine == list(r["ranking"])
+                    t = trips.setdefault((j, a, ev), [0, 0, 0])
+                    t[0] += 1
+                    t[1] += mine[:2] == r["ranking"][:2]
+                    t[2] += mine == list(r["ranking"])
         judges = []
         for j, vals in scores.items():
             pt = _curve_point(0, list(vals.values()), rng)
@@ -963,6 +975,13 @@ def humans_vs_ai_section(design: dict, fdesign: dict, source, records: list[dict
                            **{"equivalent": equivalent_friends(curve, pt["mean"])}})
         out["events"][ev] = {"language": LANGUAGES[ev], "friends": len(pool), "batches": sum(len(b) for b in orders.values()),
                              "curve": curve, "judges": sorted(judges, key=lambda r: -r["mean"])}
+    # judge-friend pairs that agreed on the top two, in order, in every batch the friend ranked in that language (3 or more)
+    twins = sorted(((k, t) for k, t in trips.items() if t[0] >= TWIN_MIN_BATCHES and t[1] == t[0]), key=lambda kv: (-kv[1][0], -kv[1][2], kv[0]))
+    if tops["batches"]:
+        n = tops["batches"]
+        out["top_match"] = {"batches": n, "winner": round(tops["winner"] / n, 4), "winner_chance": 0.2, "top2": round(tops["top2"] / n, 4),
+                            "top2_chance": 0.05, "exact": round(tops["exact"] / n, 4), "exact_chance": round(1 / 120, 4), "triplets": len(trips), "twin_count": len(twins),
+                            "twins": [{"judge": j, "alias": a, "event": e, "language": LANGUAGES[e], "batches": t[0], "exact": t[2]} for (j, a, e), t in twins[:5]]}
     return out
 
 

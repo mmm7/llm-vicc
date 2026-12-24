@@ -45,25 +45,4 @@
   <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> How alike two judges rank the jokes, over every language both judged (Spearman ρ). The friends and the {{ sim.n }} judges closest to them. The colours start at {{ "%.1f"|format(sim.floor) }}, because every pair shown agrees at least that much. These judges agree with each other more closely ({{ "%.2f"|format(sim.among) }} on average) than with the friends ({{ "%.2f"|format(sim.with_friends) }}).</figcaption>
 </figure>
 
-{% if hva %}
-<h3>How many friends is a judge worth?</h3>
-<p>A last way to size the judges up: let every judge rank the very batches of five that the friends saw, and ask how well it predicts what one friend did with them. The yardstick is as noisy as five jokes are, so the friends set the scale: a panel of other friends, with their ratings put together into one ranking, predicts a friend better the larger it is (Figure {{ fig.n + 1 }}). {% for s in hva_sum %}{{ "In" if loop.first else "in" }} {{ s.language }} one friend predicts another at {{ "%.2f"|format(s.one) }} and all the others together at {{ "%.2f"|format(s.everybody) }}{{ "; " if not loop.last else "." }}{% endfor %} {% for s in hva_sum %}{% if s.beat_all %}In {{ s.language }}, {{ s.beat_all|length }} {{ "judge predicts" if s.beat_all|length == 1 else "judges predict" }} a friend at least as well as the {{ s.others }} other friends together ({{ s.beat_all|join(", ") }}). {% else %}In {{ s.language }} even the best judge, {{ s.best }}, is worth about {{ s.best_worth }} friends ({{ "%.2f"|format(s.best_mean) }}), and none reaches the whole panel. {% endif %}{% endfor %}At the other end, the weakest judges are worse than a single friend. The table of every judge is in Appendix B.</p>
-<figure>
-  <img src="figures/panel_curves.svg" alt="Agreement with one more friend against the number of friends in the panel">
-  {% set fig.n = fig.n + 1 %}<figcaption><b>Figure {{ fig.n }}.</b> How well a panel of friends predicts how one more friend ranks five jokes: the average rank correlation over {% for s in hva_sum %}{{ s.batches }} {{ s.language }}{{ ", " if not loop.last }}{% endfor %} batches. The panel is a random draw of N of the other friends (the friend being predicted never counts), and the band is a 90% range from resampling batches. Nothing gets near 1: two friends’ rankings of the same five jokes differ.</figcaption>
-</figure>
-
-{% if loved %}
-<h3>Jokes the friends loved and the judges did not</h3>
-<p>Per language, the two jokes the friends ranked highest compared with how the good judges (the ones that agree best with the friends) ranked them, and the two the good judges liked more than the friends did. The gap is the difference in standing, in standard deviations, so that a gap means the same in a pool of 23 jokes and in one of 67; the places are shown for orientation.</p>
-{% for g in loved %}
-<h4 class="l-{{ g.event[-2:] }}">{{ g.language }}</h4>
-<table class="compact">
-<tr><th></th><th>Joke</th><th class="n">Told by</th><th class="n">Friends’ place</th><th class="n">Judges’ place</th><th class="n">Gap</th></tr>
-{% for r in g.friends %}<tr><td>Friends over judges</td><td>{{ r.text|oneline|trunc(80) }}</td><td class="n">{{ r.writers }}</td><td class="n">{{ r.friends_rank }} of {{ g.of }}</td><td class="n">{{ r.ensemble_rank }} of {{ g.of }}</td><td class="n">{{ "%+.1f"|format(r.gap) }}</td></tr>
-{% endfor %}{% for r in g.judges %}<tr><td>Judges over friends</td><td>{{ r.text|oneline|trunc(80) }}</td><td class="n">{{ r.writers }}</td><td class="n">{{ r.friends_rank }} of {{ g.of }}</td><td class="n">{{ r.ensemble_rank }} of {{ g.of }}</td><td class="n">{{ "%+.1f"|format(r.gap) }}</td></tr>
-{% endfor %}</table>
-{% endfor %}
-{% endif %}
-{% endif %}
 {% include "verdict.html.j2" %}

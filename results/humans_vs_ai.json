@@ -6,8 +6,8 @@
    "human_ratings.csv": "7111eec6b172",
    "judge_batches.json": "4e4881bf1990",
    "judge_batches_friends.json": "72812fec5283",
-   "judgments_friends_api.jsonl": "caa49aa1477c",
-   "judgments_friends_local.jsonl": "64c3a942da8d"
+   "judgments_friends_api.jsonl": "3131a27a8dde",
+   "judgments_friends_local.jsonl": "25d75e23a329"
   }
  },
  "events": {
@@ -131,8 +131,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.466,
-     "lo": 0.4,
-     "hi": 0.534,
+     "lo": 0.401,
+     "hi": 0.536,
      "equivalent": {
       "friends": 5.8,
       "where": "between"
@@ -143,7 +143,7 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.411,
-     "lo": 0.332,
+     "lo": 0.331,
      "hi": 0.482,
      "equivalent": {
       "friends": 2.8,
@@ -163,12 +163,24 @@
      }
     },
     {
+     "judge": "qwen3.6-27b",
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.391,
+     "lo": 0.316,
+     "hi": 0.462,
+     "equivalent": {
+      "friends": 2.5,
+      "where": "between"
+     }
+    },
+    {
      "judge": "gemma4-26b",
      "batches": 90,
      "unreadable": 0,
      "mean": 0.326,
-     "lo": 0.246,
-     "hi": 0.409,
+     "lo": 0.248,
+     "hi": 0.404,
      "equivalent": {
       "friends": 1.5,
       "where": "between"
@@ -191,8 +203,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.299,
-     "lo": 0.214,
-     "hi": 0.377,
+     "lo": 0.218,
+     "hi": 0.378,
      "equivalent": {
       "friends": 1.1,
       "where": "between"
@@ -203,8 +215,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.282,
-     "lo": 0.2,
-     "hi": 0.369,
+     "lo": 0.201,
+     "hi": 0.368,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -215,8 +227,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.281,
-     "lo": 0.203,
-     "hi": 0.359,
+     "lo": 0.2,
+     "hi": 0.36,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -224,11 +236,11 @@
     },
     {
      "judge": "phi4-14b",
-     "batches": 89,
-     "unreadable": 1,
-     "mean": 0.236,
+     "batches": 90,
+     "unreadable": 0,
+     "mean": 0.238,
      "lo": 0.153,
-     "hi": 0.32,
+     "hi": 0.322,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -239,8 +251,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.226,
-     "lo": 0.143,
-     "hi": 0.311,
+     "lo": 0.144,
+     "hi": 0.312,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -263,8 +275,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.183,
-     "lo": 0.102,
-     "hi": 0.26,
+     "lo": 0.101,
+     "hi": 0.261,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -275,8 +287,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.157,
-     "lo": 0.07,
-     "hi": 0.244,
+     "lo": 0.072,
+     "hi": 0.247,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -287,7 +299,7 @@
      "batches": 90,
      "unreadable": 0,
      "mean": 0.028,
-     "lo": -0.062,
+     "lo": -0.061,
      "hi": 0.11,
      "equivalent": {
       "friends": null,
@@ -300,7 +312,7 @@
      "unreadable": 0,
      "mean": -0.003,
      "lo": -0.09,
-     "hi": 0.086,
+     "hi": 0.082,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -311,8 +323,8 @@
      "batches": 90,
      "unreadable": 0,
      "mean": -0.021,
-     "lo": -0.106,
-     "hi": 0.061,
+     "lo": -0.109,
+     "hi": 0.058,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -327,51 +339,51 @@
    "curve": [
     {
      "friends": 1,
-     "mean": 0.124,
-     "lo": 0.095,
-     "hi": 0.152
+     "mean": 0.106,
+     "lo": 0.08,
+     "hi": 0.133
     },
     {
      "friends": 2,
-     "mean": 0.216,
-     "lo": 0.183,
-     "hi": 0.25
+     "mean": 0.204,
+     "lo": 0.172,
+     "hi": 0.236
     },
     {
      "friends": 3,
-     "mean": 0.244,
-     "lo": 0.205,
-     "hi": 0.279
+     "mean": 0.233,
+     "lo": 0.195,
+     "hi": 0.272
     },
     {
      "friends": 5,
-     "mean": 0.287,
-     "lo": 0.241,
-     "hi": 0.329
+     "mean": 0.293,
+     "lo": 0.247,
+     "hi": 0.335
     },
     {
      "friends": 8,
-     "mean": 0.357,
-     "lo": 0.305,
-     "hi": 0.406
+     "mean": 0.349,
+     "lo": 0.3,
+     "hi": 0.393
     },
     {
      "friends": 13,
-     "mean": 0.401,
-     "lo": 0.346,
-     "hi": 0.453
+     "mean": 0.387,
+     "lo": 0.335,
+     "hi": 0.437
     },
     {
      "friends": 21,
-     "mean": 0.419,
-     "lo": 0.361,
-     "hi": 0.477
+     "mean": 0.442,
+     "lo": 0.387,
+     "hi": 0.496
     },
     {
      "friends": 31,
      "mean": 0.446,
      "lo": 0.382,
-     "hi": 0.505
+     "hi": 0.51
     }
    ],
    "judges": [
@@ -380,8 +392,8 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.47,
-     "lo": 0.417,
-     "hi": 0.525,
+     "lo": 0.412,
+     "hi": 0.521,
      "equivalent": {
       "friends": 31,
       "where": "at least everybody else"
@@ -393,7 +405,7 @@
      "unreadable": 0,
      "mean": 0.466,
      "lo": 0.402,
-     "hi": 0.527,
+     "hi": 0.525,
      "equivalent": {
       "friends": 31,
       "where": "at least everybody else"
@@ -401,25 +413,25 @@
     },
     {
      "judge": "or-gpt-6.2-sol",
-     "batches": 144,
+     "batches": 146,
      "unreadable": 0,
-     "mean": 0.443,
-     "lo": 0.383,
-     "hi": 0.503,
+     "mean": 0.446,
+     "lo": 0.385,
+     "hi": 0.508,
      "equivalent": {
-      "friends": 29.7,
-      "where": "between"
+      "friends": 31,
+      "where": "at least everybody else"
      }
     },
     {
      "judge": "or-claude-sonnet-5.5",
-     "batches": 143,
+     "batches": 146,
      "unreadable": 0,
-     "mean": 0.438,
-     "lo": 0.374,
-     "hi": 0.503,
+     "mean": 0.431,
+     "lo": 0.366,
+     "hi": 0.495,
      "equivalent": {
-      "friends": 27.6,
+      "friends": 19.1,
       "where": "between"
      }
     },
@@ -428,10 +440,10 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.423,
-     "lo": 0.349,
+     "lo": 0.355,
      "hi": 0.489,
      "equivalent": {
-      "friends": 22.2,
+      "friends": 17.8,
       "where": "between"
      }
     },
@@ -440,10 +452,22 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.417,
-     "lo": 0.354,
-     "hi": 0.479,
+     "lo": 0.357,
+     "hi": 0.48,
      "equivalent": {
-      "friends": 19.9,
+      "friends": 16.9,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3.6-27b",
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.416,
+     "lo": 0.351,
+     "hi": 0.484,
+     "equivalent": {
+      "friends": 16.7,
       "where": "between"
      }
     },
@@ -452,10 +476,10 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.414,
-     "lo": 0.353,
-     "hi": 0.473,
+     "lo": 0.357,
+     "hi": 0.471,
      "equivalent": {
-      "friends": 18.4,
+      "friends": 16.5,
       "where": "between"
      }
     },
@@ -464,10 +488,10 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.411,
-     "lo": 0.345,
-     "hi": 0.474,
+     "lo": 0.347,
+     "hi": 0.477,
      "equivalent": {
-      "friends": 17.0,
+      "friends": 16.0,
       "where": "between"
      }
     },
@@ -476,10 +500,10 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.41,
-     "lo": 0.338,
+     "lo": 0.342,
      "hi": 0.475,
      "equivalent": {
-      "friends": 16.5,
+      "friends": 15.9,
       "where": "between"
      }
     },
@@ -488,22 +512,34 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.401,
-     "lo": 0.335,
-     "hi": 0.462,
+     "lo": 0.336,
+     "hi": 0.468,
      "equivalent": {
-      "friends": 13.0,
+      "friends": 14.7,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen-hun-27b",
+     "batches": 145,
+     "unreadable": 1,
+     "mean": 0.394,
+     "lo": 0.331,
+     "hi": 0.458,
+     "equivalent": {
+      "friends": 13.8,
       "where": "between"
      }
     },
     {
      "judge": "qwen3.6-35b-a3b",
-     "batches": 69,
+     "batches": 146,
      "unreadable": 0,
-     "mean": 0.349,
-     "lo": 0.248,
-     "hi": 0.443,
+     "mean": 0.376,
+     "lo": 0.311,
+     "hi": 0.435,
      "equivalent": {
-      "friends": 7.6,
+      "friends": 11.3,
       "where": "between"
      }
     },
@@ -512,7 +548,7 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.316,
-     "lo": 0.247,
+     "lo": 0.254,
      "hi": 0.385,
      "equivalent": {
       "friends": 6.1,
@@ -525,9 +561,9 @@
      "unreadable": 0,
      "mean": 0.284,
      "lo": 0.212,
-     "hi": 0.353,
+     "hi": 0.351,
      "equivalent": {
-      "friends": 4.8,
+      "friends": 4.6,
       "where": "between"
      }
     },
@@ -536,10 +572,10 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.254,
-     "lo": 0.19,
-     "hi": 0.322,
+     "lo": 0.188,
+     "hi": 0.316,
      "equivalent": {
-      "friends": 3.4,
+      "friends": 3.6,
       "where": "between"
      }
     },
@@ -548,20 +584,20 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.171,
-     "lo": 0.106,
+     "lo": 0.101,
      "hi": 0.238,
      "equivalent": {
-      "friends": 1.4,
+      "friends": 1.6,
       "where": "between"
      }
     },
     {
      "judge": "glm4-9b",
-     "batches": 145,
-     "unreadable": 1,
-     "mean": 0.065,
-     "lo": -0.003,
-     "hi": 0.131,
+     "batches": 146,
+     "unreadable": 0,
+     "mean": 0.063,
+     "lo": -0.005,
+     "hi": 0.134,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -572,8 +608,8 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.048,
-     "lo": -0.019,
-     "hi": 0.118,
+     "lo": -0.026,
+     "hi": 0.12,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -584,8 +620,8 @@
      "batches": 146,
      "unreadable": 0,
      "mean": 0.043,
-     "lo": -0.021,
-     "hi": 0.11,
+     "lo": -0.012,
+     "hi": 0.105,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -596,8 +632,8 @@
      "batches": 146,
      "unreadable": 0,
      "mean": -0.014,
-     "lo": -0.087,
-     "hi": 0.052,
+     "lo": -0.086,
+     "hi": 0.06,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -609,7 +645,7 @@
      "unreadable": 0,
      "mean": -0.017,
      "lo": -0.093,
-     "hi": 0.056,
+     "hi": 0.052,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -620,8 +656,8 @@
      "batches": 146,
      "unreadable": 0,
      "mean": -0.13,
-     "lo": -0.203,
-     "hi": -0.062,
+     "lo": -0.195,
+     "hi": -0.061,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -636,39 +672,39 @@
    "curve": [
     {
      "friends": 1,
-     "mean": 0.272,
-     "lo": 0.204,
-     "hi": 0.34
+     "mean": 0.281,
+     "lo": 0.21,
+     "hi": 0.349
     },
     {
      "friends": 2,
-     "mean": 0.352,
-     "lo": 0.294,
-     "hi": 0.41
+     "mean": 0.343,
+     "lo": 0.269,
+     "hi": 0.416
     },
     {
      "friends": 3,
-     "mean": 0.419,
-     "lo": 0.355,
-     "hi": 0.479
+     "mean": 0.42,
+     "lo": 0.347,
+     "hi": 0.487
     },
     {
      "friends": 5,
-     "mean": 0.472,
-     "lo": 0.393,
-     "hi": 0.547
+     "mean": 0.462,
+     "lo": 0.381,
+     "hi": 0.535
     },
     {
      "friends": 8,
-     "mean": 0.516,
-     "lo": 0.431,
-     "hi": 0.597
+     "mean": 0.503,
+     "lo": 0.422,
+     "hi": 0.587
     },
     {
      "friends": 13,
      "mean": 0.53,
-     "lo": 0.443,
-     "hi": 0.625
+     "lo": 0.438,
+     "hi": 0.622
     }
    ],
    "judges": [
@@ -677,7 +713,7 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.595,
-     "lo": 0.515,
+     "lo": 0.508,
      "hi": 0.675,
      "equivalent": {
       "friends": 13,
@@ -689,7 +725,7 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.58,
-     "lo": 0.48,
+     "lo": 0.478,
      "hi": 0.67,
      "equivalent": {
       "friends": 13,
@@ -701,7 +737,7 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.58,
-     "lo": 0.465,
+     "lo": 0.478,
      "hi": 0.675,
      "equivalent": {
       "friends": 13,
@@ -713,8 +749,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.57,
-     "lo": 0.487,
-     "hi": 0.65,
+     "lo": 0.483,
+     "hi": 0.653,
      "equivalent": {
       "friends": 13,
       "where": "at least everybody else"
@@ -725,8 +761,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.562,
-     "lo": 0.455,
-     "hi": 0.667,
+     "lo": 0.463,
+     "hi": 0.66,
      "equivalent": {
       "friends": 13,
       "where": "at least everybody else"
@@ -737,7 +773,7 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.537,
-     "lo": 0.452,
+     "lo": 0.45,
      "hi": 0.625,
      "equivalent": {
       "friends": 13,
@@ -749,10 +785,10 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.512,
-     "lo": 0.412,
-     "hi": 0.6,
+     "lo": 0.42,
+     "hi": 0.61,
      "equivalent": {
-      "friends": 7.7,
+      "friends": 9.4,
       "where": "between"
      }
     },
@@ -761,10 +797,10 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.492,
-     "lo": 0.39,
+     "lo": 0.382,
      "hi": 0.593,
      "equivalent": {
-      "friends": 6.2,
+      "friends": 7.1,
       "where": "between"
      }
     },
@@ -773,10 +809,34 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.42,
-     "lo": 0.318,
+     "lo": 0.315,
      "hi": 0.522,
      "equivalent": {
       "friends": 3.0,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3.6-35b-a3b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.412,
+     "lo": 0.318,
+     "hi": 0.503,
+     "equivalent": {
+      "friends": 2.9,
+      "where": "between"
+     }
+    },
+    {
+     "judge": "qwen3.6-27b",
+     "batches": 40,
+     "unreadable": 0,
+     "mean": 0.405,
+     "lo": 0.287,
+     "hi": 0.512,
+     "equivalent": {
+      "friends": 2.8,
       "where": "between"
      }
     },
@@ -785,10 +845,10 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.375,
-     "lo": 0.253,
-     "hi": 0.475,
+     "lo": 0.247,
+     "hi": 0.503,
      "equivalent": {
-      "friends": 2.3,
+      "friends": 2.4,
       "where": "between"
      }
     },
@@ -797,8 +857,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.23,
-     "lo": 0.113,
-     "hi": 0.34,
+     "lo": 0.11,
+     "hi": 0.345,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -810,7 +870,7 @@
      "unreadable": 0,
      "mean": 0.195,
      "lo": 0.07,
-     "hi": 0.312,
+     "hi": 0.325,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -822,7 +882,7 @@
      "unreadable": 0,
      "mean": 0.193,
      "lo": 0.07,
-     "hi": 0.312,
+     "hi": 0.302,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -833,8 +893,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.133,
-     "lo": -0.0,
-     "hi": 0.26,
+     "lo": 0.003,
+     "hi": 0.263,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -845,8 +905,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.075,
-     "lo": -0.057,
-     "hi": 0.217,
+     "lo": -0.077,
+     "hi": 0.212,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -857,8 +917,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.072,
-     "lo": -0.03,
-     "hi": 0.18,
+     "lo": -0.028,
+     "hi": 0.178,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -869,8 +929,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": 0.068,
-     "lo": -0.07,
-     "hi": 0.198,
+     "lo": -0.058,
+     "hi": 0.208,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -881,7 +941,7 @@
      "batches": 40,
      "unreadable": 0,
      "mean": -0.04,
-     "lo": -0.163,
+     "lo": -0.16,
      "hi": 0.078,
      "equivalent": {
       "friends": null,
@@ -893,8 +953,8 @@
      "batches": 40,
      "unreadable": 0,
      "mean": -0.065,
-     "lo": -0.197,
-     "hi": 0.073,
+     "lo": -0.2,
+     "hi": 0.067,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -902,11 +962,11 @@
     },
     {
      "judge": "llama3.1-8b",
-     "batches": 39,
-     "unreadable": 1,
-     "mean": -0.077,
-     "lo": -0.195,
-     "hi": 0.036,
+     "batches": 40,
+     "unreadable": 0,
+     "mean": -0.08,
+     "lo": -0.193,
+     "hi": 0.033,
      "equivalent": {
       "friends": null,
       "where": "below one friend"
@@ -924,5 +984,42 @@
   13,
   21
  ],
- "draws": 8
+ "draws": 8,
+ "top_match": {
+  "batches": 6217,
+  "winner": 0.3843,
+  "winner_chance": 0.2,
+  "top2": 0.1547,
+  "top2_chance": 0.05,
+  "exact": 0.0373,
+  "exact_chance": 0.0083,
+  "triplets": 1550,
+  "twin_count": 3,
+  "twins": [
+   {
+    "judge": "or-claude-sonnet-5.5",
+    "alias": "Manatee",
+    "event": "xmas-hu",
+    "language": "Hungarian",
+    "batches": 5,
+    "exact": 3
+   },
+   {
+    "judge": "olmo-3.1-32b",
+    "alias": "Gazelle",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "exact": 1
+   },
+   {
+    "judge": "qwen3.6-35b-a3b",
+    "alias": "Llama",
+    "event": "xmas-de",
+    "language": "German",
+    "batches": 3,
+    "exact": 0
+   }
+  ]
+ }
 }

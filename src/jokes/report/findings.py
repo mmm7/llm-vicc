@@ -11,7 +11,7 @@ from markupsafe import Markup, escape
 
 from jokes import analyze
 
-LABEL = {"jokes": "Section 1", "writers": "Section 2", "judges": "Section 3", "awards": "Section 4", "languages": "Section 5",
+LABEL = {"jokes": "Section 1", "writers": "Section 2", "judges": "Section 3", "humans": "Section 4", "awards": "Section 5", "languages": "Section 6",
          "appendix-original": "Appendix D"}
 
 
@@ -100,7 +100,7 @@ def build(ctx: dict) -> list[dict]:
                 for e in events) + " Put differently, on the friends’ own batches of five jokes, "
             + "; ".join(f"in {x['language']} the best judge is worth {('at least all ' + str(x['others']) + ' other friends together') if x['beat_all'] else 'about ' + x['best_worth'] + ' friends'}"
                         for x in h) + ".",
-            see=("languages",), bold="The best AI judges come close to the friends")
+            see=("humans", "languages"), bold="The best AI judges come close to the friends")
 
     if langs:
         wp, jp = langs["writers"]["pairs"], langs["judges"]["pairs"]
@@ -132,6 +132,20 @@ def build(ctx: dict) -> list[dict]:
                 + (f"All {top['appearances']} friends who saw it ranked it first. " if unanimous else "")
                 + "It stayed in the pool unedited, on purpose.",
                 see=("languages",), bold="breaks off into Kannada")
+
+    tm = (ctx.get("hva") or {}).get("top_match")
+    if tm and tm.get("twins"):
+        w = tm["twins"][0]
+        others = [f"{x['judge']} with {x['alias']} ({x['language']}, {x['batches']} batches)" for x in tm["twins"][1:]]
+        add("twin", "odd", "humans",
+            f"{w['judge']} and the friend {w['alias']} picked the same top two jokes, in the same order, in all {w['batches']} {w['language']} batches they shared.",
+            f"<b>One machine and one friend agreed on the top of every batch.</b> In each of the {w['batches']} {w['language']} batches {w['alias']} ranked, "
+            f"{w['judge']} put the same two jokes first and second, in the same order; in {w['exact']} of them it also ordered all five exactly as {w['alias']} did. "
+            f"Across all judges and friends, matching the top two in order happens in {100 * tm['top2']:.0f}% of batches (chance is {100 * tm['top2_chance']:.0f}%), "
+            f"so among {tm['triplets']:,} judge-and-friend pairs, a few going all the way is about what to expect"
+            + (f". The others are {' and '.join(others)}" if others else "")
+            + ". No judge ever matched a friend across a whole language, and none could: the friends do not agree with themselves that well.",
+            see=("judges",), bold="picked the same top two jokes")
 
     if writers:
         gp = {m: v["gpu"] for m, v in writers["models"].items() if v.get("gpu")}

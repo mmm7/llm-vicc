@@ -1,0 +1,33 @@
+<h2 id="humans">4. Humans against AIs</h2>
+{% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
+{% include "box.html.j2" %}
+
+<p>Section 3 scored the judges against the friends’ final ranking. This section asks a smaller and harsher question: could a machine stand in for a friend, and predict what one person does with five jokes?</p>
+
+{% if hva %}
+<h3>How many friends is a judge worth?</h3>
+<p>Let every judge rank the very batches of five that the friends saw, and ask how well it predicts what one friend did with them. The yardstick is as noisy as five jokes are, so the friends set the scale: a panel of other friends, with their ratings put together into one ranking, predicts a friend better the larger it is (Figure {{ fig.n + 1 }}). {% for s in hva_sum %}{{ "In" if loop.first else "in" }} {{ s.language }} one friend predicts another at {{ "%.2f"|format(s.one) }} and all the others together at {{ "%.2f"|format(s.everybody) }}{{ "; " if not loop.last else "." }}{% endfor %} {% for s in hva_sum %}{% if s.beat_all %}In {{ s.language }}, {{ s.beat_all|length }} {{ "judge predicts" if s.beat_all|length == 1 else "judges predict" }} a friend at least as well as the {{ s.others }} other friends together ({{ s.beat_all|join(", ") }}). {% else %}In {{ s.language }} even the best judge, {{ s.best }}, is worth about {{ s.best_worth }} friends ({{ "%.2f"|format(s.best_mean) }}), and none reaches the whole panel. {% endif %}{% endfor %}At the other end, the weakest judges are worse than a single friend. The table of every judge is in Appendix B.</p>
+<figure>
+  <img src="figures/panel_curves.svg" alt="Agreement with one more friend against the number of friends in the panel">
+  {% set fig.n = fig.n + 1 %}<figcaption><b>Figure {{ fig.n }}.</b> How well a panel of friends predicts how one more friend ranks five jokes: the average rank correlation over {% for s in hva_sum %}{{ s.batches }} {{ s.language }}{{ ", " if not loop.last }}{% endfor %} batches. The panel is a random draw of N of the other friends (the friend being predicted never counts), and the band is a 90% range from resampling batches. Nothing gets near 1: two friends’ rankings of the same five jokes differ.</figcaption>
+</figure>
+
+{% if hva.top_match %}{% set tm = hva.top_match %}
+<h3>Getting the top right</h3>
+<p>The top of a batch is easier than the whole of it. Across all judges and all friends, the judge’s first pick was the friend’s first pick in {{ "%.0f"|format(100 * tm.winner) }}% of {{ "{:,}".format(tm.batches) }} batches (chance is {{ "%.0f"|format(100 * tm.winner_chance) }}%); the top two matched, in order, in {{ "%.0f"|format(100 * tm.top2) }}% (chance {{ "%.0f"|format(100 * tm.top2_chance) }}%); and the whole order of five matched in {{ "%.1f"|format(100 * tm.exact) }}% (chance {{ "%.1f"|format(100 * tm.exact_chance) }}%). No judge ever matched all of one friend’s batches in a language.</p>
+{% endif %}
+
+{% if loved %}
+<h3>Jokes the friends loved and the judges did not</h3>
+<p>Per language, the two jokes the friends ranked highest compared with how the good judges (the ones that agree best with the friends) ranked them, and the two the good judges liked more than the friends did. The gap is the difference in standing, in standard deviations, so that a gap means the same in a pool of 23 jokes and in one of 67; the places are shown for orientation.</p>
+{% for g in loved %}
+<h4 class="l-{{ g.event[-2:] }}">{{ g.language }}</h4>
+<table class="compact">
+<tr><th></th><th>Joke</th><th class="n">Told by</th><th class="n">Friends’ place</th><th class="n">Judges’ place</th><th class="n">Gap</th></tr>
+{% for r in g.friends %}<tr><td>Friends over judges</td><td>{{ r.text|oneline|trunc(80) }}</td><td class="n">{{ r.writers }}</td><td class="n">{{ r.friends_rank }} of {{ g.of }}</td><td class="n">{{ r.ensemble_rank }} of {{ g.of }}</td><td class="n">{{ "%+.1f"|format(r.gap) }}</td></tr>
+{% endfor %}{% for r in g.judges %}<tr><td>Judges over friends</td><td>{{ r.text|oneline|trunc(80) }}</td><td class="n">{{ r.writers }}</td><td class="n">{{ r.friends_rank }} of {{ g.of }}</td><td class="n">{{ r.ensemble_rank }} of {{ g.of }}</td><td class="n">{{ "%+.1f"|format(r.gap) }}</td></tr>
+{% endfor %}</table>
+{% endfor %}
+{% endif %}
+{% endif %}
+{% include "verdict.html.j2" %}

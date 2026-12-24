@@ -1,4 +1,4 @@
-<h2 id="methods">6. Methods, limitations and thanks</h2>
+<h2 id="methods">7. Methods, limitations and thanks</h2>
 {% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
 {% include "box.html.j2" %}
 {% set m = methods %}
@@ -34,7 +34,7 @@
 <blockquote class="trace" lang="en">Here are 5 jokes, labelled A, B, C, D, E. Put them in order from funniest to least funny. Also say which of them, if any, actually made you laugh. Many of the jokes are bad or written in broken language: judge them as they are.
 
 Answer with JSON only, in this form (the letters are just an example): {"ranking": ["C", "A", "E", "B", "D"], "laughed": []}</blockquote>
-<p>(In Hungarian and German the prompt said the same in that language.) A judge saw joke texts only: no model names, no aliases, no friends’ ratings. An answer that could not be read was not retried. {{ "{:,}".format(m.calls) }} judgments make up the main study. The OpenRouter judges cost about {{ "%.0f" | format(m.usd) }} dollars for the main run; the local ones cost electricity. For Section 3’s question of how many friends a judge is worth, each judge also ranked the {{ totals.batches }} batches the friends themselves had been shown, which cost about another $8.</p>
+<p>(In Hungarian and German the prompt said the same in that language.) A judge saw joke texts only: no model names, no aliases, no friends’ ratings. An answer that could not be read was not retried. {{ "{:,}".format(m.calls) }} judgments make up the main study. The OpenRouter judges cost about {{ "%.0f" | format(m.usd) }} dollars for the main run; the local ones cost electricity. For Section 4’s question of how many friends a judge is worth, each judge also ranked the {{ totals.batches }} batches the friends themselves had been shown, which cost about another $8.</p>
 <p>The agreement of a judge with the friends is the Spearman correlation between the judge’s strengths for the jokes and the friends’ strengths. Self-preference, position bias, laughs and the rest are defined where they appear.</p>
 
 <h3>What this study cannot do</h3>

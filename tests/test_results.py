@@ -119,7 +119,7 @@ def test_every_section_is_in_the_contents_and_has_its_anchor(tmp_path):
     for s in build.SECTIONS:
         assert f'href="#{s["id"]}"' in nav and f'id="{s["id"]}"' in html, s["id"]
         assert html.count(f'id="{s["id"]}"') == 1
-    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 8
+    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 9
 
 
 def test_a_final_build_refuses_placeholders(tmp_path):
@@ -399,8 +399,12 @@ def test_humans_vs_ai_scores_judges_on_the_friends_own_batches():
     def rec(name, order, batch):
         return {"judge": name, "event": "xmas-en", "batch": batch, "rep": 0, "batch_hash": judge.batch_hash(batches[batch]), "ranking": order, "error": None}
     records = [rec("with", keys, i) for i in range(12)] + [rec("against", keys[::-1], i) for i in range(12)]
-    s = results.humans_vs_ai_section(design, fdesign, rows, records, events=("xmas-en",), draws=2)["events"]["xmas-en"]
+    section = results.humans_vs_ai_section(design, fdesign, rows, records, events=("xmas-en",), draws=2)
+    s = section["events"]["xmas-en"]
     by = {j["judge"]: j for j in s["judges"]}
+    top = section["top_match"]  # "with" matches Owl, Fox and Hen in every batch, "against" matches Elk: 4 judge-friend pairs in 3 batches each
+    assert (top["batches"], top["winner"], top["exact"], top["twin_count"], top["triplets"]) == (24, 0.5, 0.5, 4, 8)
+    assert {(t["judge"], t["alias"]) for t in top["twins"]} == {("with", "Owl"), ("with", "Fox"), ("with", "Hen"), ("against", "Elk")}
     assert s["friends"] == 4 and s["batches"] == 12 and s["curve"][-1]["friends"] == 3  # "everybody else" is three friends
     assert by["with"]["mean"] == pytest.approx(0.5, abs=0.01) and by["against"]["mean"] == pytest.approx(-0.5, abs=0.01)  # three agree, Elk does not
     assert by["with"]["batches"] == 12 and [j["judge"] for j in s["judges"]] == ["with", "against"]
@@ -418,7 +422,7 @@ def test_findings_take_their_numbers_from_the_results_and_skip_what_is_missing()
     assert set(out) == {"reliability", "laugh-tick"}  # the rest has no data in this toy world
     assert "0.87 in English" in out["reliability"]["short"] and out["reliability"]["home"] == "jokes"
     assert "380" in out["laugh-tick"]["short"] and out["laugh-tick"]["kind"] == "odd" and "Head over Heart" in str(out["laugh-tick"]["long"])
-    assert out["reliability"]["see"] == ["Section 3|judges", "Section 5|languages"]
+    assert out["reliability"]["see"] == ["Section 3|judges", "Section 6|languages"]
 
 
 def test_tiring_follows_the_same_friends_through_their_batches():
@@ -434,3 +438,4 @@ def test_tiring_follows_the_same_friends_through_their_batches():
     assert [p["laughed"] for p in t["stayers"]] == [8, 4, 0] and [p["seconds"] for p in t["stayers"]] == [100, 60, 40]
     assert t["faster"] == 4 and t["laughed_less"] == 4 and t["laughed_more"] == 0
     assert t["all"][0]["batches"] == 5 and t["stayers"][0]["agreement"] == 1.0
+
