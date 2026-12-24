@@ -404,3 +404,18 @@ def test_humans_vs_ai_scores_judges_on_the_friends_own_batches():
     assert s["friends"] == 4 and s["batches"] == 12 and s["curve"][-1]["friends"] == 3  # "everybody else" is three friends
     assert by["with"]["mean"] == pytest.approx(0.5, abs=0.01) and by["against"]["mean"] == pytest.approx(-0.5, abs=0.01)  # three agree, Elk does not
     assert by["with"]["batches"] == 12 and [j["judge"] for j in s["judges"]] == ["with", "against"]
+
+
+def test_findings_take_their_numbers_from_the_results_and_skip_what_is_missing():
+    from jokes.report import findings
+
+    assert findings.build({}) == [] and findings.build({"events": []}) == []  # nothing known, nothing claimed
+    events = ["xmas-en", "xmas-hu", "xmas-de"]
+    jokes = {e: {"language": e, "jokes": 10 * (i + 1), "ranking": [{"text": "x", "mean_position": 0.5, "appearances": 3, "writers": ["m"]}]} for i, e in enumerate(events)}
+    judges = {"events": {e: {"reliability": r, "ceiling": 0.9, "judges": []} for e, r in zip(events, (0.87, 0.73, 0.8))}}
+    awards = {"laugh_pairs": 382, "inverted_pairs": 2, "head_over_heart": [{"alias": "Jaguar"}]}
+    out = {f["id"]: f for f in findings.build({"events": events, "jokes": jokes, "judges": judges, "awards": awards})}
+    assert set(out) == {"reliability", "laugh-tick"}  # the rest has no data in this toy world
+    assert "0.87 in English" in out["reliability"]["short"] and out["reliability"]["home"] == "jokes"
+    assert "380" in out["laugh-tick"]["short"] and out["laugh-tick"]["kind"] == "odd" and "Head over Heart" in str(out["laugh-tick"]["long"])
+    assert out["reliability"]["see"] == ["Section 3|judges", "Section 5|languages"]

@@ -46,6 +46,13 @@ Every section ends with a small box of **odd findings**, the kind of thing nobod
    - **Appendix D, "How it all started"**: the first Hungarian joke with the model's full reasoning, verbatim from the user's `original.txt` (kept as `data/original_hungarian_joke.txt`; the report reads that file). The model was gpt-oss-20b, on 23 November 2026 at 00:08 (user, 2026-12-24); the same model is one of the writers and judges of the study.
 8. **Appendix** (A, every joke ranked with its full text, writers, laugh rate and average place, **built**; B, every judge in detail, **built**: per language rho with its range, better-half rho, top-5 and top-10 overlap, laugh correlation, self-agreement, per-pass rho and favourite slot, then one table of cost, tokens, time and own-joke bonus; the rest still to do): all models by language; every joke ranked with text; the per-friend table by alias; the prompts verbatim; the designs; costs.
 
+## How the findings are shown (decided 2026-12-24)
+
+- **"At a glance"** (a page after the abstract): two lists, "What we found" and "What we did not expect", one line each with a link to the box. Findings do not map one to one onto sections: each has a *home* section (where its box sits) and a "see also" line.
+- **Boxes** under each section's motto hold the longer explanation (blue edge for findings, orange for odd ones).
+- All of it is generated from the results files by `src/jokes/report/findings.py` (`build(ctx)`); a finding whose data is missing is left out. To change the list or the wording, edit that file.
+- Currently 5 findings (friends' ranking solid; gemma stands apart in Hungarian; GPU cost of a laugh; best judges close to the friends; humour does not travel but taste does) and 7 odd ones (Kannada winner; 80 jokes are 33; language training did not help; qwen3.8 worse than qwen3.6; machines agree with each other; laugh tick = rank first; the original joke). Candidates left out: mistral refusing all Hungarian requests, size and thinking (folded into gemma), top-5 is low in English, deepseek-r1's jokes.
+
 ## Odd findings (collected as we go)
 
 Each is a candidate for the box at the end of its section. All numbers below were checked against the data on 2026-12-23.

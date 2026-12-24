@@ -1,0 +1,12 @@
+<h2 id="summary">At a glance</h2>
+{% if findings %}
+<p>The study in one page. Each line links to the box with the longer explanation.</p>
+<h3>What we found</h3>
+<ul class="glance">
+{% for f in findings if f.kind == "finding" %}<li>{{ f.short }} <a href="#f-{{ f.id }}">{{ f.label }}</a></li>
+{% endfor %}</ul>
+<h3>What we did not expect</h3>
+<ul class="glance">
+{% for f in findings if f.kind == "odd" %}<li>{{ f.short }} <a href="#f-{{ f.id }}">{{ f.label }}</a></li>
+{% endfor %}</ul>
+{% endif %}

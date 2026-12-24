@@ -9,7 +9,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from jokes import results
-from jokes.report import figures
+from jokes.report import figures, findings
 
 HERE = Path(__file__).parent
 DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
@@ -19,6 +19,7 @@ DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 # a Lorem ipsum placeholder, and `build(final=True)` refuses to build while any is left.
 SECTIONS = [
     {"id": "abstract", "title": "Abstract", "real": False},
+    {"id": "summary", "title": "At a glance", "real": True},
     {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"], "motto": "The jokes write themselves."},
     {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "I’m sorry, Dave. I’m afraid I can’t do that."},
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher."},
@@ -269,7 +270,7 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
     extra["original"] = original_joke()
     if "hva" in extra and "judges" in extra:
         extra["loved"] = loved_gaps(extra["judges"], extra["hva_events"])
-    return extra | {
+    ctx = extra | {
         "built": date.today().isoformat(),
         "code_url": code_url or "https://github.com/mmm7/llm-vicc",
         "jokes": jokes,
@@ -286,6 +287,8 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         "glitch": {e: has_kannada(jokes[e]["ranking"][0]["text"]) for e in events},
         "unanimous": {e: jokes[e]["ranking"][0]["mean_position"] == 0 for e in events},
     }
+    ctx["findings"] = findings.build(ctx)
+    return ctx
 
 
 def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = True, code_url: str = "", final: bool = False) -> Path:

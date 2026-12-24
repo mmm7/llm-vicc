@@ -1,5 +1,6 @@
 <h2 id="judges">3. The models as judges</h2>
 {% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
+{% include "box.html.j2" %}
 
 <p>The same batches of five jokes that the friends ranked were given to {{ judge_rows|length }} language models, each asked to put them in order. A judge is scored by how closely its overall order agrees with the friends’ golden ranking (Spearman ρ: 1 is the same order, 0 is no relation, negative is the reverse). Each judge ranked every joke {{ ranks_per_joke|round|int }} times, in two passes over the same batches.</p>
 

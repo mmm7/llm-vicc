@@ -17,6 +17,12 @@ blockquote.joke footer { font: 12.5px "DejaVu Sans", sans-serif; color: var(--mu
 div.small-joke { margin: .55em 0; padding: .3em .8em; border-left: 3px solid var(--lang, var(--rule)); font-size: .84em; line-height: 1.45; white-space: pre-wrap; break-inside: avoid; }
 div.small-joke .who { font: .82em "DejaVu Sans", sans-serif; color: var(--muted); margin-bottom: .25em; white-space: normal; }
 h2.appendix { break-before: page; }
+aside.finding { background: var(--tint); border-left: 4px solid var(--accent); border-radius: 4px; padding: 10px 16px; margin: .8em 0 1.4em; font-size: .93em; break-inside: avoid; }
+aside.finding.odd { border-left-color: #f47230; }
+aside.finding p { margin: .3em 0; }
+.finding-kind { font-family: "DejaVu Sans", sans-serif; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.see { font-family: "DejaVu Sans", sans-serif; font-size: 12px; color: var(--muted); }
+ul.glance { padding-left: 1.2em; } ul.glance li { margin: .45em 0; } ul.glance a { font-family: "DejaVu Sans", sans-serif; font-size: 12px; white-space: nowrap; }
 .motto { font-family: "DejaVu Serif", Georgia, serif; font-style: italic; color: var(--muted); margin: -.1em 0 1.1em; font-size: .95em; }
 .trace { white-space: pre-wrap; font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; line-height: 1.45; background: var(--tint); border-radius: 6px; padding: 10px 14px; color: #444; }
 .chat-user, .chat-answer { font-size: .95em; border-left: 3px solid #f47230; padding-left: 12px; margin: .6em 0 1.2em; }
@@ -56,5 +62,5 @@ section.placeholder h2 { margin-top: 2.2em; }
   nav.toc a { color: var(--ink); border: 0; padding: 0; display: block; }
   nav.toc a::after { content: leader(".") target-counter(attr(href url), page); }
   body { font-size: 10.5pt; } main { max-width: none; padding: 0; } h1 { font-size: 26pt; } h2 { font-size: 16pt; break-after: avoid; }
-  h3, figure, blockquote.joke, tr { break-inside: avoid; } h3 { break-after: avoid; } .lead { break-after: avoid; } .aside { break-inside: avoid; } .noprint { display: none; }
+  #summary { break-before: page; } h3, figure, blockquote.joke, tr { break-inside: avoid; } h3 { break-after: avoid; } .lead { break-after: avoid; } .aside { break-inside: avoid; } .noprint { display: none; }
 }

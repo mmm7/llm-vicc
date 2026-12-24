@@ -1,5 +1,6 @@
 <h2 id="awards">4. Human awards</h2>
 {% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
+{% include "box.html.j2" %}
 
 <p>Awards go to friends by their alias, and in the language they rated (a friend who rated in two languages can win twice). To compete, a friend needs at least {{ awards.min_batches }} submitted batches in a language: {{ awards.entries }} entries qualify ({% for ev, n in awards.per_language.items() %}{{ n }} in {{ jokes[ev].language }}{{ ", " if not loop.last }}{% endfor %}). Three batches are {{ 5 * awards.min_batches }} jokes, so these are for fun and not measurement.</p>
 
