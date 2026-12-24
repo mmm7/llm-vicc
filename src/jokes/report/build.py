@@ -24,7 +24,7 @@ SECTIONS = [
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"]},
     {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"]},
     {"id": "humans-vs-ai", "title": "5. Humans against AIs", "real": False},
-    {"id": "languages", "title": "6. Languages", "real": False},
+    {"id": "languages", "title": "6. Languages", "real": True, "needs": ["languages"]},
     {"id": "methods", "title": "7. Methods, limitations and thanks", "real": False},
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
     {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
@@ -169,6 +169,8 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         rows, other = failure_rows(wd, events)
         order = sorted(wd["models"], key=lambda m: -(wd["models"][m]["mean_z"] if wd["models"][m]["mean_z"] is not None else -9))
         extra |= {"writers": wd, "gpu": gpu_summary(wd), "fail_rows": rows, "other_failures": other, "model_order": order}
+    if (Path(results_dir or results.RESULTS_DIR) / "languages.json").exists():
+        extra |= {"languages": results.read("languages", results_dir)}
     if (Path(results_dir or results.RESULTS_DIR) / "awards.json").exists():
         extra |= {"awards": results.read("awards", results_dir)}
     if (Path(results_dir or results.RESULTS_DIR) / "judges.json").exists():
@@ -214,6 +216,9 @@ def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = 
         shutil.rmtree(out)
     (out / "figures").mkdir(parents=True)
     figures.laughs_vs_rank(ctx["jokes"], out / "figures" / "laughs_vs_rank.svg")
+    if "languages" in ctx:
+        figures.writers_bump(ctx["languages"], out / "figures" / "writers_bump.svg")
+        figures.judges_bump(ctx["languages"], out / "figures" / "judges_bump.svg")
     if "writers" in ctx:
         figures.writers_strip(ctx["writers"], out / "figures" / "writers_strip.svg")
         figures.size_vs_funny(ctx["writers"], out / "figures" / "size_vs_funny.svg")

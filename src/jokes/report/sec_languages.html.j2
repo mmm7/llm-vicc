@@ -1,0 +1,37 @@
+<h2 id="languages">6. Languages</h2>
+
+{% set ev = languages.events %}
+<h3>Three languages, three rankings</h3>
+<table class="compact">
+<tr><th></th>{% for e, v in ev.items() %}<th class="n">{{ v.language }}</th>{% endfor %}</tr>
+<tr><td>Jokes in the pool</td>{% for e, v in ev.items() %}<td class="n">{{ v.jokes }}</td>{% endfor %}</tr>
+<tr><td>Friends who ranked</td>{% for e, v in ev.items() %}<td class="n">{{ v.friends }}</td>{% endfor %}</tr>
+<tr><td>Batches ranked</td>{% for e, v in ev.items() %}<td class="n">{{ v.batches }}</td>{% endfor %}</tr>
+<tr><td>Models that wrote jokes</td>{% for e, v in ev.items() %}<td class="n">{{ v.writers }}</td>{% endfor %}</tr>
+<tr><td>How reproducible the friends’ ranking is</td>{% for e, v in ev.items() %}<td class="n">{{ "%.2f"|format(v.reliability) }}</td>{% endfor %}</tr>
+<tr><td>Best agreement a judge could reach</td>{% for e, v in ev.items() %}<td class="n">{{ "%.2f"|format(v.ceiling) }}</td>{% endfor %}</tr>
+<tr><td>Median judge’s agreement with the friends</td>{% for e, v in ev.items() %}<td class="n">{{ "%.2f"|format(v.median_judge_rho) }}</td>{% endfor %}</tr>
+<tr><td>Best judge</td>{% for e, v in ev.items() %}<td class="n">{{ v.best_judge }} ({{ "%.2f"|format(v.best_judge_rho) }})</td>{% endfor %}</tr>
+</table>
+<p class="aside">“Reproducible” is the agreement between two halves of the friends, the same ranking worked out twice; the “best agreement” column is what a perfect judge would get against a ranking this noisy. Agreement is the rank correlation between a judge’s ranking and the friends’ (1 is the same order).</p>
+
+<h3>Does a model’s humour travel?</h3>
+{% set wp = languages.writers.pairs %}
+<figure>
+  <img src="figures/writers_bump.svg" alt="Each model's rank in English, Hungarian and German, joined by a line">
+  {% set fig.n = fig.n + 1 %}<figcaption><b>Figure {{ fig.n }}.</b> The {{ languages.writers.in_all }} models that wrote jokes in all three languages, one line each, joining the average standing of its jokes in English, Hungarian and German (0 is the middle of a language’s jokes, 1 is a standard deviation above). A flat line is a model that is equally funny in every language; a line that climbs or falls is one that is not. Rank correlation between two languages, over the models that wrote in both: {% for p in wp %}{{ ev[p.a].language }} and {{ ev[p.b].language }} {{ "%+.2f"|format(p.rho) }} ({{ p.n }} models){{ ", " if not loop.last }}{% endfor %}. {% if languages.writers.above_average_everywhere|length == 1 %}Only {{ languages.writers.above_average_everywhere[0] }} is above average in all three.{% elif languages.writers.above_average_everywhere %}Above average in all three: {{ languages.writers.above_average_everywhere|join(", ") }}.{% else %}No model is above average in all three.{% endif %} Each rank rests on three to five jokes per language.</figcaption>
+</figure>
+
+<h3>Does a judge’s taste travel?</h3>
+{% set jp = languages.judges.pairs %}
+<figure>
+  <img src="figures/judges_bump.svg" alt="Each judge's rank in English, Hungarian and German, joined by a line">
+  {% set fig.n = fig.n + 1 %}<figcaption><b>Figure {{ fig.n }}.</b> The same chart for the {{ languages.judges.in_all }} judges: each line joins a judge’s agreement with the friends in the three languages, and the dashes mark the most a judge could reach in each, given how noisy the friends’ ranking is. The three best and the two worst overall are in bold. Rank correlation between two languages, over the judges: {% for p in jp %}{{ ev[p.a].language }} and {{ ev[p.b].language }} {{ "%+.2f"|format(p.rho) }}{{ ", " if not loop.last }}{% endfor %}.</figcaption>
+</figure>
+
+{% set sp = languages.specialists %}{% set hu = "xmas-hu" %}{% set de = "xmas-de" %}{% set en = "xmas-en" %}
+{% if sp|length == 5 %}
+<h3>Is language the problem?</h3>
+<p>One might expect that a model trained for Hungarian or German would tell better jokes in it. The friends’ rankings do not show that. <b>EuroLLM-22B</b> was built for the 24 official languages of the European Union, Hungarian and German among them (<a href="https://arxiv.org/html/2602.05879v1">technical report</a>); it is number {{ sp["eurollm-22b"][hu].rank }} of {{ sp["eurollm-22b"][hu].of }} in Hungarian ({{ "%+.2f"|format(sp["eurollm-22b"][hu].mean_z) }}) and number {{ sp["eurollm-22b"][de].rank }} of {{ sp["eurollm-22b"][de].of }} in German ({{ "%+.2f"|format(sp["eurollm-22b"][de].mean_z) }}), after being number {{ sp["eurollm-22b"][en].rank }} of {{ sp["eurollm-22b"][en].of }} in English. <b>Aya Expanse 32B</b> covers 23 languages, German but, as far as we can tell, not Hungarian (<a href="https://arxiv.org/html/2412.04261">Cohere’s report</a>); it leads English, is number {{ sp["aya-expanse-32b"][de].rank }} of {{ sp["aya-expanse-32b"][de].of }} in German and number {{ sp["aya-expanse-32b"][hu].rank }} of {{ sp["aya-expanse-32b"][hu].of }} in Hungarian. <b>qwen-hun-27b</b>, the Hungarian specialist, is number {{ sp["qwen-hun-27b"][hu].rank }} of {{ sp["qwen-hun-27b"][hu].of }} ({{ "%+.2f"|format(sp["qwen-hun-27b"][hu].mean_z) }}), no better than the general model next to it, qwen3.8-27B ({{ "%+.2f"|format(sp["qwen3.8-27B"][hu].mean_z) }}). The Hungarian leader is the general model <b>gemma4-31b</b> ({{ "%+.2f"|format(sp["gemma4-31b"][hu].mean_z) }}, against {{ "%+.2f"|format(sp["qwen3.8-27B"][hu].mean_z) }} for the runner-up).</p>
+<p>The judges say the same thing from the other side. If Hungarian were hard for a model to handle, judging in it would be harder too, yet the median judge agrees with the friends better in Hungarian ({{ "%.2f"|format(ev["xmas-hu"].median_judge_rho) }}) than in English ({{ "%.2f"|format(ev["xmas-en"].median_judge_rho) }}). Coverage of a language looks necessary and not sufficient: the models write and read these languages well enough, and what sets the funny ones apart lies elsewhere. This rests on five jokes per model, and “trained for a language” is the makers’ description of their data, which says nothing about their humour.</p>
+{% endif %}

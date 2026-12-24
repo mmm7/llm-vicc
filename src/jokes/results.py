@@ -715,3 +715,60 @@ def build_awards(source: Path | None = None, results_dir: Path | None = None) ->
     source = Path(source or rating.PUBLIC_CSV)
     design = judge.load_design()
     return write("awards", awards_section(design, source), [source, judge.DESIGN_PATH], results_dir)
+
+
+# ---- section 6: the languages side by side -------------------------------------------------------------------
+
+def _pair_rhos(table: dict[str, dict[str, float]], events: tuple[str, ...]) -> list[dict]:
+    """Rank correlation between two languages over the items (models, judges) that have a number in both."""
+    out = []
+    for i, a in enumerate(events):
+        for b in events[i + 1:]:
+            both = [m for m in table[a] if m in table[b]]
+            rho = analyze.spearman([table[a][m] for m in both], [table[b][m] for m in both]) if len(both) >= 3 else None
+            out.append({"a": a, "b": b, "n": len(both), "rho": _num(rho, 2)})
+    return out
+
+
+SPECIALISTS = ("eurollm-22b", "aya-expanse-32b", "qwen-hun-27b", "qwen3.8-27B", "gemma4-31b")  # trained for these languages, and the general models next to them
+
+
+def languages_section(jokes: dict, writers: dict, judges: dict, events=EVENTS) -> dict:
+    """The three languages next to each other: how solid the friends' ranking is, and whether strength carries over.
+
+    Writers: a model's average standing in one language against another. Judges: a judge's agreement with the friends.
+    """
+    wz = {ev: {r["model"]: r["mean_z"] for r in writers["leaderboard"][ev] if r["mean_z"] is not None} for ev in events}
+    jr = {ev: {j["judge"]: j["rho"] for j in judges["events"][ev]["judges"] if j["rho"] is not None} for ev in events}
+    all_w = [m for m in wz[events[0]] if all(m in wz[ev] for ev in events)]
+    all_j = [m for m in jr[events[0]] if all(m in jr[ev] for ev in events)]
+    per = {}
+    for ev in events:
+        rho = sorted(jr[ev].values())
+        per[ev] = {
+            "language": jokes[ev]["language"], "jokes": jokes[ev]["jokes"], "friends": jokes[ev]["friends"], "batches": jokes[ev]["batches"],
+            "reliability": judges["events"][ev]["reliability"], "ceiling": judges["events"][ev]["ceiling"],
+            "writers": len(wz[ev]), "judges": len(rho), "median_judge_rho": _num(statistics.median(rho), 3),
+            "best_judge": max(jr[ev], key=jr[ev].get), "best_judge_rho": _num(max(rho), 3),
+            "wrote": sum(r["jokes"] for r in writers["leaderboard"][ev]),
+        }
+    spec = {}
+    for m in SPECIALISTS:
+        for ev in events:
+            board = [row for row in writers["leaderboard"][ev] if row["mean_z"] is not None]
+            for rank, row in enumerate(board, 1):
+                if row["model"] == m:
+                    spec.setdefault(m, {})[ev] = {"rank": rank, "of": len(board), "mean_z": _num(row["mean_z"], 2), "jokes": row["jokes"]}
+    return {
+        "events": per, "specialists": spec,
+        "writers": {"pairs": _pair_rhos(wz, events), "in_all": len(all_w),
+                    "points": [{"model": m, **{ev: _num(wz[ev][m], 2) for ev in events}} for m in all_w],
+                    "above_average_everywhere": [m for m in all_w if all(wz[ev][m] > 0 for ev in events)]},
+        "judges": {"pairs": _pair_rhos(jr, events), "in_all": len(all_j),
+                   "points": [{"judge": m, **{ev: _num(jr[ev][m], 3) for ev in events}} for m in all_j]},
+    }
+
+
+def build_languages(results_dir: Path | None = None) -> Path:
+    inputs = {n: read(n, results_dir) for n in ("jokes", "writers", "judges")}
+    return write("languages", languages_section(**inputs), [Path(results_dir or RESULTS_DIR) / f"{n}.json" for n in inputs], results_dir)

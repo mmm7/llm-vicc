@@ -342,3 +342,24 @@ def test_awards_use_a_golden_ranking_without_the_friend_and_keep_ties():
     assert a["easiest_to_amuse"]["xmas-en"][0]["alias"] == "Fox" and "toughest_crowd" not in a
     assert set(a["short_and_sweet"]) == {"xmas-en"} and a["traditionalist"] == []
     assert {r["alias"] for r in a["short_and_sweet"]["xmas-en"]} == {"Owl", "Fox", "Hen"} and a["long_haul"]["xmas-en"][0]["alias"] == "Elk" and a["long_haul"]["xmas-en"][0]["short_taste"] < 0  # a is the shortest joke: everyone but Elk ranks it first
+
+
+def test_languages_section_compares_languages_over_what_both_have():
+    evs = ("xmas-en", "xmas-hu", "xmas-de")
+    jokes = {e: {"language": e, "jokes": 10, "friends": 5, "batches": 9} for e in evs}
+    board = lambda zs: [{"model": m, "mean_z": z, "jokes": 3} for m, z in zs.items()]
+    writers = {"leaderboard": {
+        "xmas-en": board({"a": 1.0, "b": 0.0, "c": -1.0, "d": 0.5}), "xmas-hu": board({"a": 2.0, "b": 0.5, "c": -0.5}),
+        "xmas-de": board({"a": 1.0, "b": -0.2, "c": 0.3})}}
+    judge = lambda name, r: {"judge": name, "rho": r}
+    judges = {"events": {
+        "xmas-en": {"reliability": .8, "ceiling": .9, "judges": [judge("j1", .8), judge("j2", .4), judge("j3", .1), judge("j4", None)]},
+        "xmas-hu": {"reliability": .7, "ceiling": .85, "judges": [judge("j1", .7), judge("j2", .5), judge("j3", .2)]},
+        "xmas-de": {"reliability": .75, "ceiling": .88, "judges": [judge("j1", .9), judge("j2", .5), judge("j3", .3)]}}}
+    s = results.languages_section(jokes, writers, judges, evs)
+    assert s["writers"]["in_all"] == 3 and {p["model"] for p in s["writers"]["points"]} == {"a", "b", "c"}  # d wrote in English only
+    assert s["writers"]["above_average_everywhere"] == ["a"]
+    assert s["writers"]["pairs"][0] == {"a": "xmas-en", "b": "xmas-hu", "n": 3, "rho": 1.0}
+    assert s["judges"]["in_all"] == 3 and s["judges"]["pairs"][2]["rho"] == 1.0  # j4 has no number in English: left out
+    assert s["specialists"] == {}  # none of the named models is in this toy data
+    assert s["events"]["xmas-en"]["best_judge"] == "j1" and s["events"]["xmas-en"]["judges"] == 3

@@ -281,3 +281,87 @@ def gpu_laughs(writers: dict, path: Path) -> Path:
     fig.savefig(path, format="svg", bbox_inches="tight")
     plt.close(fig)
     return path
+
+
+def _spread(ys: list[float], gap: float) -> list[float]:
+    """Move label heights apart until none is closer than `gap`, disturbing each as little as it can."""
+    order = sorted(range(len(ys)), key=lambda k: ys[k])
+    pos = [ys[k] for k in order]
+    for _ in range(400):
+        moved = False
+        for a in range(len(pos) - 1):
+            over = gap - (pos[a + 1] - pos[a])
+            if over > 1e-9:
+                pos[a] -= over / 2
+                pos[a + 1] += over / 2
+                moved = True
+        if not moved:
+            break
+    out = [0.0] * len(ys)
+    for k, p in zip(order, pos):
+        out[k] = p
+    return out
+
+
+def _slope(points: list[dict], key: str, path: Path, mark: set[str], axis: str, zero: str, ceilings: dict | None = None) -> Path:
+    """A score in each language, one line per item, on one vertical scale: height is the score itself.
+
+    Names stand at both ends, nudged apart and tied to their dot by a thin line. `mark` are dark and bold, the rest grey.
+    `ceilings` draws a dashed tick per language, the most any item could score.
+    """
+    evs = list(COLOURS)
+    vals = [p[e] for p in points for e in evs] + [v for v in (ceilings or {}).values()] + [0.0]
+    lo, hi = min(vals), max(vals)
+    pad = (hi - lo) * .04
+    n = len(points)
+    fig, ax = plt.subplots(figsize=(8.0, 0.30 * n + 3.0 if n > 10 else 5.4))
+    ax.axhline(0, color="#999999", lw=.9, zorder=1)
+    ax.text(3.47, 0, zero, fontsize=7.6, color="#888888", va="bottom", ha="right")
+    for x, ev in enumerate(evs):
+        ax.axvline(x, color="#e4e4e4", lw=1, zorder=0)
+        if ceilings and ev in ceilings:
+            ax.plot([x - .12, x + .12], [ceilings[ev]] * 2, color=COLOURS[ev], lw=2.2, ls=(0, (2, 1.5)), zorder=2)
+    for p in points:
+        hot = p[key] in mark
+        ax.plot(range(3), [p[e] for e in evs], color=INK if hot else "#9aa5b8", lw=2.4 if hot else 1.3, alpha=1 if hot else .85, zorder=3 if hot else 2, solid_capstyle="round")
+        ax.scatter(range(3), [p[e] for e in evs], s=36 if hot else 20, color=INK if hot else "#9aa5b8", edgecolor="white", linewidth=.8, zorder=4)
+    gap = (hi - lo) * (0.034 if n > 10 else 0.05)
+    for x, ev, ha, dx in ((0, evs[0], "right", -.09), (2, evs[2], "left", .09)):
+        ys = [p[ev] for p in points]
+        for p, y, ty in zip(points, ys, _spread(ys, gap)):
+            hot = p[key] in mark
+            ax.plot([x + dx * .35, x + dx * .85], [y, ty], color="#c3c3c3", lw=.6, zorder=1)
+            ax.text(x + dx, ty, p[key], ha=ha, va="center", fontsize=8.6, color=INK if hot else "#555555", fontweight="bold" if hot else "normal")
+    ax.set_ylim(lo - pad, hi + pad * 3)
+    ax.set_xlim(-1.4, 3.5)
+    ax.set_xticks(range(3), ["English", "Hungarian", "German"], fontsize=10.5)
+    for tick, ev in zip(ax.get_xticklabels(), evs):
+        tick.set_color(COLOURS[ev]), tick.set_fontweight("bold")
+    ax.xaxis.tick_top()
+    ax.tick_params(axis="x", length=0, pad=6)
+    ax.set_yticks([])
+    for sp in ("left", "right", "bottom", "top"):
+        ax.spines[sp].set_visible(False)
+    ax.grid(False)
+    ax.set_xlabel(axis, fontsize=8.8, color="#777777")
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+def writers_bump(languages: dict, path: Path) -> Path:
+    """The models that wrote jokes in all three languages, at the average standing of their jokes in each."""
+    pts = [{"model": p["model"], **{e: p[e] for e in COLOURS}} for p in languages["writers"]["points"]]
+    return _slope(pts, "model", path, set(languages["writers"]["above_average_everywhere"]),
+                  "height: the average standing of the model’s jokes in that language, in standard deviations", "the middle joke")
+
+
+def judges_bump(languages: dict, path: Path, label: int = 3) -> Path:
+    """The judges that judged all three languages, at their agreement with the friends in each."""
+    pts = [{"judge": p["judge"], **{e: p[e] for e in COLOURS}} for p in languages["judges"]["points"]]
+    ranked = sorted(pts, key=lambda p: -sum(p[e] for e in COLOURS))
+    mark = {p["judge"] for p in ranked[:label]} | {p["judge"] for p in ranked[-2:]}
+    ceil = {e: v["ceiling"] for e, v in languages["events"].items()}
+    return _slope(pts, "judge", path, mark, "height: the judge’s agreement with the friends; dashes: the most a judge could reach", "no agreement", ceil)

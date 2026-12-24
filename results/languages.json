@@ -1,0 +1,372 @@
+{
+ "meta": {
+  "section": "languages",
+  "computed": "2026-12-24",
+  "inputs": {
+   "jokes.json": "845bebbb2cd7",
+   "writers.json": "4aa0c8361a7c",
+   "judges.json": "e09ff7cabe29"
+  }
+ },
+ "events": {
+  "xmas-en": {
+   "language": "English",
+   "jokes": 33,
+   "friends": 23,
+   "batches": 90,
+   "reliability": 0.868,
+   "ceiling": 0.932,
+   "writers": 16,
+   "judges": 22,
+   "median_judge_rho": 0.471,
+   "best_judge": "or-gemini-4-hydrogen",
+   "best_judge_rho": 0.791,
+   "wrote": 80
+  },
+  "xmas-hu": {
+   "language": "Hungarian",
+   "jokes": 67,
+   "friends": 32,
+   "batches": 146,
+   "reliability": 0.727,
+   "ceiling": 0.853,
+   "writers": 15,
+   "judges": 23,
+   "median_judge_rho": 0.724,
+   "best_judge": "qwen3.6-35b-a3b",
+   "best_judge_rho": 0.787,
+   "wrote": 69
+  },
+  "xmas-de": {
+   "language": "German",
+   "jokes": 23,
+   "friends": 14,
+   "batches": 40,
+   "reliability": 0.802,
+   "ceiling": 0.896,
+   "writers": 8,
+   "judges": 22,
+   "median_judge_rho": 0.646,
+   "best_judge": "or-claude-sonnet-5.5",
+   "best_judge_rho": 0.838,
+   "wrote": 24
+  }
+ },
+ "specialists": {
+  "eurollm-22b": {
+   "xmas-en": {
+    "rank": 2,
+    "of": 16,
+    "mean_z": 0.92,
+    "jokes": 5
+   },
+   "xmas-hu": {
+    "rank": 7,
+    "of": 15,
+    "mean_z": -0.16,
+    "jokes": 5
+   },
+   "xmas-de": {
+    "rank": 7,
+    "of": 8,
+    "mean_z": -0.58,
+    "jokes": 3
+   }
+  },
+  "aya-expanse-32b": {
+   "xmas-en": {
+    "rank": 1,
+    "of": 16,
+    "mean_z": 0.95,
+    "jokes": 5
+   },
+   "xmas-hu": {
+    "rank": 12,
+    "of": 15,
+    "mean_z": -0.65,
+    "jokes": 4
+   },
+   "xmas-de": {
+    "rank": 4,
+    "of": 8,
+    "mean_z": 0.17,
+    "jokes": 3
+   }
+  },
+  "qwen-hun-27b": {
+   "xmas-hu": {
+    "rank": 4,
+    "of": 15,
+    "mean_z": 0.31,
+    "jokes": 10
+   }
+  },
+  "qwen3.8-27B": {
+   "xmas-en": {
+    "rank": 12,
+    "of": 16,
+    "mean_z": 0.46,
+    "jokes": 5
+   },
+   "xmas-hu": {
+    "rank": 2,
+    "of": 15,
+    "mean_z": 0.36,
+    "jokes": 5
+   },
+   "xmas-de": {
+    "rank": 6,
+    "of": 8,
+    "mean_z": -0.16,
+    "jokes": 3
+   }
+  },
+  "gemma4-31b": {
+   "xmas-en": {
+    "rank": 6,
+    "of": 16,
+    "mean_z": 0.71,
+    "jokes": 5
+   },
+   "xmas-hu": {
+    "rank": 1,
+    "of": 15,
+    "mean_z": 2.61,
+    "jokes": 5
+   },
+   "xmas-de": {
+    "rank": 1,
+    "of": 8,
+    "mean_z": 1.21,
+    "jokes": 3
+   }
+  }
+ },
+ "writers": {
+  "pairs": [
+   {
+    "a": "xmas-en",
+    "b": "xmas-hu",
+    "n": 14,
+    "rho": -0.19
+   },
+   {
+    "a": "xmas-en",
+    "b": "xmas-de",
+    "n": 8,
+    "rho": -0.17
+   },
+   {
+    "a": "xmas-hu",
+    "b": "xmas-de",
+    "n": 7,
+    "rho": 0.18
+   }
+  ],
+  "in_all": 7,
+  "points": [
+   {
+    "model": "aya-expanse-32b",
+    "xmas-en": 0.95,
+    "xmas-hu": -0.65,
+    "xmas-de": 0.17
+   },
+   {
+    "model": "eurollm-22b",
+    "xmas-en": 0.92,
+    "xmas-hu": -0.16,
+    "xmas-de": -0.58
+   },
+   {
+    "model": "llama3.1-8b",
+    "xmas-en": 0.9,
+    "xmas-hu": -0.6,
+    "xmas-de": -1.07
+   },
+   {
+    "model": "gemma4-31b",
+    "xmas-en": 0.71,
+    "xmas-hu": 2.61,
+    "xmas-de": 1.21
+   },
+   {
+    "model": "gpt-oss-20b",
+    "xmas-en": 0.64,
+    "xmas-hu": -0.48,
+    "xmas-de": 0.28
+   },
+   {
+    "model": "phi4-14b",
+    "xmas-en": 0.62,
+    "xmas-hu": -0.62,
+    "xmas-de": 0.06
+   },
+   {
+    "model": "qwen3.8-27B",
+    "xmas-en": 0.46,
+    "xmas-hu": 0.36,
+    "xmas-de": -0.16
+   }
+  ],
+  "above_average_everywhere": [
+   "gemma4-31b"
+  ]
+ },
+ "judges": {
+  "pairs": [
+   {
+    "a": "xmas-en",
+    "b": "xmas-hu",
+    "n": 22,
+    "rho": 0.75
+   },
+   {
+    "a": "xmas-en",
+    "b": "xmas-de",
+    "n": 22,
+    "rho": 0.88
+   },
+   {
+    "a": "xmas-hu",
+    "b": "xmas-de",
+    "n": 22,
+    "rho": 0.86
+   }
+  ],
+  "in_all": 22,
+  "points": [
+   {
+    "judge": "or-gemini-4-hydrogen",
+    "xmas-en": 0.791,
+    "xmas-hu": 0.761,
+    "xmas-de": 0.838
+   },
+   {
+    "judge": "or-gemini-4-neon",
+    "xmas-en": 0.755,
+    "xmas-hu": 0.787,
+    "xmas-de": 0.834
+   },
+   {
+    "judge": "or-claude-opus-5.5",
+    "xmas-en": 0.724,
+    "xmas-hu": 0.78,
+    "xmas-de": 0.831
+   },
+   {
+    "judge": "or-gpt-6-luna",
+    "xmas-en": 0.717,
+    "xmas-hu": 0.743,
+    "xmas-de": 0.771
+   },
+   {
+    "judge": "or-gpt-6.2-sol",
+    "xmas-en": 0.703,
+    "xmas-hu": 0.751,
+    "xmas-de": 0.824
+   },
+   {
+    "judge": "gemma4-31b",
+    "xmas-en": 0.632,
+    "xmas-hu": 0.763,
+    "xmas-de": 0.734
+   },
+   {
+    "judge": "gpt-oss-20b",
+    "xmas-en": 0.613,
+    "xmas-hu": 0.609,
+    "xmas-de": 0.566
+   },
+   {
+    "judge": "or-claude-sonnet-5.5",
+    "xmas-en": 0.589,
+    "xmas-hu": 0.764,
+    "xmas-de": 0.838
+   },
+   {
+    "judge": "qwen3.6-27b",
+    "xmas-en": 0.581,
+    "xmas-hu": 0.744,
+    "xmas-de": 0.797
+   },
+   {
+    "judge": "gemma4-26b",
+    "xmas-en": 0.485,
+    "xmas-hu": 0.734,
+    "xmas-de": 0.801
+   },
+   {
+    "judge": "qwen3-30b",
+    "xmas-en": 0.471,
+    "xmas-hu": 0.703,
+    "xmas-de": 0.474
+   },
+   {
+    "judge": "qwen3.8-27B",
+    "xmas-en": 0.471,
+    "xmas-hu": 0.724,
+    "xmas-de": 0.652
+   },
+   {
+    "judge": "or-claude-haiku-5.5",
+    "xmas-en": 0.423,
+    "xmas-hu": 0.78,
+    "xmas-de": 0.811
+   },
+   {
+    "judge": "qwen3.6-35b-a3b",
+    "xmas-en": 0.413,
+    "xmas-hu": 0.787,
+    "xmas-de": 0.64
+   },
+   {
+    "judge": "qwen3-14b",
+    "xmas-en": 0.389,
+    "xmas-hu": 0.565,
+    "xmas-de": 0.522
+   },
+   {
+    "judge": "llama3.1-8b",
+    "xmas-en": 0.383,
+    "xmas-hu": -0.028,
+    "xmas-de": 0.176
+   },
+   {
+    "judge": "phi4-14b",
+    "xmas-en": 0.347,
+    "xmas-hu": 0.306,
+    "xmas-de": 0.384
+   },
+   {
+    "judge": "mistral-small-24b",
+    "xmas-en": 0.175,
+    "xmas-hu": 0.287,
+    "xmas-de": 0.182
+   },
+   {
+    "judge": "olmo-3.1-32b",
+    "xmas-en": 0.142,
+    "xmas-hu": 0.125,
+    "xmas-de": -0.121
+   },
+   {
+    "judge": "aya-expanse-32b",
+    "xmas-en": 0.085,
+    "xmas-hu": 0.373,
+    "xmas-de": -0.001
+   },
+   {
+    "judge": "glm4-9b",
+    "xmas-en": -0.048,
+    "xmas-hu": 0.234,
+    "xmas-de": 0.146
+   },
+   {
+    "judge": "command-r-35b",
+    "xmas-en": -0.05,
+    "xmas-hu": -0.175,
+    "xmas-de": -0.016
+   }
+  ]
+ }
+}

@@ -746,6 +746,14 @@ def results_awards() -> None:
     typer.echo(f"wrote {results.build_awards()}")
 
 
+@results_app.command("languages")
+def results_languages() -> None:
+    """Section 6: the three languages side by side (needs results/jokes.json, writers.json and judges.json)."""
+    from jokes import results
+
+    typer.echo(f"wrote {results.build_languages()}")
+
+
 @results_app.command("judges")
 def results_judges(
     ratings: Annotated[Path | None, typer.Option(help="The friends' ratings CSV; default data/human_ratings.csv.")] = None,
