@@ -100,7 +100,7 @@ def test_every_language_lists_its_top_five_and_bottom_five_in_full(tmp_path):
     d, r = many()
     results.write("jokes", results.jokes_section(d, r, events=("xmas-en", "xmas-de")), [], tmp_path / "res")
     html = (build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False) / "index.html").read_text(encoding="utf-8")
-    body, appendix = html.split('<h2 class="appendix"')
+    body, appendix = html.split('<h2 class="appendix"', 1)
     parts = body.split('<h3 class="')[1:]
     assert [p.split(">")[1].split("<")[0] for p in parts] == ["English", "German"] and parts[0].startswith("l-en") and parts[1].startswith("l-de")
     for p in parts:

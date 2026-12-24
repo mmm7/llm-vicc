@@ -19,15 +19,16 @@ DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 # a Lorem ipsum placeholder, and `build(final=True)` refuses to build while any is left.
 SECTIONS = [
     {"id": "abstract", "title": "Abstract", "real": False},
-    {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"]},
-    {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"]},
-    {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"]},
-    {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"]},
-    {"id": "languages", "title": "5. Languages", "real": True, "needs": ["languages"]},
-    {"id": "methods", "title": "6. Methods, limitations and thanks", "real": False},
+    {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"], "motto": "The jokes write themselves."},
+    {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "I’m sorry, Dave. I’m afraid I can’t do that."},
+    {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher."},
+    {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"], "motto": "Thank you, thank you. I’d like to thank the other four jokes in my batch."},
+    {"id": "languages", "title": "5. Languages", "real": True, "needs": ["languages"], "motto": "Why did the Kannada letters cross the Hungarian word? To get to the other suffix."},
+    {"id": "methods", "title": "6. Methods, limitations and thanks", "real": False, "motto": "No friends were harmed in the making of this report. Several were bored."},
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
     {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
     {"id": "appendix-writers", "title": "Appendix C. Every model as a joke teller", "real": True, "needs": ["writers"]},
+    {"id": "appendix-original", "title": "Appendix D. How it all started", "real": True, "motto": "In the beginning there was silence and darkness."},
 ]
 
 
@@ -210,6 +211,28 @@ def has_kannada(text: str) -> bool:
     return any("\u0c80" <= ch <= "\u0cff" for ch in text)
 
 
+ORIGINAL = Path(__file__).resolve().parents[3] / "data" / "original_hungarian_joke.txt"
+
+
+def original_joke(path: Path | None = None) -> dict | None:
+    """The first Hungarian joke, as the chat showed it: the prompt, the model's thinking, the answer and the follow-up buttons."""
+    path = Path(path or ORIGINAL)
+    if not path.exists():
+        return None
+    parts: dict[str, list[str]] = {}
+    key = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("### "):
+            key = line[4:].split()[0].lower()  # user, thinking, assistant
+            parts[key] = []
+        elif key and set(line.strip()) != {"-"}:
+            parts[key].append(line)
+    clean = lambda lines: "\n".join(lines).strip()
+    answer, _, follow = clean(parts.get("assistant", [])).partition("Follow up")
+    return {"prompt": clean(parts.get("user", [])), "thinking": clean(parts.get("thinking", [])), "answer": answer.strip(),
+            "followups": [x.strip() for x in follow.splitlines() if x.strip()]}
+
+
 def context(results_dir: Path | None = None, code_url: str = "") -> dict:
     jokes = results.read("jokes", results_dir)
     events = [e for e in results.EVENTS if e in jokes]
@@ -243,6 +266,7 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
             "self_by_judge": {p["judge"]: p for p in jd["self_preference"]},
             "ranks_per_joke": min(j["per_joke"] for e in je for j in jd["events"][e]["judges"]),
         }
+    extra["original"] = original_joke()
     if "hva" in extra and "judges" in extra:
         extra["loved"] = loved_gaps(extra["judges"], extra["hva_events"])
     return extra | {

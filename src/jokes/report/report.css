@@ -17,6 +17,10 @@ blockquote.joke footer { font: 12.5px "DejaVu Sans", sans-serif; color: var(--mu
 div.small-joke { margin: .55em 0; padding: .3em .8em; border-left: 3px solid var(--lang, var(--rule)); font-size: .84em; line-height: 1.45; white-space: pre-wrap; break-inside: avoid; }
 div.small-joke .who { font: .82em "DejaVu Sans", sans-serif; color: var(--muted); margin-bottom: .25em; white-space: normal; }
 h2.appendix { break-before: page; }
+.motto { font-family: "DejaVu Serif", Georgia, serif; font-style: italic; color: var(--muted); margin: -.1em 0 1.1em; font-size: .95em; }
+.trace { white-space: pre-wrap; font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; line-height: 1.45; background: var(--tint); border-radius: 6px; padding: 10px 14px; color: #444; }
+.chat-user, .chat-answer { font-size: .95em; border-left: 3px solid #f47230; padding-left: 12px; margin: .6em 0 1.2em; }
+.followups { font-size: 13px; color: var(--muted); font-family: "DejaVu Sans", sans-serif; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: .8em 0 1.4em; }
 th { text-align: left; border-bottom: 2px solid var(--ink); padding: 4px 8px 4px 0; }
 td { border-bottom: 1px solid var(--rule); padding: 5px 8px 5px 0; vertical-align: top; }

@@ -32,7 +32,7 @@
 {% for s in sections %}
 {% if not s.placeholder %}{% include "sec_" ~ s.id ~ ".html.j2" %}
 {% else %}<section class="placeholder" id="{{ s.id }}">
-<h2>{{ s.title }}</h2>
+<h2>{{ s.title }}</h2>{% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
 <p class="placeholder-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
 </section>
 {% endif %}
