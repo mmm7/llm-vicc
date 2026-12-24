@@ -21,7 +21,7 @@ SECTIONS = [
     {"id": "abstract", "title": "Abstract", "real": False},
     {"id": "summary", "title": "At a glance", "real": True},
     {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"], "motto": "The jokes write themselves."},
-    {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "I’m sorry, Dave. I’m afraid I can’t do that."},
+    {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "Tell me you’re a language model without telling me you’re a language model."},
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher."},
     {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"], "motto": "Thank you, thank you. I’d like to thank the other four jokes in my batch."},
     {"id": "languages", "title": "5. Languages", "real": True, "needs": ["languages"], "motto": "Why did the Kannada letters cross the Hungarian word? To get to the other suffix."},
