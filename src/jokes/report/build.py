@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import shutil
 from datetime import date
 from pathlib import Path
@@ -25,7 +26,7 @@ SECTIONS = [
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher."},
     {"id": "awards", "title": "4. Human awards", "real": True, "needs": ["awards"], "motto": "Thank you, thank you. I’d like to thank the other four jokes in my batch."},
     {"id": "languages", "title": "5. Languages", "real": True, "needs": ["languages"], "motto": "Why did the Kannada letters cross the Hungarian word? To get to the other suffix."},
-    {"id": "methods", "title": "6. Methods, limitations and thanks", "real": False, "motto": "No friends were harmed in the making of this report. Several were bored."},
+    {"id": "methods", "title": "6. Methods, limitations and thanks", "real": True, "needs": ["jokes", "writers", "judges"], "motto": "No friends were harmed in the making of this report. Several were bored."},
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
     {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
     {"id": "appendix-writers", "title": "Appendix C. Every model as a joke teller", "real": True, "needs": ["writers"]},
@@ -234,6 +235,40 @@ def original_joke(path: Path | None = None) -> dict | None:
             "followups": [x.strip() for x in follow.splitlines() if x.strip()]}
 
 
+RATINGS = Path(__file__).resolve().parents[3] / "data" / "human_ratings.csv"
+
+
+def friend_aliases(path: Path | None = None) -> list[str]:
+    """The aliases of the friends who ranked something (the public ratings file holds only those)."""
+    path = Path(path or RATINGS)
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return sorted({row["alias"] for row in csv.DictReader(f)})
+
+
+def methods_facts(writers: dict, judges: dict, jokes: dict, events: list[str]) -> dict:
+    """The counts Section 6 quotes: what was asked, what came back, who judged, how much it took."""
+    per_event = []
+    for e in events:
+        rows = [v[e] for v in writers["failures"].values() if e in v and v[e]["written"]]
+        failed = sum(r["refusal"] + r["essay"] + r["incoherent"] + r["other"] + r["wrong_language"] for r in rows)
+        per_event.append({"language": jokes[e]["language"], "models": len(rows), "replies": sum(r["written"] for r in rows),
+                          "failed": failed, "jokes": jokes[e]["jokes"], "friends": jokes[e]["friends"], "batches": jokes[e]["batches"]})
+    js = judges["judges"]
+    lineup = []
+    for m, v in sorted(writers["models"].items(), key=lambda kv: (-(kv[1]["size_b"] or 0), kv[0])):
+        langs = [jokes[e]["language"] for e in events if m in writers["failures"] and e in writers["failures"][m]
+                 and writers["failures"][m][e]["written"]]
+        lineup.append({"model": m, "size": v["size_b"], "thinks": v["thinks"], "languages": ", ".join(langs)})
+    return {
+        "events": per_event, "lineup": lineup, "replies": sum(p["replies"] for p in per_event),
+        "judges": len(js), "judges_api": sum(1 for v in js.values() if v["kind"] != "local"), "judges_local": sum(1 for v in js.values() if v["kind"] == "local"),
+        "calls": sum(v["calls"] for v in js.values()), "usd": sum(v["usd"] or 0 for v in js.values()),
+        "aliases": friend_aliases(),
+    }
+
+
 def context(results_dir: Path | None = None, code_url: str = "") -> dict:
     jokes = results.read("jokes", results_dir)
     events = [e for e in results.EVENTS if e in jokes]
@@ -287,6 +322,8 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         "glitch": {e: has_kannada(jokes[e]["ranking"][0]["text"]) for e in events},
         "unanimous": {e: jokes[e]["ranking"][0]["mean_position"] == 0 for e in events},
     }
+    if ctx.get("writers") and ctx.get("judges"):
+        ctx["methods"] = methods_facts(ctx["writers"], ctx["judges"], jokes, events)
     ctx["findings"] = findings.build(ctx)
     return ctx
 
