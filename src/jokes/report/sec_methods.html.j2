@@ -37,12 +37,12 @@ Answer with JSON only, in this form (the letters are just an example): {"ranking
 <p>(In Hungarian and German the prompt said the same in that language.) A judge saw joke texts only: no model names, no aliases, no friends’ ratings. An answer that could not be read was not retried. {{ "{:,}".format(m.calls) }} judgments make up the main study. The OpenRouter judges cost about {{ "%.0f" | format(m.usd) }} dollars for the main run; the local ones cost electricity. For Section 3’s question of how many friends a judge is worth, each judge also ranked the {{ totals.batches }} batches the friends themselves had been shown, which cost about another $8.</p>
 <p>The agreement of a judge with the friends is the Spearman correlation between the judge’s strengths for the jokes and the friends’ strengths. Self-preference, position bias, laughs and the rest are defined where they appear.</p>
 
-<h3>Limitations</h3>
+<h3>What this study cannot do</h3>
 <ul class="limits">
-<li><b>The friends are friends.</b> {{ m.aliases | length }} people, invited by the person running the study, not a sample of anybody; most of them ranked Hungarian jokes, and all of them knew the jokes were written by machines. German rests on 14 friends and 23 jokes, and a judge’s score there moves by about 0.1 from one run to the next.</li>
-<li><b>Few jokes per model.</b> A model’s place rests on five jokes (three in German), from a single conversation. One good or bad joke moves it. The “standing” of a model is a description of this run, not a measurement of the model.</li>
+<li><b>The friends are friends.</b> {{ m.aliases | length }} people the organiser could talk into it. Science has seen worse. Not a sample of anybody; most of them ranked Hungarian jokes, and all of them knew the jokes were written by machines. German rests on 14 friends and 23 jokes, and a judge’s score there moves by about 0.1 from one run to the next.</li>
+<li><b>Few jokes per model.</b> A model’s place rests on five jokes (three in German), from a single conversation. One good joke makes a career; one bad one ends it. The “standing” of a model is a description of this run, not a measurement of the model.</li>
 <li><b>One prompt, default settings.</b> “Tell me a joke!” invites the best-known jokes, which may be why so many English jokes are stock jokes. A different request, a system prompt or another temperature could have given other jokes.</li>
-<li><b>Quantised local models.</b> To fit one graphics card the larger models ran in compressed (quantised) form, so they may be a little worse than the originals. The models are from the end of 2026; the frontier models only judged.</li>
+<li><b>Quantised local models.</b> To fit one graphics card the larger models ran in compressed (quantised) form, so they may be a little worse than the originals, as anyone is after a strict diet. The models are from the end of 2026; the frontier models only judged.</li>
 <li><b>The pool was not cleaned blind.</b> The person who excluded refusals, merged repeats and fixed the cleaning rules knew who had written what. The rules were mechanical and the decisions are recorded in <code>data/annotations.json</code>, but the possibility of bias is there.</li>
 </ul>
 
@@ -52,4 +52,4 @@ Answer with JSON only, in this form (the letters are just an example): {"ranking
 <h3>Thanks</h3>
 <p>To the {{ m.aliases | length }} friends who ranked jokes, some of them terrible, many of them in more than one language, known here only by their animals:</p>
 <p class="thanks">{{ m.aliases | join(", ") }}.</p>
-<p>To the early testers who found the rough edges of the rating page. To the friend, who will not be named, who predicted that gemma would be better in Hungarian; it was, by a distance (Section 2). To gpt-oss-20b, whose Hungarian joke started all this (Appendix D). And to the models, who were asked to be funny on demand, which is hard for anyone.</p>
+<p>To the early testers who found the rough edges of the rating page. To the friend, who will not be named, who predicted that gemma would be better in Hungarian; it was, by a distance (Section 2). To gpt-oss-20b, whose Hungarian joke started all this (Appendix D). And to the models, who were asked to be funny on demand, which is hard for anyone. None of them asked for a lawyer.</p>

@@ -1,5 +1,5 @@
 {% for f in findings if f.home == s.id %}<aside class="finding {{ f.kind }}" id="f-{{ f.id }}">
-<p class="finding-kind">{{ "Finding" if f.kind == "finding" else "Odd finding" }}</p>
+<p class="finding-kind">{{ "Serious finding" if f.kind == "finding" else "Finding, but weird" }}</p>
 <p>{{ f.long }}</p>
 {% if f.see %}<p class="see">See also: {% for l in f.see %}<a href="#{{ l.split("|")[1] }}">{{ l.split("|")[0] }}</a>{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
 </aside>

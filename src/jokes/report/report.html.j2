@@ -11,7 +11,7 @@
 <main>
 <p class="meta">A double-blind study of machine humour · built {{ built }}</p>
 <h1>The LLM Joke Study</h1>
-<p class="subtitle">Language models told jokes. Friends ranked them without knowing who told what. This is what happened.</p>
+<p class="subtitle">{{ methods.lineup | length if methods else "Seventeen" }} language models were asked to be funny. {{ methods.aliases | length if methods else "Fifty-four" }} friends were asked to be honest. Both groups did their best.</p>
 <p class="meta noprint"><a href="report.pdf">PDF version</a> · <a href="{{ code_url }}">Code and data</a></p>
 
 <div class="headline">

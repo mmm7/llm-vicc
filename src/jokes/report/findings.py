@@ -69,7 +69,7 @@ def build(ctx: dict) -> list[dict]:
 
     if ctx.get("gpu"):
         g = ctx["gpu"]
-        add("gpu", "finding", "writers",
+        add("gpu", "odd", "writers",
             f"The cheapest laughs come from the smallest models: {g['best']} earns about {_round_hundreds(g['best_per_hour'])} laughs "
             f"an hour of GPU time, the funniest model, {g['funniest']}, {_round_hundreds(g['funniest_per_hour'])}.",
             f"<b>A laugh costs different amounts of GPU time.</b> Counting the time each model needs for a reply and the share of "
@@ -121,7 +121,7 @@ def build(ctx: dict) -> list[dict]:
                     f", and all {top['appearances']} friends who saw it ranked it first." if unanimous else "."),
                 f"<b>The best Hungarian joke has a Kannada suffix in the middle of a word.</b> Written by {', '.join(top['writers'])}, it "
                 "reaches for <i>tisztelettudóan</i> (“respectfully”), gets as far as <i>tiszteletud-</i>, and finishes with ರವಾಗಿ, "
-                "the Kannada adverb ending, in the slot where Hungarian wanted <i>-an</i>. "
+                "the Kannada adverb ending, in the slot where Hungarian wanted <i>-óan</i>. "
                 + (f"All {top['appearances']} friends who saw it ranked it first. " if unanimous else "")
                 + "It stayed in the pool unedited, on purpose.",
                 see=("languages",))
@@ -134,7 +134,7 @@ def build(ctx: dict) -> list[dict]:
             f"make up {100 * rep['share_of_many']:.0f}% of them.",
             f"<b>In English the models all tell the same jokes.</b> The {rep['told']} usable English replies came down to "
             f"{rep['distinct']} different jokes. The most told was told by {m['models']} models: “{' '.join(m['text'].split())[:80]}”. "
-            "In Hungarian and German, with no famous jokes to fall back on, no joke was told by two models.",
+            "In Hungarian and German no joke was told by two models (with fewer famous jokes to fall back on?).",
             see=("judges", "languages"))
 
     if writers and langs and langs.get("specialists"):
@@ -152,7 +152,7 @@ def build(ctx: dict) -> list[dict]:
                 f"{ay['xmas-hu']['rank']} of {ay['xmas-hu']['of']} in Hungarian; the Hungarian specialist qwen-hun-27b is no better than "
                 f"the general model next to it. Their English strength is mostly stock jokes: in English a model’s standing follows its "
                 + (f"share of stock jokes (rank correlation {rho:+.2f}). " if rho is not None else "share of stock jokes. ")
-                + "In Hungarian and German there are none to recite.",
+                + "In Hungarian and German there seem to be fewer to recite.",
                 see=("writers", "judges"))
 
     if judges:
