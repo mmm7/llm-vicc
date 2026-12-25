@@ -122,10 +122,11 @@ def test_every_section_is_in_the_contents_and_has_its_anchor(tmp_path):
     assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 9
 
 
-def test_a_final_build_refuses_placeholders(tmp_path):
+def test_a_final_build_refuses_placeholders(tmp_path, monkeypatch):
     import pytest
 
     results.write("jokes", results.jokes_section(design(), rows(), events=("xmas-en",)), [], tmp_path / "res")
+    monkeypatch.setattr(results, "RESULTS_DIR", tmp_path / "res")  # the command reads the default folder
     with pytest.raises(ValueError, match="writers"):
         build.build(tmp_path / "out", results_dir=tmp_path / "res", pdf=False, final=True)
     res = CliRunner().invoke(cli.app, ["report", "--final", "--no-pdf", "--out", str(tmp_path / "o2")])

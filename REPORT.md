@@ -59,6 +59,8 @@ Every section ends with a small box of **odd findings**, the kind of thing nobod
 
 - **Section split (2026-12-24):** "Humans against AIs" is a section again (4), after the judges: the "How many friends is a judge worth?" part, a new "Getting the top right" paragraph (top-of-batch matches; `top_match` in `results/humans_vs_ai.json`), the loved-by-friends table, and the Sonnet-Manatee weird finding (judge and friend agreeing on the top two, in order, in every batch of 3+; `TWIN_MIN_BATCHES`). The numbering is now 1 jokes, 2 writers, 3 judges, 4 humans against AIs, 5 human awards, 6 languages, 7 methods; the older notes below use the old numbers. Motto and verdict of 4 are drafts.
 
+- **Abstract and intros (2026-12-24):** the abstract is `sec_abstract.html.j2` (motto "Are you not entertained?", counts from the results, claims about the best judges and stock jokes are static prose: re-read if data change; "eight stock jokes" and "125 viewings" come from the writers results). Sections 1-5 already open with a short paragraph; short intros were added to Sections 6 and 7. No placeholders are left: `jokes report --final` builds.
+
 ## Odd findings (collected as we go)
 
 Each is a candidate for the box at the end of its section. All numbers below were checked against the data on 2026-12-23.

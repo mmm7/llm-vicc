@@ -2,6 +2,7 @@
 {% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
 {% include "box.html.j2" %}
 {% set m = methods %}
+<p>How the study was run, what it cannot do, and whom to thank. Readers short of time may skip to the thanks; the friends will check.</p>
 
 <h3>How the jokes were made</h3>
 <p>{{ m.lineup | length }} open-weight language models, all run on one graphics card at home (an RTX 3090, through Ollama), were asked for jokes in three languages. Each model got one conversation per language, with no system prompt and its default settings. The first message was a plain request, and each follow-up asked for one more:</p>

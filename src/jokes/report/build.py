@@ -19,7 +19,7 @@ DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 # The article's skeleton, in reading order. `real` sections have a template of their own; the others print
 # a Lorem ipsum placeholder, and `build(final=True)` refuses to build while any is left.
 SECTIONS = [
-    {"id": "abstract", "title": "Abstract", "real": False},
+    {"id": "abstract", "title": "Abstract", "real": True, "needs": ["jokes", "writers", "judges"], "motto": "Are you not entertained?"},
     {"id": "summary", "title": "At a glance", "real": True},
     {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"], "motto": "The jokes write themselves.", "verdict": "The friends agree, the laughter agrees with the friends, and the winners are a can-opener pun, a parrot in the freezer and a clown in the office."},
     {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "Wenn ist das Nunstück git und Slotermeyer?", "verdict": "No amount of size, price or thinking time buys a sense of humour."},
