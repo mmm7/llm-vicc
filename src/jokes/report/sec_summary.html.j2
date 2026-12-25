@@ -1,4 +1,5 @@
 <h2 id="summary">At a glance</h2>
+{% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
 {% if findings %}
 {% if original %}<p class="opener">It all began with <b>one terrible Hungarian joke</b>, told by gpt-oss-20b after {{ "{:,}".format(original.thinking.split()|length) }} words of thinking (<a href="#appendix-original">Appendix D</a>). What came of it, on one page; each line links to its box.</p>{% else %}<p>The study in one page. Each line links to the box with the full story.</p>{% endif %}
 <h3>What we found</h3>

@@ -18,9 +18,20 @@ DEFAULT_OUT = Path(__file__).resolve().parents[3] / "build" / "report"
 
 # The article's skeleton, in reading order. `real` sections have a template of their own; the others print
 # a Lorem ipsum placeholder, and `build(final=True)` refuses to build while any is left.
+# Who built each joke-telling model. The Hungarian fine-tune is counted separately from the makers.
+FINE_TUNER = "csabeszkukesz"
+MAKERS = {
+    "aya-expanse-32b": "Cohere", "command-r-35b": "Cohere", "command-r7b": "Cohere", "deepseek-r1-32b": "DeepSeek",
+    "eurollm-22b": "EuroLLM consortium", "gemma3-27b": "Google", "gemma4-31b": "Google", "glm4-9b": "Zhipu AI",
+    "gpt-oss-20b": "OpenAI", "llama3.1-8b": "Meta", "llama3.2-3b": "Meta", "mistral-small-24b": "Mistral AI",
+    "olmo-3.1-32b": "Ai2", "olmo2-13b": "Ai2", "phi4-14b": "Microsoft", "qwen3.8-27B": "Alibaba (Qwen)",
+    "qwen-hun-27b": FINE_TUNER,
+}
+
+
 SECTIONS = [
-    {"id": "abstract", "title": "Abstract", "real": True, "needs": ["jokes", "writers", "judges"], "motto": "Are you not entertained?"},
-    {"id": "summary", "title": "At a glance", "real": True},
+    {"id": "abstract", "title": "Abstract", "real": True, "needs": ["jokes", "writers", "judges"]},
+    {"id": "summary", "title": "At a glance", "real": True, "motto": "Are you not entertained?"},
     {"id": "jokes", "title": "1. The jokes themselves", "real": True, "needs": ["jokes"], "motto": "The jokes write themselves.", "verdict": "The friends agree, the laughter agrees with the friends, and the winners are a can-opener pun, a parrot in the freezer and a clown in the office."},
     {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "Wenn ist das Nunstück git und Slotermeyer?", "verdict": "No amount of size, price or thinking time buys a sense of humour."},
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher.", "verdict": "The machines agree with one another more than with us. Whether that is comforting is left to the reader."},
@@ -276,9 +287,10 @@ def methods_facts(writers: dict, judges: dict, jokes: dict, events: list[str]) -
     for m, v in sorted(writers["models"].items(), key=lambda kv: (-(kv[1]["size_b"] or 0), kv[0])):
         langs = [jokes[e]["language"] for e in events if m in writers["failures"] and e in writers["failures"][m]
                  and writers["failures"][m][e]["written"]]
-        lineup.append({"model": m, "size": v["size_b"], "thinks": v["thinks"], "languages": ", ".join(langs)})
+        lineup.append({"model": m, "maker": MAKERS.get(m, "?"), "size": v["size_b"], "thinks": v["thinks"], "languages": ", ".join(langs)})
+    makers = {r["maker"] for r in lineup if r["maker"] != FINE_TUNER}
     return {
-        "events": per_event, "lineup": lineup, "replies": sum(p["replies"] for p in per_event),
+        "makers": len(makers), "events": per_event, "lineup": lineup, "replies": sum(p["replies"] for p in per_event),
         "judges": len(js), "judges_api": sum(1 for v in js.values() if v["kind"] != "local"), "judges_local": sum(1 for v in js.values() if v["kind"] == "local"),
         "calls": sum(v["calls"] for v in js.values()), "usd": sum(v["usd"] or 0 for v in js.values()),
         "aliases": friend_aliases(),

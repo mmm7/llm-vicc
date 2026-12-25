@@ -14,8 +14,8 @@
 </table>
 <p>In English and Hungarian every model told five jokes in a row; in German, with a smaller line-up of eight models, three. Earlier replies stayed in the conversation, without the model’s thinking, so a model could see what it had already said. That makes {{ m.replies }} replies in all ({% for p in m.events %}{{ p.replies }} in {{ p.language }}{{ ", " if not loop.last }}{% endfor %}). Nobody picked the best of several tries: what a model said first is what went into the pool.</p>
 <table class="compact">
-<tr><th>Model</th><th class="n">Size (billions of parameters)</th><th>Thinks before answering</th><th>Languages</th></tr>
-{% for r in m.lineup %}<tr><td>{{ r.model }}</td><td class="n">{{ "%g" | format(r.size) if r.size else "?" }}</td><td>{{ "yes" if r.thinks else "no" }}</td><td>{{ r.languages }}</td></tr>
+<tr><th>Model</th><th>Maker / fine-tuner</th><th class="n">Size (billions of parameters)</th><th>Thinks before answering</th><th>Languages</th></tr>
+{% for r in m.lineup %}<tr><td>{{ r.model }}</td><td>{{ r.maker }}</td><td class="n">{{ "%g" | format(r.size) if r.size else "?" }}</td><td>{{ "yes" if r.thinks else "no" }}</td><td>{{ r.languages }}</td></tr>
 {% endfor %}</table>
 <p class="note">Dutch and Czech rounds were also run, with a handful of friends each. That is too few to say anything, so they are left out of the report.</p>
 

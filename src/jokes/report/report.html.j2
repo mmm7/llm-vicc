@@ -14,13 +14,6 @@
 <p class="subtitle">{{ methods.lineup | length if methods else "Seventeen" }} language models were asked to be funny. {{ methods.aliases | length if methods else "Fifty-four" }} friends were asked to be honest. Both groups did their best.</p>
 <p class="meta noprint"><a href="report.pdf">PDF version</a> · <a href="{{ code_url }}">Code and data</a></p>
 
-<div class="headline">
-  <div><b>{{ totals.jokes }}</b><span>jokes in the pool</span></div>
-  <div><b>{{ totals.batches }}</b><span>batches ranked</span></div>
-  <div><b>{{ "{:,}".format(totals.ranked) }}</b><span>jokes put in order</span></div>
-  <div><b>3</b><span>languages</span></div>
-</div>
-
 <nav class="toc" aria-label="Contents">
 <div class="toc-title">Contents</div>
 <ol>
