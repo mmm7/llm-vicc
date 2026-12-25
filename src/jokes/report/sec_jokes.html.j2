@@ -14,7 +14,7 @@
 {% set e = jokes[ev] %}
 {% set rows = e.ranking %}
 {% set by_key = {} %}{% for r in rows %}{% if by_key.update({r.key: r}) %}{% endif %}{% endfor %}
-<h3 class="l-{{ ev[-2:] }}">{{ e.language }}</h3>
+<h3 class="l-{{ ev[-2:] }} jokes-lang">{{ e.language }}</h3>
 <p>{{ e.friends }} friends ranked {{ e.batches }} batches of {{ e.jokes }} jokes; every joke was seen {{ (rows|map(attribute='appearances')|min) }} to {{ (rows|map(attribute='appearances')|max) }} times.</p>
 
 <p class="lead"><b>The joke of the study</b> ({% if e.language == 'English' %}please hold your applause{% elif e.language == 'German' %}in the original German; the pun is lost in translation, and perhaps best left there{% else %}in the original {{ e.language }}{% endif %}):</p>
