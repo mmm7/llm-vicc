@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="525.341563pt" height="294.878437pt" viewBox="0 0 525.341563 294.878437" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-25T16:45:24.432722</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 294.878437 
+L 525.341563 294.878437 
+L 525.341563 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 44.103906 256.677656 
+L 518.141562 256.677656 
+L 518.141562 7.2 
+L 44.103906 7.2 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 65.651072 256.677656 
+L 65.651072 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m44900abded" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m44900abded" x="65.651072" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="65.651072" y="271.275312" transform="rotate(-0 65.651072 271.275312)">1</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 152.636589 256.677656 
+L 152.636589 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m44900abded" x="152.636589" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="152.636589" y="271.275312" transform="rotate(-0 152.636589 271.275312)">2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 203.519854 256.677656 
+L 203.519854 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m44900abded" x="203.519854" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="203.519854" y="271.275312" transform="rotate(-0 203.519854 271.275312)">3</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 267.625187 256.677656 
+L 267.625187 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m44900abded" x="267.625187" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="267.625187" y="271.275312" transform="rotate(-0 267.625187 271.275312)">5</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 326.607621 256.677656 
+L 326.607621 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m44900abded" x="326.607621" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="326.607621" y="271.275312" transform="rotate(-0 326.607621 271.275312)">8</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 387.535732 256.677656 
+L 387.535732 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m44900abded" x="387.535732" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="387.535732" y="271.275312" transform="rotate(-0 387.535732 271.275312)">13</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 447.719071 256.677656 
+L 447.719071 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m44900abded" x="447.719071" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="447.719071" y="271.275312" transform="rotate(-0 447.719071 271.275312)">21</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 496.594396 256.677656 
+L 496.594396 7.2 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m44900abded" x="496.594396" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="496.594396" y="271.275312" transform="rotate(-0 496.594396 271.275312)">31</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_17">
+      <defs>
+       <path id="m3c6f41179b" d="M 0 0 
+L 0 2 
+" style="stroke: #666666; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#m3c6f41179b" x="52.429005" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m3c6f41179b" x="239.622105" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#m3c6f41179b" x="290.50537" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m3c6f41179b" x="309.85029" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#m3c6f41179b" x="341.388635" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m3c6f41179b" x="441.596219" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_23">
+      <g>
+       <use xlink:href="#m3c6f41179b" x="492.479484" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_9">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="281.122734" y="285.276094" transform="rotate(-0 281.122734 285.276094)">Friends in the panel (log scale)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_24">
+      <path d="M 44.103906 256.677656 
+L 518.141562 256.677656 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_25">
+      <defs>
+       <path id="mbadf29acbb" d="M 0 0 
+L -3.5 0 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mbadf29acbb" x="44.103906" y="256.677656" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="37.103906" y="260.476484" transform="rotate(-0 37.103906 260.476484)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_26">
+      <path d="M 44.103906 219.851668 
+L 518.141562 219.851668 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_27">
+      <g>
+       <use xlink:href="#mbadf29acbb" x="44.103906" y="219.851668" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="37.103906" y="223.650496" transform="rotate(-0 37.103906 223.650496)">0.1</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_28">
+      <path d="M 44.103906 183.02568 
+L 518.141562 183.02568 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_29">
+      <g>
+       <use xlink:href="#mbadf29acbb" x="44.103906" y="183.02568" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="37.103906" y="186.824508" transform="rotate(-0 37.103906 186.824508)">0.2</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_30">
+      <path d="M 44.103906 146.199692 
+L 518.141562 146.199692 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_31">
+      <g>
+       <use xlink:href="#mbadf29acbb" x="44.103906" y="146.199692" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="37.103906" y="149.99852" transform="rotate(-0 37.103906 149.99852)">0.3</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_32">
+      <path d="M 44.103906 109.373704 
+L 518.141562 109.373704 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_33">
+      <g>
+       <use xlink:href="#mbadf29acbb" x="44.103906" y="109.373704" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="37.103906" y="113.172532" transform="rotate(-0 37.103906 113.172532)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_34">
+      <path d="M 44.103906 72.547716 
+L 518.141562 72.547716 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_35">
+      <g>
+       <use xlink:href="#mbadf29acbb" x="44.103906" y="72.547716" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="37.103906" y="76.346544" transform="rotate(-0 37.103906 76.346544)">0.5</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_36">
+      <path d="M 44.103906 35.721728 
+L 518.141562 35.721728 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_37">
+      <g>
+       <use xlink:href="#mbadf29acbb" x="44.103906" y="35.721728" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="37.103906" y="39.520556" transform="rotate(-0 37.103906 39.520556)">0.6</text>
+     </g>
+    </g>
+    <g id="text_17">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="14.798438" y="131.938828" transform="rotate(-90 14.798438 131.938828)">Agreement with one more friend</text>
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_1">
+    <defs>
+     <path id="ma973ecfed7" d="M 65.651072 -159.358282 
+L 65.651072 -128.792712 
+L 152.636589 -150.520045 
+L 203.519854 -178.139536 
+L 267.625187 -184.399954 
+L 326.607621 -201.708168 
+L 387.535732 -224.172021 
+L 447.719071 -237.429377 
+L 453.557034 -233.746778 
+L 453.557034 -276.833184 
+L 453.557034 -276.833184 
+L 447.719071 -277.201444 
+L 387.535732 -263.944088 
+L 326.607621 -239.638936 
+L 267.625187 -224.172021 
+L 203.519854 -211.651185 
+L 152.636589 -186.241253 
+L 65.651072 -159.358282 
+z
+"/>
+    </defs>
+    <g clip-path="url(#p1c53a44f83)">
+     <use xlink:href="#ma973ecfed7" x="0" y="294.878437" style="fill: #257de0; fill-opacity: 0.14"/>
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_2">
+    <defs>
+     <path id="m9b0209f678" d="M 65.651072 -87.179345 
+L 65.651072 -67.661572 
+L 152.636589 -101.541481 
+L 203.519854 -110.011458 
+L 267.625187 -129.160972 
+L 326.607621 -148.678745 
+L 387.535732 -161.567841 
+L 447.719071 -180.717355 
+L 496.594396 -178.876056 
+L 496.594396 -226.01332 
+L 496.594396 -226.01332 
+L 447.719071 -220.857682 
+L 387.535732 -199.130349 
+L 326.607621 -182.926914 
+L 267.625187 -161.567841 
+L 203.519854 -138.367469 
+L 152.636589 -125.110113 
+L 65.651072 -87.179345 
+z
+"/>
+    </defs>
+    <g clip-path="url(#p1c53a44f83)">
+     <use xlink:href="#m9b0209f678" x="0" y="294.878437" style="fill: #f47230; fill-opacity: 0.14"/>
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_3">
+    <defs>
+     <path id="m5b3741da13" d="M 65.651072 -166.72348 
+L 65.651072 -115.535356 
+L 152.636589 -137.262689 
+L 203.519854 -165.98696 
+L 267.625187 -178.507796 
+L 326.607621 -193.606451 
+L 387.535732 -199.498609 
+L 387.535732 -267.258427 
+L 387.535732 -267.258427 
+L 326.607621 -254.369331 
+L 267.625187 -235.219817 
+L 203.519854 -217.543343 
+L 152.636589 -191.396892 
+L 65.651072 -166.72348 
+z
+"/>
+    </defs>
+    <g clip-path="url(#p1c53a44f83)">
+     <use xlink:href="#m5b3741da13" x="0" y="294.878437" style="fill: #00b894; fill-opacity: 0.14"/>
+    </g>
+   </g>
+   <g id="line2d_38">
+    <path d="M 65.651072 150.98707 
+L 152.636589 125.945399 
+L 203.519854 100.167207 
+L 267.625187 90.22419 
+L 326.607621 74.389015 
+L 387.535732 50.452123 
+L 447.719071 37.563027 
+L 453.557034 39.404327 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+    <defs>
+     <path id="m5c7d50f488" d="M 0 2.25 
+C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099 
+C 2.012926 1.169055 2.25 0.596707 2.25 0 
+C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099 
+C 1.169055 -2.012926 0.596707 -2.25 0 -2.25 
+C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099 
+C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0 
+C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099 
+C -1.169055 2.012926 -0.596707 2.25 0 2.25 
+z
+" style="stroke: #257de0"/>
+    </defs>
+    <g clip-path="url(#p1c53a44f83)">
+     <use xlink:href="#m5c7d50f488" x="65.651072" y="150.98707" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#m5c7d50f488" x="152.636589" y="125.945399" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#m5c7d50f488" x="203.519854" y="100.167207" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#m5c7d50f488" x="267.625187" y="90.22419" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#m5c7d50f488" x="326.607621" y="74.389015" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#m5c7d50f488" x="387.535732" y="50.452123" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#m5c7d50f488" x="447.719071" y="37.563027" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#m5c7d50f488" x="453.557034" y="39.404327" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="line2d_39">
+    <path d="M 65.651072 217.642109 
+L 152.636589 181.552641 
+L 203.519854 170.873104 
+L 267.625187 148.777511 
+L 326.607621 128.154958 
+L 387.535732 114.161082 
+L 447.719071 93.906789 
+L 496.594396 92.433749 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+    <defs>
+     <path id="mb6150a9b0a" d="M 0 2.25 
+C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099 
+C 2.012926 1.169055 2.25 0.596707 2.25 0 
+C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099 
+C 1.169055 -2.012926 0.596707 -2.25 0 -2.25 
+C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099 
+C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0 
+C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099 
+C -1.169055 2.012926 -0.596707 2.25 0 2.25 
+z
+" style="stroke: #f47230"/>
+    </defs>
+    <g clip-path="url(#p1c53a44f83)">
+     <use xlink:href="#mb6150a9b0a" x="65.651072" y="217.642109" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#mb6150a9b0a" x="152.636589" y="181.552641" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#mb6150a9b0a" x="203.519854" y="170.873104" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#mb6150a9b0a" x="267.625187" y="148.777511" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#mb6150a9b0a" x="326.607621" y="128.154958" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#mb6150a9b0a" x="387.535732" y="114.161082" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#mb6150a9b0a" x="447.719071" y="93.906789" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#mb6150a9b0a" x="496.594396" y="92.433749" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="line2d_40">
+    <path d="M 65.651072 153.19663 
+L 152.636589 130.364517 
+L 203.519854 102.008506 
+L 267.625187 86.541591 
+L 326.607621 71.442936 
+L 387.535732 61.499919 
+" clip-path="url(#p1c53a44f83)" style="fill: none; stroke: #00b894; stroke-width: 2; stroke-linecap: square"/>
+    <defs>
+     <path id="m4f99b57d9a" d="M 0 2.25 
+C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099 
+C 2.012926 1.169055 2.25 0.596707 2.25 0 
+C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099 
+C 1.169055 -2.012926 0.596707 -2.25 0 -2.25 
+C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099 
+C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0 
+C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099 
+C -1.169055 2.012926 -0.596707 2.25 0 2.25 
+z
+" style="stroke: #00b894"/>
+    </defs>
+    <g clip-path="url(#p1c53a44f83)">
+     <use xlink:href="#m4f99b57d9a" x="65.651072" y="153.19663" style="fill: #00b894; stroke: #00b894"/>
+     <use xlink:href="#m4f99b57d9a" x="152.636589" y="130.364517" style="fill: #00b894; stroke: #00b894"/>
+     <use xlink:href="#m4f99b57d9a" x="203.519854" y="102.008506" style="fill: #00b894; stroke: #00b894"/>
+     <use xlink:href="#m4f99b57d9a" x="267.625187" y="86.541591" style="fill: #00b894; stroke: #00b894"/>
+     <use xlink:href="#m4f99b57d9a" x="326.607621" y="71.442936" style="fill: #00b894; stroke: #00b894"/>
+     <use xlink:href="#m4f99b57d9a" x="387.535732" y="61.499919" style="fill: #00b894; stroke: #00b894"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 44.103906 256.677656 
+L 44.103906 7.2 
+" style="fill: none; stroke: #999999; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 44.103906 256.677656 
+L 518.141562 256.677656 
+" style="fill: none; stroke: #999999; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_41">
+     <path d="M 438.017656 216.264141 
+L 447.017656 216.264141 
+L 456.017656 216.264141 
+" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#m5c7d50f488" x="447.017656" y="216.264141" style="fill: #257de0; stroke: #257de0"/>
+     </g>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start" x="463.217656" y="219.414141" transform="rotate(-0 463.217656 219.414141)">English</text>
+    </g>
+    <g id="line2d_42">
+     <path d="M 438.017656 229.764844 
+L 447.017656 229.764844 
+L 456.017656 229.764844 
+" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#mb6150a9b0a" x="447.017656" y="229.764844" style="fill: #f47230; stroke: #f47230"/>
+     </g>
+    </g>
+    <g id="text_19">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start" x="463.217656" y="232.914844" transform="rotate(-0 463.217656 232.914844)">Hungarian</text>
+    </g>
+    <g id="line2d_43">
+     <path d="M 438.017656 243.265547 
+L 447.017656 243.265547 
+L 456.017656 243.265547 
+" style="fill: none; stroke: #00b894; stroke-width: 2; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#m4f99b57d9a" x="447.017656" y="243.265547" style="fill: #00b894; stroke: #00b894"/>
+     </g>
+    </g>
+    <g id="text_20">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start" x="463.217656" y="246.415547" transform="rotate(-0 463.217656 246.415547)">German</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1c53a44f83">
+   <rect x="44.103906" y="7.2" width="474.037656" height="249.477656"/>
+  </clipPath>
+ </defs>
+</svg>

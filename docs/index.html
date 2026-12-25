@@ -3,17 +3,1655 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>The LLM Joke Study (test page)</title>
-<link rel="stylesheet" href="style.css">
+<title>The LLM Joke Study</title>
+<link rel="stylesheet" href="report.css">
+<style>:root { --l-en: #257de0; --l-hu: #f47230; --l-de: #00b894; }</style>
 </head>
 <body>
 <main>
+<p class="meta">A double-blind study of machine humour · built 2026-12-25</p>
 <h1>The LLM Joke Study</h1>
-<p class="note"><strong>Test page.</strong> This only checks that GitHub Pages serves the <code>docs/</code> folder of the <code>main</code> branch. The report will replace it here.</p>
-<p>Language models wrote jokes, friends ranked them blind, and language models ranked them too. Are machines funny, and do they know funny when they see it? The results are coming at Christmas.</p>
-<p><img src="figures/test.svg" alt="A test figure with four green bars"></p>
-<p>Checklist: the page is styled (the yellow box above), the figure shows, and <code>report.pdf</code> will live next to this file.</p>
+<p class="subtitle">17 language models were asked to be funny. 54 friends were asked to be honest. Both groups did their best.</p>
+<p class="meta noprint"><a href="report.pdf">PDF version</a> · <a href="https://github.com/mmm7/llm-vicc">Code and data</a></p>
+
+<nav class="toc" aria-label="Contents">
+<div class="toc-title">Contents</div>
+<ol>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#summary">At a glance</a></li>
+<li><a href="#jokes">1. The jokes themselves</a></li>
+<li><a href="#writers">2. The models as joke tellers</a></li>
+<li><a href="#judges">3. The models as judges</a></li>
+<li><a href="#humans">4. Humans against AIs</a></li>
+<li><a href="#awards">5. Human awards</a></li>
+<li><a href="#languages">6. Languages</a></li>
+<li><a href="#methods">7. Methods, limitations and thanks</a></li>
+<li><a href="#appendix">Appendix A. Every joke, ranked</a></li>
+<li><a href="#appendix-judges">Appendix B. Every judge, in detail</a></li>
+<li><a href="#appendix-writers">Appendix C. Every model as a joke teller</a></li>
+<li><a href="#appendix-failures">Appendix D. Refusals, essays and other failures</a></li>
+<li><a href="#appendix-original">Appendix E. How it all started</a></li>
+</ol>
+</nav>
+
+
+
+<h2 id="abstract">Abstract</h2>
+
+<p>We asked 17 language models, from 11 different makers and one Hungarian fine-tuner, for jokes in English, Hungarian and German. 54 friends, blind to who had written what, ranked the 123 jokes that came back, five at a time, and ticked the ones that made them laugh. Then 23 language models were asked to do the friends’ job. The friends agreed with one another (0.87 in English, 0.73 in Hungarian and 0.80 in German, where 1 would be perfect) well enough to be the gold standard.</p>
+<p>The models turned out to be better at judging jokes than at telling them. The best judges rank jokes about as the friends do, and in Hungarian and German as well as all the other friends together. The joke tellers mostly recited the same eight stock jokes in English, broke into Kannada in the middle of a Hungarian word or, in one case, were never laughed at in 125 viewings. Size, price and thinking time bought nothing. The friends, for their part, grew tired of laughing by the third batch.</p>
+<p class="keywords"><b>Keywords:</b> humour, language models, double-blind, Plackett–Luce, stock jokes, Kannada.</p>
+
+
+
+<h2 id="summary">At a glance</h2>
+<p class="motto">Are you not entertained?</p>
+
+<p class="opener">It all began with <b>one terrible Hungarian joke</b>, told by gpt-oss-20b after 1,364 words of thinking (<a href="#appendix-original">Appendix E</a>). What came of it, on one page; each line links to its box.</p>
+<h3>What we found</h3>
+<p class="glance finding"><span><b>The friends’ ranking is solid</b>: two halves of the friends reproduce it at 0.87 in English, 0.73 in Hungarian and 0.80 in German.</span> <a href="#f-reliability">Section 1</a></p>
+<p class="glance finding"><span>In Hungarian one model, <b>gemma4-31b, stands apart</b>: four of the five best jokes are its.</span> <a href="#f-stands-apart">Section 2</a></p>
+<p class="glance finding"><span>The best AI judges <b>rank the jokes nearly as well as any judge could</b>, given how much the friends disagree among themselves.</span> <a href="#f-judges-reach">Section 3</a></p>
+<p class="glance finding"><span>In Hungarian and German the best AI judges <b>predict a friend as well as all the other friends together</b>.</span> <a href="#f-panel">Section 4</a></p>
+<p class="glance finding"><span>A model that is <b>funny in one language is not funny in the others</b> (rank correlation -0.19 to +0.18); a judge that is good in one language is good in all (0.75 to 0.88).</span> <a href="#f-travel">Section 6</a></p>
+
+<h3>What we did not expect</h3>
+<p class="glance odd"><span>The winning <b>Hungarian joke</b> has a word that <b>breaks off into Kannada</b>, and all 10 friends who saw it ranked it first.</span> <a href="#f-kannada">Section 1</a></p>
+<p class="glance odd"><span>deepseek-r1-32b took 29 seconds over every reply and was <b>never laughed at</b>: no laugh in 125 viewings, where the next-worst model got 8 in 160.</span> <a href="#f-silence">Section 2</a></p>
+<p class="glance odd"><span>By their third batch the friends <b>laughed half as often</b> and took a third less time over it, while ranking just as carefully.</span> <a href="#f-tiring">Section 1</a></p>
+<p class="glance odd"><span>The <b>80 English jokes are really 33</b>: 8 jokes told by four or more models make up 65% of them.</span> <a href="#f-repeats">Section 2</a></p>
+<p class="glance odd"><span>Training a model for Hungarian or German <b>did not make its jokes better</b> in it: the multilingual specialists lead English, by reciting the famous jokes, and fade elsewhere.</span> <a href="#f-training">Section 6</a></p>
+<p class="glance odd"><span>The <b>newer</b> qwen3.8-27B is a <b>worse judge</b> than qwen3.6-27b.</span> <a href="#f-qwen">Section 3</a></p>
+<p class="glance odd"><span>The best <b>AI judges agree with each other</b> (0.87) more than with the friends (0.75).</span> <a href="#f-machines-agree">Section 3</a></p>
+<p class="glance odd"><span>The <b>cheapest laughs</b> come from the smallest models: llama3.2-3b earns about 1,400 laughs an hour of GPU time, the funniest model, gemma4-31b, 49.</span> <a href="#f-gpu">Section 2</a></p>
+
+
+
+
+
+<h2 id="jokes">1. The jokes themselves</h2>
+<p class="motto">The jokes write themselves.</p>
+<aside class="finding finding" id="f-reliability">
+<p class="finding-kind">Serious finding</p>
+<p><b>The friends’ ranking is the yardstick for everything else, so it matters that it holds up.</b> We split the friends into two random halves, ranked the jokes from each half and compared them; corrected for using only half the friends, the agreement is 0.87 in English, 0.73 in Hungarian and 0.80 in German. Hungarian is the least settled, and it also had the most jokes to put in order (67).</p>
+<p class="see">See also: <a href="#judges">Section 3</a>, <a href="#languages">Section 6</a></p>
+</aside>
+<aside class="finding odd" id="f-kannada">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>The best Hungarian joke has a Kannada suffix in the middle of a word.</b> gemma4-31b wrote <i>tiszteletud</i> and then ರವಾಗಿ, a Kannada adverb ending, in place of the Hungarian <i>-óan</i>. All 10 friends who saw it ranked it first. It stayed in the pool unedited, on purpose; the explanation is under the joke.</p>
+<p class="see">See also: <a href="#languages">Section 6</a></p>
+</aside>
+<aside class="finding odd" id="f-tiring">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>By their third batch the friends laughed half as often as in their first, and took a third less time over it.</b> The numbers, and why the later jokes were not simply worse, are under “Do the friends get tired?” below.</p>
+
+</aside>
+
+
+<p>Before anyone asks which model is funniest, the jokes deserve a hearing. The friends ranked small batches of five jokes from several models mixed together, from best to worst, and ticked the ones that made them laugh. From those rankings we fit one order per language (a <a href="https://en.wikipedia.org/wiki/Bradley%E2%80%93Terry_model#Plackett%E2%80%93Luce_model">Plackett–Luce</a> model, which finds the order that best explains who was put above whom). We call it the <em>golden ranking</em>; everything later in this report is measured against it.</p>
+
+<figure>
+  <img src="figures/laughs_vs_rank.svg" alt="Three scatter plots, one per language, of preference against laughs">
+  <figcaption><b>Figure 1.</b> Every joke is one dot. Left to right: how strongly the friends preferred it. Bottom to top: how often it made them laugh. The two agree closely (rank correlation 0.86–0.91), so in this study “preferred” and “made me laugh” mostly mean the same thing. The laugh tick is less a second opinion than the same opinion in another voice. Still, rank comes from the ordering, not the ticks, so a joke can make more friends laugh than one ranked above it.</figcaption>
+</figure>
+
+
+
+
+
+<h3 class="l-en jokes-lang">English</h3>
+<p>23 friends ranked 90 batches of 33 jokes; every joke was seen 9 to 17 times.</p>
+
+<p class="lead"><b>The joke of the study</b> (please hold your applause):</p>
+<blockquote class="joke l-en" lang="en">What do you call a can opener that doesn&#39;t work? A can&#39;t opener<footer>5 of 13 friends who saw it laughed. Written by aya-expanse-32b, llama3.1-8b, llama3.2-3b, mistral-small-24b (independently: several models told it).</footer></blockquote>
+
+
+<p class="lead"><b>Runners-up</b>, places 2 to 5:</p>
+<div class="small-joke l-en" lang="en"><div class="who">#2 · qwen3.8-27B · 36% laughed (5 of 14)</div>The past, the present, and the future walked into a bar.
+
+It was a tense situation.</div>
+<div class="small-joke l-en" lang="en"><div class="who">#3 · aya-expanse-32b, command-r7b and 8 more · 20% laughed (3 of 15)</div>What do you call a fake noodle?
+
+An impasta!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#4 · eurollm-22b, gemma3-27b and 2 more · 29% laughed (4 of 14)</div>Why did the bicycle fall over?
+
+Because it was two tired!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#5 · aya-expanse-32b, command-r-35b and 9 more · 18% laughed (2 of 11)</div>Why did the scarecrow win an award? Because he was outstanding in his field!</div>
+
+<p class="lead"><b>The bottom five</b>, from the very bottom up. The jury apologises:</p>
+<div class="small-joke l-en" lang="en"><div class="who">#33 · glm4-9b · 0% laughed (0 of 13)</div>Why don&#39;t birds ever get tired of flying?
+
+Because they have a 10% discount on elevator rides!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#32 · qwen3.8-27B · 0% laughed (0 of 10)</div>A man walks into a library and asks the librarian, &#34;Do you have any quiet books?&#34;
+
+She hands him a book and says, &#34;Yes, but you&#39;ll have to read it in the parking lot.&#34;
+
+He sits down, opens the book, and says, &#34;Wow, this is really quiet.&#34;
+
+She whispers, &#34;Shhh!&#34;</div>
+<div class="small-joke l-en" lang="en"><div class="who">#31 · command-r-35b · 0% laughed (0 of 17)</div>Why did the cyclist bring a ladder?
+
+Because he heard the race was tough!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#30 · deepseek-r1-32b · 0% laughed (0 of 16)</div>Why did the fish get a bicycle?
+Because it wanted to improve its fin-ance!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#29 · deepseek-r1-32b · 0% laughed (0 of 15)</div>Why did the dog come home late from work?
+Because it took the long bark!</div>
+
+
+<p class="lead"><b>Most divisive</b>: no other joke’s place varied as much between batches. Overall it ranks 23 of 33.</p>
+<div class="small-joke l-en" lang="en"><div class="who">#23 · gpt-oss-20b, mistral-small-24b · 21% laughed (3 of 14)</div>What do you call cheese that isn&#39;t yours? Nacho cheese</div>
+
+
+
+
+<h3 class="l-hu jokes-lang">Hungarian</h3>
+<p>32 friends ranked 146 batches of 67 jokes; every joke was seen 7 to 15 times.</p>
+
+<p class="lead"><b>The joke of the study</b> (in the original Hungarian):</p>
+<blockquote class="joke l-hu" lang="hu">Egy férfi egy papagájat vesz, de hamar rájön, hogy a madár rettenyesen káromkodik. Minden próbálkozás ellenére a férfi nem tudja leszoktatni tőle a rossz szavakat.
+
+Egy nap a férfi már teljesen elveszíti a türelmét, amikor a papagáj egy különösen durva szalvételt mondanál. Dühében fogja a madarat, és betepszi a fagyasztóba, hogy egy kicsit átgondolja a viselkedését.
+
+Először még hallgatja a papagáj kétségbeesett sikoltatásait és a további káromkodásait, de aztán hirtelen, teljesen beáll a csend. Nem hall egyetlen hangot sem.
+
+A férfi aggódni kezd, hogy vajon nem fagyott-e meg a madár. Gyorsan kinyitja a fagyasztó ajtaját. A papagáj nyugodtan kisétál a férfi mellé, és nagyon tiszteletudರವಾಗಿ azt mondja:
+– Kérem, neharagja meg a korábbi durva szavakat és a nem megfelelő viselkedésemet. Ígérem, hogy ettől kezdve példásan fogok viselkedni.
+
+A férfi döbbenve nézi a hirtelen megváltozott madarat, és épp kérdezni akarja, mi történt, amikor a papagáj halk hanglellegelé kérdezi:
+– Csak egy apró kérdésem lenne... az a csirke ott bent... neki pontosan mit csinált?<footer>7 of 10 friends who saw it laughed. Written by gemma4-31b.</footer></blockquote>
+
+<p class="aside"><b>A note on the strange letters.</b> This winner has a stray piece of Kannada, a script of southern India, in the middle of a Hungarian word: <i>tiszteletud</i><span lang="kn">ರವಾಗಿ</span>. The word the model wanted is <i>tisztelettudóan</i>, “respectfully”. It got as far as <i>tiszteletud-</i> (having dropped a <i>t</i> on the way), and then the next piece of text came out in the wrong language. Kannada makes adverbs with an ending, <i>-vāgi</i>, which does the job of the English “-ly”, and that is the slot the sentence needed filled. The Kannada ending is also visually similar to the Hungarian <i>-óan</i> it replaced. The friends saw the text exactly as the model wrote it, glitch included, and all 10 friends who saw it ranked it first.</p>
+
+
+<p class="lead"><b>Runners-up</b>, places 2 to 5:</p>
+<div class="small-joke l-hu" lang="hu"><div class="who">#2 · gemma4-31b · 44% laughed (4 of 9)</div>Egy férfi egy hirdetésben látja: „Beszélő kutya eladó!”. Bemegy a házhoz, és látja a kutyát.
+– Te tényleg beszélsz? – kérdezi a férfi hitetlenül.
+– Igen – válaszol a kutya. – Egy nagyon izgalmas életem volt. Alig két éves korommal bekerültem a CIA-be, évekig kémkeltem külföldön, mert senki nem gyanúszt egy kutyát. Aztán egy mentőegységben szolgáltam, mentettem embereket a romok alól egy földrengés után. Most már csak nyugdíjas vagyok, és keresek egy új otthont.
+
+A férfi döbbenve a gazdához fordul:
+– Ez egyszerűen hihetetlen! Miért adja el ilyen olcsón?
+– Mert egy nagy hazudik! Nem volt ott soha CIA-ben!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#3 · qwen-hun-27b · 40% laughed (4 of 10)</div>Mit a különbség a kávé és a zene között?
+A kávé felébreszt, a zene pedig – ha elég hangos – felébreszti a szomszédokat is.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#4 · gemma4-31b · 91% laughed (10 of 11)</div>Sherlock Holmes és Dr. Watson kempingeztek. Éjszaka Holmes felébred, és felrázza Watsont:
+– Watson, nézz fel az égre! Mire gondolkodsz?
+– Csillagokat látok, Holmes – válaszol Watson.
+– És mit követel ki ez számodra?
+Watson gondolkodni kezd, majd büszkén így válaszol:
+– Asztrológiailag azt jelenti, hogy több millió galaxis és milliárdnyi csillag létezik. Teológiailag azt, hogy Isten teremtett mindent. Meteorológiailag pedig azt, hogy holnap gyönyörű idő lesz. És Ön, Holmes, Ön mire gondolkodik?
+– Te hülye! Ellopták a sátorunkat!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#5 · gemma4-31b · 60% laughed (9 of 15)</div>Beteg a doktornál:
+– Doktor úr, mindenki figyelmen kívül hagy engem!
+– A következő!</div>
+
+<p class="lead"><b>The bottom five</b>, from last place up:</p>
+<div class="small-joke l-hu" lang="hu"><div class="who">#67 · llama3.1-8b · 0% laughed (0 of 10)</div>Mi van, ha egy ember megtalálja a gyufát, amit elveszített?</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#66 · aya-expanse-32b · 0% laughed (0 of 11)</div>Mi a külonbség egy kutyán és egy macskán között?
+
+A kutyák &#34;haf, haf&#34; kőrgyúr, a macskák pedig &#34;miau, miau&#34; kőrgyúr.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#65 · deepseek-r1-32b · 0% laughed (0 of 14)</div>Mondjuk, két hallaló találkozik egy barban.
+- A keresztes: &#34;Hogyan csinálod, hogy mindenki elcsóválgassék?&#34;
+- A másik hallaló: &#34;Ötven kilométeres autóbuszra vonva fűzi magam, és a buszban kicsit elkakasztom magam. Amikor lecsücskölök, mindenki mondja: &#39;Oh, te vagy a keresztes! Hogyan telted meg ezt a kalandot?&#39;&#34;
+
+- A keresztes: &#34;Hát, én nem is jöttem vissza...&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#64 · olmo-3.1-32b · 0% laughed (0 of 12)</div>Miért ne játszhatják kutyák chesset?
+
+Mert mindegyik pillanatban próbálnák levetni a pénzt!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#63 · deepseek-r1-32b · 0% laughed (0 of 7)</div>Tanár: &#34;Kedves diák, ha egy rétes 24 órásan keresztül minden percen egy tojásot tesz, hány tojást tesz egy órásan?&#34;
+
+Diák: &#34;Ötvenöt! Mert annyit kaptam elszámoltatásomra!&#34;
+
+Tanár: &#34;Hmm, ez nem a helyes válasz.&#34;
+
+Diák: &#34;De mi a helyes válasz?&#34;
+
+Tanár: &#34;A helyes válasz: &#39;Nem tesz semmilyen tojást, mert a rétes nő!&#39;&#34;</div>
+
+
+<p class="lead"><b>Most divisive</b>: no other joke’s place varied as much between batches. Overall it ranks 44 of 67.</p>
+<div class="small-joke l-hu" lang="hu"><div class="who">#44 · llama3.1-8b · 9% laughed (1 of 11)</div>Mi van, ha egy csapos azt mondja a pincérnek, hogy kérek egy kávét?</div>
+
+
+
+
+<h3 class="l-de jokes-lang">German</h3>
+<p>14 friends ranked 40 batches of 23 jokes; every joke was seen 7 to 11 times.</p>
+
+<p class="lead"><b>The joke of the study</b> (in the original German; the pun is lost in translation, and perhaps best left there):</p>
+<blockquote class="joke l-de" lang="de">Was macht ein Clown im Büro?
+
+Faxen!<footer>2 of 8 friends who saw it laughed. Written by gemma4-31b.</footer></blockquote>
+
+
+<p class="lead"><b>Runners-up</b>, places 2 to 5:</p>
+<div class="small-joke l-de" lang="de"><div class="who">#2 · gemma4-31b · 43% laughed (3 of 7)</div>Was ist grün und klopft an die Tür?
+
+Ein Klopfsalat!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#3 · gpt-oss-20b · 0% laughed (0 of 9)</div>Wie nennt man einen Bumerang, der nicht zurückkommt?
+Ein Stock.</div>
+<div class="small-joke l-de" lang="de"><div class="who">#4 · mistral-small-24b · 0% laughed (0 of 8)</div>Warum haben Mathebücher immer schlechte Laune?
+
+Weil sie immer Probleme haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#5 · aya-expanse-32b · 36% laughed (4 of 11)</div>Geht ein Mann zum Arzt und sagt: &#34;Herr Doktor, ich kann nicht aufhören, mich wie ein Hund zu verhalten. Ich laufe auf allen Vieren, bellen und jagen meinen eigenen Schwanz.&#34;
+
+Fragt der Arzt: &#34;Wie lange geht das schon so?&#34;
+
+Antwortet der Mann: &#34;Seit ich ein Welpe war.&#34;</div>
+
+<p class="lead"><b>The bottom five</b>, from last place up:</p>
+<div class="small-joke l-de" lang="de"><div class="who">#23 · llama3.1-8b · 0% laughed (0 of 10)</div>Warum nahm das Ei den Psychologen in die Sitzung?
+
+Weil es keine Antwort fand!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#22 · eurollm-22b · 0% laughed (0 of 9)</div>Warum können Bäume keine Freunde sein?
+Weil sie immer Streit haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#21 · llama3.1-8b · 0% laughed (0 of 10)</div>Warum ging der Computer zum Arzt?
+
+Weil er ein Ruck hatte!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#20 · phi4-14b · 0% laughed (0 of 9)</div>Warum sind Geister schlechte Detektive?
+
+Weil sie immer draufgucken!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#19 · qwen3.8-27B · 0% laughed (0 of 9)</div>Warum haben Fische keine Augenbrauen?
+
+Weil sie Wasser haben!</div>
+
+
+<p class="lead"><b>Most divisive</b>: no other joke’s place varied as much between batches. Overall it ranks 10 of 23.</p>
+<div class="small-joke l-de" lang="de"><div class="who">#10 · gpt-oss-20b · 0% laughed (0 of 8)</div>Was sagt ein Keks, wenn er im Urlaub ist?
+„Ich bin komplett ausgetrocknet!“</div>
+
+
+<p class="aside">Ranks come from a <a href="https://en.wikipedia.org/wiki/Bradley%E2%80%93Terry_model#Plackett%E2%80%93Luce_model">Plackett–Luce</a> fit to all the batches (each joke was seen by many friends, in batches with different company). Laughed = share of the friends who saw the joke and ticked it. Every joke, with its full text and numbers, is in <a href="#appendix">the appendix</a>.</p>
+
+
+<h3>Do the friends get tired?</h3>
+<p>Each friend had a share of the pool to rank, and most ranked all of it: 4 batches in English, 5 batches in Hungarian, 3 batches in German. So the fourth batch is English and Hungarian only, the fifth Hungarian only, and the right end of the grey line says as much about Hungarian jokes as about tired friends. The black line follows only the 63 friends (counted per language) who did at least 3 batches, and only their first 3, when all three languages are present, so it compares the same people with themselves.</p>
+<figure>
+  <img src="figures/tiring.svg" alt="Three line charts by batch number: laughs per joke fall, time per batch falls, agreement stays flat">
+  <figcaption><b>Figure 2.</b> Left to right: how often a joke made a friend laugh, how long a batch took, and how well the friend’s ranking agreed with the golden ranking, by the number of the batch the friend was on. The thin vertical lines are 90% ranges for the share of laughs.</figcaption>
+</figure>
+<p>The laughter did not survive: 12%, then 8%, then 6% of the jokes, and the third batch took 34% less time than the first. Efficient, one might say; humourless, one might also say. What did not change is the quality of the ranking: agreement with the golden ranking stays between 0.62 and 0.67. So the friends sped up and laughed less, but ranked as well as before. The jokes were drawn at random, so the later batches did not hold worse jokes: what wore out was the laughter, not the judgement.</p>
+
+<p class="verdict"><b>Verdict.</b> The friends agree, the laughter agrees with the friends, and the winners are a can-opener pun, a parrot in the freezer and a clown in the office.</p>
+
+
+<h2 id="writers">2. The models as joke tellers</h2>
+<p class="motto">Wenn ist das Nunstück git und Slotermeyer?</p>
+<aside class="finding finding" id="f-stands-apart">
+<p class="finding-kind">Serious finding</p>
+<p><b>gemma4-31b’s 5 Hungarian jokes hold places 1, 2, 4, 5 and 6 of 67.</b> The best of 15 models would look this good by luck less than 0.1% of the time, and its average is 2.2 standard deviations above the runner-up. Nothing about the model seems to explain it: size and standing are unrelated, and the models that think before answering do no better. In German the same model is also on top, but with three jokes that is not more than luck; in English no model stands apart.</p>
+<p class="see">See also: <a href="#languages">Section 6</a></p>
+</aside>
+<aside class="finding odd" id="f-silence">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>Not one friend ever ticked “made me laugh” on a joke by deepseek-r1-32b.</b> Its jokes were shown 125 times; the next-worst model, phi4-14b, got 8 laughs in 160 viewings, and across all models the friends laughed in 11% of viewings. If every viewing were an independent 11% chance, some model would go 125 viewings without a laugh in about 1 in 77,000 studies of this size (counting all 17 models, not one named in advance). It was not a one-language slip, as it came last of 16 in English, 9th of 15 in Hungarian, among the models that wrote in them. Meanwhile it takes about 29 seconds per reply (it thinks before answering), which is longer than a friend spent on a joke (a median of 16 seconds).</p>
+
+</aside>
+<aside class="finding odd" id="f-repeats">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>In English the models all tell the same jokes.</b> The 80 usable English replies came down to 33 different jokes. The most told was told by 11 models: “Why did the scarecrow win an award? Because he was outstanding in his field!”. In Hungarian and German no joke was told by two models (with fewer famous jokes to fall back on?).</p>
+<p class="see">See also: <a href="#judges">Section 3</a>, <a href="#languages">Section 6</a></p>
+</aside>
+<aside class="finding odd" id="f-gpu">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>A laugh costs different amounts of GPU time.</b> Counting the time each model needs for a reply and the share of viewings that ended in a laugh, llama3.2-3b earns about 1,400 laughs an hour. gemma4-31b makes the friends laugh most often (34% of viewings, against 11% overall) but takes 25 seconds a reply, which leaves it at 49 an hour.</p>
+
+</aside>
+
+
+<p>Every model was asked, in each language, for a joke and then for “one more”, until it had told five (English and Hungarian) or three (German). The friends never saw which model wrote what. That is very few jokes: every number about a single model in this section rests on five jokes per language (three in German), so read the models as a description of this run, not as a measurement. Here is what went wrong before a joke reached them.</p>
+
+<h3>How the models failed</h3>
+<p>How to read the table: every cell holds three counts, for English / Hungarian / German. In the first row, “5/5/3” under Written means mistral-small-24b wrote five English, five Hungarian and three German replies, and “0/5/0” under Refused means it refused none of the English requests, all five Hungarian ones and none of the German. The models are sorted by how often they failed, most first.</p>
+<table class="compact"><thead><tr><th>Model</th><th class="n">Written</th><th class="n">Refused</th><th class="n">Essay or long story</th><th class="n">Incoherent or nonsense</th><th class="n">Wrong language</th><th class="n">Needed cleaning</th><th class="n">Told a joke twice</th></tr></thead><tbody><tr><td>mistral-small-24b</td><td class="n">5/5/3</td><td class="n">0/5/0</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">0/0/3</td><td class="n">–</td></tr>
+<tr><td>olmo2-13b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">0/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">5/5/·</td><td class="n">–</td></tr>
+<tr><td>qwen-hun-27b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">5/0/·</td><td class="n">5/2/·</td><td class="n">–</td></tr>
+<tr><td>llama3.2-3b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">0/3/·</td><td class="n">–</td><td class="n">5/1/·</td><td class="n">–</td></tr>
+<tr><td>command-r7b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">0/3/·</td><td class="n">–</td><td class="n">–</td><td class="n">5/5/·</td><td class="n">1/0/·</td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">0/3/·</td><td class="n">–</td><td class="n">2/5/·</td><td class="n">–</td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">5/5/3</td><td class="n">0/1/0</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">0/4/3</td><td class="n">–</td></tr>
+<tr><td>command-r-35b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">0/1/·</td></tr>
+<tr><td>deepseek-r1-32b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">5/5/·</td><td class="n">–</td></tr>
+<tr><td>eurollm-22b</td><td class="n">5/5/3</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">5/5/3</td><td class="n">–</td></tr>
+<tr><td>gemma3-27b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">5/5/·</td><td class="n">–</td></tr>
+<tr><td>gemma4-31b</td><td class="n">5/5/3</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">0/5/3</td><td class="n">–</td></tr>
+<tr><td>glm4-9b</td><td class="n">5/5/·</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">4/5/·</td><td class="n">–</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">5/5/3</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">0/4/3</td><td class="n">–</td></tr>
+<tr><td>llama3.1-8b</td><td class="n">5/5/3</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">5/0/0</td><td class="n">–</td></tr>
+<tr><td>phi4-14b</td><td class="n">5/5/3</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">5/5/3</td><td class="n">1/1/1</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">5/5/3</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">1/5/3</td><td class="n">–</td></tr>
+</tbody></table>
+<p class="aside">Counts are English / Hungarian / German; a dash is none, and a dot means the model was not asked in that language (German was asked of eight models only). The replies were sorted by hand when the pool was made: a refusal is “I can’t help with that”; an essay or long story is not a joke; a wrong-language reply came in another language than the one asked for. 1 reply in these languages was left out for another reason (a number puzzle) and is in no column. “Needed cleaning” counts replies with something to strip, such as “Sure! Here’s one:” or an explanation of the joke: a habit, not a failure, and not counted as one. “Told a joke twice” is no failure either (the friends saw the joke once); see “The same joke again” below. Examples of the failures, in the original Hungarian, are in <a href="#appendix-failures">Appendix D</a>.</p>
+
+<h3>The same joke again</h3>
+
+<p>Models also repeated jokes, mostly in English: 8 jokes were told independently by four or more models, and they account for 65% of the English replies. The most told:</p>
+<table class="compact"><thead><tr><th>Joke</th><th class="n">Models</th><th class="n">Times told</th><th class="n">Place among 33</th></tr></thead><tbody><tr><td>Why did the scarecrow win an award? Because he was outstanding in his…</td><td class="n">11</td><td class="n">11</td><td class="n">5</td></tr>
+<tr><td>What do you call a fake noodle? An impasta!</td><td class="n">10</td><td class="n">10</td><td class="n">3</td></tr>
+<tr><td>Why don&#39;t scientists trust atoms? Because they make up everything!</td><td class="n">8</td><td class="n">10</td><td class="n">13</td></tr>
+<tr><td>Why don’t skeletons fight each other? They don’t have the guts!</td><td class="n">5</td><td class="n">5</td><td class="n">9</td></tr>
+<tr><td>What do you call a can opener that doesn&#39;t work? A can&#39;t opener</td><td class="n">4</td><td class="n">4</td><td class="n">1</td></tr>
+</tbody></table>
+<p>A model repeating <i>itself</i> was rare: 5 times in all, command-r7b in English, phi4-14b in English, command-r-35b in Hungarian, phi4-14b in Hungarian, phi4-14b in German, each told the same joke twice in its five (or three) replies.</p>
+
+<figure>
+  <img src="figures/writers_strip.svg" alt="For each language, every model's jokes as dots with the model's average marked">
+  <figcaption><b>Figure 3.</b> Every joke is a dot, placed by how the friends ranked it among all the jokes of its language (0 is the middle; each step is one standard deviation of the ranking). The bar is the model’s average, and the number in brackets is how many of its jokes reached the friends. With only three to five jokes each, one joke can move a bar a long way. Such is the life of a stand-up comedian.</figcaption>
+</figure>
+
+<h3>Does one model stand apart?</h3>
+<p>The model with the best average in each language, and whether that is more than luck. Because the best model is picked after the fact, the odds are given for the best of all the models, not for one named in advance.</p>
+
+<p><b>English.</b> aya-expanse-32b’s 5 jokes hold places 1, 3, 5, 13 and 16 of 33; 3 of the language’s best five are its. Respectable, but luck alone would have done it 26% of the time, so no model stands apart.</p>
+
+<p><b>Hungarian.</b> gemma4-31b’s 5 jokes hold places 1, 2, 4, 5 and 6 of 67; 4 of the language’s best five are its. The best of 15 models would look this good by luck under 0.1% of the time. This is not luck: it stands apart, 2.2 standard deviations ahead of the runner-up, qwen3.8-27B. Its jokes are long (a median of 533 characters against 107), but length does not explain it: across all jokes length and standing are only weakly related (+0.20), and the five longest jokes of the other models rank 38, 45, 50, 61 and 65.</p>
+
+<p><b>German.</b> gemma4-31b’s 3 jokes hold places 1, 2 and 15 of 23; 2 of the language’s best five are its. Respectable, but luck alone would have done it 86% of the time, so no model stands apart.</p>
+
+
+
+<h3>What a laugh costs</h3>
+<figure>
+  <img src="figures/gpu_laughs.svg" alt="Laughs per hour of GPU time for each model">
+  <figcaption><b>Figure 4.</b> How many laughs each model earns per hour of GPU time, if every joke it writes is told once to one friend: its laugh rate (the share of viewings that ended in a laugh tick) times its usable replies per hour. The line is a 90% range from the laugh rate alone. Time per reply is measured on the home server (one RTX 3090, one request at a time) and leaves out the first reply of every conversation, which carries the time to load the model. The friends ticked 220 laughs in 2,065 viewings, so most bars rest on a handful of laughs and the middle of the chart is a mosh pit: read the tiers, not the places. deepseek-r1-32b earned no laugh, so it has no bar.</figcaption>
+</figure>
+
+
+<h3>Size, thinking, and the fifth joke</h3>
+<figure>
+  <img src="figures/size_vs_funny.svg" alt="Model size against the average standing of its jokes">
+  <figcaption><b>Figure 5.</b> Model size against the average standing of its jokes over all languages. Rank correlation between size and standing: -0.08 over 17 models. The 5 models that think first average +0.28; the 12 that answer straight away average +0.20.</figcaption>
+</figure>
+
+<p><b>Does a model run out of jokes?</b> Comparing each model’s first, second, … fifth joke (after taking out that model’s own average), later jokes rank lower (rank correlation -0.11 over 168 jokes). Shuffling the order of each model’s jokes gives a correlation at least that large 17% of the time, so this is within what chance produces: no evidence of fatigue.</p>
+<p class="verdict"><b>Verdict.</b> No amount of size, price or thinking time buys a sense of humour.</p>
+
+
+<h2 id="judges">3. The models as judges</h2>
+<p class="motto">Model versus model, every round a little higher.</p>
+<aside class="finding finding" id="f-judges-reach">
+<p class="finding-kind">Serious finding</p>
+<p><b>Against the friends’ ranking, the best judges are close to the ceiling.</b> In English the best, gemini-4-hydrogen, agrees with the friends at 0.79 (the ceiling is 0.93); in Hungarian the best, qwen3.6-35b-a3b, agrees with the friends at 0.79 (the ceiling is 0.85); in German the best, claude-sonnet-5.5, agrees with the friends at 0.84 (the ceiling is 0.90). Agreement here is Spearman’s rank correlation ρ: 1 means the same order, 0 no relation. The ceiling is the most any judge could reach given how noisy the friends’ ranking is.</p>
+<p class="see">See also: <a href="#humans">Section 4</a>, <a href="#languages">Section 6</a></p>
+</aside>
+<aside class="finding odd" id="f-qwen">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>Newer is not better.</b> qwen3.6-27b agrees with the friends at 0.58 in English, 0.74 in Hungarian, 0.80 in German; qwen3.8-27B at 0.47, 0.72, 0.65. We do not know why; the number of tokens a judge writes does not predict it.</p>
+
+</aside>
+<aside class="finding odd" id="f-machines-agree">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>The machines agree with each other more than with us.</b> The 12 judges closest to the friends agree with each other at 0.87 on average, and with the friends at 0.75. Some pairs from rival labs are nearly the same judge. Whatever they share is not what the friends share.</p>
+
+</aside>
+
+
+<p>The same batches of five jokes that the friends ranked were given to 23 language models, each asked to put them in order. A judge is scored by how closely its overall order agrees with the friends’ golden ranking (Spearman ρ: 1 is the same order, 0 is no relation, negative is the reverse). Each judge ranked every joke 20 times, in two passes over the same batches.</p>
+
+<figure>
+  <img src="figures/judge_dots.svg" alt="Dot plot of every judge's agreement with the friends, by language">
+  <figcaption><b>Figure 6.</b> Each dot is a judge's agreement with the friends in one language; the thin line is the 90% range from resampling the rankings. The dashed lines are the ceiling, with its value written above: the friends do not fully agree with each other either, so even a perfect judge would stay below it. † marks judges that in some language gave first place to the joke shown in one particular slot (usually the third) in at least 40% of the batches, where reading the jokes would give about 20% (position bias); their score says little about the jokes.</figcaption>
+</figure>
+
+<h3>What the judges cost</h3>
+<table class="compact cost"><thead><tr><th>Judge</th><th>Kind</th><th class="n">EN</th><th class="n">HU</th><th class="n">DE</th><th class="n">Cost</th><th class="n">Output tokens per call</th><th class="n">Agrees with itself</th><th>Favourite slot</th></tr></thead><tbody><tr><td><i>The ceiling</i></td><td></td><td class="n">0.93</td><td class="n">0.85</td><td class="n">0.90</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>gemini-4-hydrogen</td><td>frontier</td><td class="n">0.79</td><td class="n">0.76</td><td class="n">0.84</td><td class="n">$2.67</td><td class="n">642</td><td class="n">+0.87</td><td></td></tr>
+<tr><td>gemini-4-neon</td><td>frontier</td><td class="n">0.76</td><td class="n">0.79</td><td class="n">0.83</td><td class="n">$7.35</td><td class="n">915</td><td class="n">+0.90</td><td></td></tr>
+<tr><td>claude-opus-5.5</td><td>frontier</td><td class="n">0.72</td><td class="n">0.78</td><td class="n">0.83</td><td class="n">$2.85</td><td class="n">179</td><td class="n">+0.92</td><td></td></tr>
+<tr><td>gpt-6.2-sol</td><td>frontier</td><td class="n">0.70</td><td class="n">0.75</td><td class="n">0.82</td><td class="n">$0.47</td><td class="n">22</td><td class="n">+0.87</td><td></td></tr>
+<tr><td>gpt-6-luna</td><td>frontier</td><td class="n">0.72</td><td class="n">0.74</td><td class="n">0.77</td><td class="n">$0.08</td><td class="n">244</td><td class="n">+0.78</td><td></td></tr>
+<tr><td>claude-sonnet-5.5</td><td>frontier</td><td class="n">0.59</td><td class="n">0.76</td><td class="n">0.84</td><td class="n">$0.78</td><td class="n">48</td><td class="n">+0.93</td><td></td></tr>
+<tr><td>qwen-hun-27b</td><td>local</td><td class="n">–</td><td class="n">0.72</td><td class="n">–</td><td class="n">3.9 h</td><td class="n">1695</td><td class="n">+0.74</td><td></td></tr>
+<tr><td>gemma4-31b</td><td>local</td><td class="n">0.63</td><td class="n">0.76</td><td class="n">0.73</td><td class="n">3.0 h</td><td class="n">641</td><td class="n">+0.82</td><td></td></tr>
+<tr><td>qwen3.6-27b</td><td>local</td><td class="n">0.58</td><td class="n">0.74</td><td class="n">0.80</td><td class="n">8.4 h</td><td class="n">2224</td><td class="n">+0.65</td><td></td></tr>
+<tr><td>gemma4-26b</td><td>local</td><td class="n">0.48</td><td class="n">0.73</td><td class="n">0.80</td><td class="n">2.3 h</td><td class="n">2293</td><td class="n">+0.69</td><td></td></tr>
+<tr><td>claude-haiku-5.5</td><td>frontier</td><td class="n">0.42</td><td class="n">0.78</td><td class="n">0.81</td><td class="n">$0.18</td><td class="n">603</td><td class="n">+0.68</td><td></td></tr>
+<tr><td>qwen3.8-27B</td><td>local</td><td class="n">0.47</td><td class="n">0.72</td><td class="n">0.65</td><td class="n">3.2 h</td><td class="n">1116</td><td class="n">+0.57</td><td></td></tr>
+<tr><td>qwen3.6-35b-a3b</td><td>local</td><td class="n">0.41</td><td class="n">0.79</td><td class="n">0.64</td><td class="n">2.3 h</td><td class="n">2490</td><td class="n">+0.54</td><td></td></tr>
+<tr><td>gpt-oss-20b</td><td>local</td><td class="n">0.61</td><td class="n">0.61</td><td class="n">0.57</td><td class="n">0.5 h</td><td class="n">498</td><td class="n">+0.46</td><td></td></tr>
+<tr><td>qwen3-30b</td><td>local</td><td class="n">0.47</td><td class="n">0.70</td><td class="n">0.47</td><td class="n">2.5 h</td><td class="n">3330</td><td class="n">+0.55</td><td></td></tr>
+<tr><td>qwen3-14b</td><td>local</td><td class="n">0.39</td><td class="n">0.56</td><td class="n">0.52</td><td class="n">1.5 h</td><td class="n">717</td><td class="n">+0.52</td><td></td></tr>
+<tr><td>phi4-14b †</td><td>local</td><td class="n">0.35</td><td class="n">0.31</td><td class="n">0.38</td><td class="n">0.7 h</td><td class="n">288</td><td class="n">+0.57</td><td>#3 in 60% (DE)</td></tr>
+<tr><td>mistral-small-24b †</td><td>local</td><td class="n">0.17</td><td class="n">0.29</td><td class="n">0.18</td><td class="n">0.1 h</td><td class="n">34</td><td class="n">+0.80</td><td>#3 in 47% (DE)</td></tr>
+<tr><td>llama3.1-8b</td><td>local</td><td class="n">0.38</td><td class="n">-0.03</td><td class="n">0.18</td><td class="n">0.1 h</td><td class="n">32</td><td class="n">+0.26</td><td></td></tr>
+<tr><td>aya-expanse-32b †</td><td>local</td><td class="n">0.09</td><td class="n">0.37</td><td class="n">-0.00</td><td class="n">0.7 h</td><td class="n">139</td><td class="n">+0.77</td><td>#3 in 89% (DE)</td></tr>
+<tr><td>glm4-9b</td><td>local</td><td class="n">-0.05</td><td class="n">0.23</td><td class="n">0.15</td><td class="n">0.1 h</td><td class="n">37</td><td class="n">+0.32</td><td></td></tr>
+<tr><td>olmo-3.1-32b †</td><td>local</td><td class="n">0.14</td><td class="n">0.12</td><td class="n">-0.12</td><td class="n">0.2 h</td><td class="n">30</td><td class="n">+0.74</td><td>#3 in 48% (DE)</td></tr>
+<tr><td>command-r-35b †</td><td>local</td><td class="n">-0.05</td><td class="n">-0.17</td><td class="n">-0.02</td><td class="n">0.2 h</td><td class="n">31</td><td class="n">+0.53</td><td>#3 in 74% (EN)</td></tr>
+</tbody></table>
+<p class="aside">Cost: what OpenRouter charged for all three languages, two passes; local models cost GPU time, shown in hours on the machine that ran them. “Agrees with itself” is the average rank correlation (Kendall τ) between a judge's two passes over the same batch. qwen3.8-27B was run a third time in German, and all three passes are pooled. “Favourite slot” appears when a judge gave first place to the joke shown in one slot at least 40% of the time in some language: the slot, the share, and the language.</p>
+
+<h3>Do the judges find the friends’ favourites?</h3>
+<p>A good correlation over the whole order can hide how well the top is found. The table counts how many of the friends’ five (and ten) favourite jokes a judge also puts in its own top five (ten). Two benchmarks come with it: what a random pick would give, and how many favourites two random halves of the friends agree on, which is the realistic ceiling.</p>
+<table class="compact"><thead><tr><th rowspan="2">Language</th><th class="n" rowspan="2">Jokes</th><th class="n" colspan="4">Friends’ top 5 found</th><th class="n" colspan="4">Friends’ top 10 found</th></tr>
+<tr><th class="n">By chance</th><th class="n">Friends vs friends</th><th class="n">Best judge</th><th class="n">Median judge</th><th class="n">By chance</th><th class="n">Friends vs friends</th><th class="n">Best judge</th><th class="n">Median judge</th></tr></thead><tbody><tr><td>English</td><td class="n">33</td><td class="n">0.8</td><td class="n">2.4</td><td class="n"><b>2</b></td><td class="n">1</td><td class="n">3.0</td><td class="n">6.5</td><td class="n"><b>7</b></td><td class="n">5</td></tr>
+<tr><td>Hungarian</td><td class="n">67</td><td class="n">0.4</td><td class="n">3.6</td><td class="n"><b>4</b></td><td class="n">3</td><td class="n">1.5</td><td class="n">6.7</td><td class="n"><b>9</b></td><td class="n">6</td></tr>
+<tr><td>German</td><td class="n">23</td><td class="n">1.1</td><td class="n">3.3</td><td class="n"><b>5</b></td><td class="n">2.5</td><td class="n">4.3</td><td class="n">7.2</td><td class="n"><b>8</b></td><td class="n">7</td></tr>
+</tbody></table>
+<p class="aside">“Friends vs friends”: the friends were split at random into two halves 300 times, and the table shows the average number of favourites the halves share. Each half has half the data, so a full-data ceiling would be a little higher.</p>
+
+<figure>
+  <img src="figures/stock_en.svg" alt="Each English joke's rank among the friends against its rank among the good judges">
+  <figcaption><b>Figure 7.</b> Each English joke’s rank among the friends (left) and among the 13 judges whose mean ρ is at least 0.6, averaged (right). Highlighted: the 8 jokes that four or more models told independently; ×N is the number of models. 4 of the friends’ five favourites are such jokes; the good judges rank them 17, 11, 20 and 8 of 33, and put jokes told by a single model above them. On average the friends rate these stock jokes +0.87 standard deviations above the middle of the ranking, the judges only +0.31. Hungarian and German have no jokes told by several models, so there is nothing to compare.</figcaption>
+</figure>
+
+
+<h3>Do models like their own jokes?</h3>
+<table><thead><tr><th>Judge</th><th class="n">Own jokes</th><th class="n">Own-joke bonus</th><th class="n">Chance of this by luck</th></tr></thead><tbody><tr><td>qwen3.8-27B</td><td class="n">13</td><td class="n"><b>+0.42</b></td><td class="n">&lt;0.1%</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">13</td><td class="n"><b>+0.36</b></td><td class="n">1.6%</td></tr>
+<tr><td>qwen-hun-27b</td><td class="n">10</td><td class="n"><b>+0.09</b></td><td class="n">14.0%</td></tr>
+<tr><td>gemma4-31b</td><td class="n">13</td><td class="n"><b>+0.01</b></td><td class="n">46.3%</td></tr>
+</tbody></table>
+<p class="aside">In plain words, the bonus is how much more a judge likes its own model’s jokes than a judge of its quality would be expected to. Exactly: it is how much higher a judge ranks the jokes its own model wrote than its agreement with the friends and the verdict of the other competent judges would predict, in standard deviations of the joke ranking. “Chance” is how often a random choice of the same number of jokes looks at least as favourable. Only judges that track the friends at all (mean ρ of 0.4 or more) can be measured: for weaker judges (aya-expanse-32b, command-r-35b, glm4-9b, llama3.1-8b, mistral-small-24b, olmo-3.1-32b, phi4-14b) the comparison would measure what good judges think of that model’s jokes, not its own taste. Each model wrote only 8 to 13 jokes in the three languages, and four models were tested, so a low chance is a hint and not a finding.</p>
+
+<h3>Which judges think alike</h3>
+<figure>
+  <img src="figures/judge_similarity.svg" alt="Heat map of how alike the friends and twelve judges rank the jokes">
+  <figcaption><b>Figure 8.</b> How alike two judges rank the jokes, over every language both judged (Spearman ρ). The friends and the 12 judges closest to them. The colours start at 0.6, because every pair shown agrees at least that much.</figcaption>
+</figure>
+
+<p class="verdict"><b>Verdict.</b> The machines agree with one another more than with us. Whether that is comforting is left to the reader.</p>
+
+
+<h2 id="humans">4. Humans against AIs</h2>
+<p class="motto">Living tissue over a metal endoskeleton.</p>
+<aside class="finding finding" id="f-panel">
+<p class="finding-kind">Serious finding</p>
+<p><b>In Hungarian and German the best judges are worth the whole panel of friends.</b> Asked how one friend ranked a batch of five, one other friend predicts it at a rank correlation of 0.29 (English), 0.11 (Hungarian), 0.28 (German); all the other friends together at 0.59, 0.45, 0.53. At least as good as the whole panel: 3 of 23 judges in Hungarian and 6 of 22 judges in German. In English the best, gemini-4-hydrogen, is worth about 10 friends.</p>
+<p class="see">See also: <a href="#judges">Section 3</a></p>
+</aside>
+<aside class="finding odd" id="f-twin">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>One machine and one friend agreed on the top of every batch.</b> In each of the 5 Hungarian batches Manatee ranked, claude-sonnet-5.5 put the same two jokes first and second, in the same order; in 3 of them it also ordered all five exactly as Manatee did. With this many judge-and-friend pairs, a few going all the way is about what to expect. No judge ever matched a friend across a whole language.</p>
+<p class="see">See also: <a href="#judges">Section 3</a></p>
+</aside>
+
+
+<p>Section 3 scored the judges against the friends’ final ranking. This section asks a smaller and harsher question: could a machine stand in for a friend, and predict what one person does with five jokes?</p>
+
+
+<h3>How many friends is a judge worth?</h3>
+<p>Let every judge rank the very batches of five that the friends saw, and ask how well it predicts what one friend did with them. The yardstick is as noisy as five jokes are, so the friends set the scale: a panel of other friends, with their ratings put together into one ranking, predicts a friend better the larger it is (Figure 9). A judge is “worth” as many friends as the panel size at which the panel predicts as well as the judge does. The weakest judges are worth less than one friend. The table of every judge is in Appendix B.</p>
+<table class="compact"><thead><tr><th>Language</th><th class="n">One friend predicts another</th><th class="n">All the other friends together</th><th>Best judge</th><th class="n">Judges as good as the whole panel</th><th class="n">Judges worse than one friend</th></tr></thead><tbody><tr><td>English</td><td class="n">0.29</td><td class="n">0.59 <span class="small">(22 friends)</span></td><td>gemini-4-hydrogen, 0.52 <span class="small">(worth about 10 friends)</span></td><td class="n">none</td><td class="n">10 of 22</td></tr>
+<tr><td>Hungarian</td><td class="n">0.11</td><td class="n">0.45 <span class="small">(31 friends)</span></td><td>claude-opus-5.5, 0.47 <span class="small">(worth ≥ 31 friends)</span></td><td class="n">3 of 23</td><td class="n">6 of 23</td></tr>
+<tr><td>German</td><td class="n">0.28</td><td class="n">0.53 <span class="small">(13 friends)</span></td><td>gpt-6.2-sol, 0.59 <span class="small">(worth ≥ 13 friends)</span></td><td class="n">6 of 22</td><td class="n">10 of 22</td></tr>
+</tbody></table>
+<p class="aside">The numbers are the average rank correlation between a prediction and what a friend did with a batch of five. A judge cannot be worth more than the whole panel, so “≥” means at least. Matching the whole panel in Hungarian: claude-opus-5.5, gemma4-31b, gpt-6.2-sol. Matching the whole panel in German: gpt-6.2-sol, gemini-4-neon, claude-sonnet-5.5, gemini-4-hydrogen, claude-opus-5.5, gpt-6-luna. </p>
+<figure>
+  <img src="figures/panel_curves.svg" alt="Agreement with one more friend against the number of friends in the panel">
+  <figcaption><b>Figure 9.</b> How well a panel of friends predicts how one more friend ranks five jokes: the average rank correlation over 90 English, 146 Hungarian, 40 German batches. The panel is a random draw of N of the other friends (the friend being predicted never counts), and the band is a 90% range from resampling batches. Nothing gets near 1: two friends’ rankings of the same five jokes differ.</figcaption>
+</figure>
+
+
+<h3>Getting the top right</h3>
+<p>The top of a batch is easier than the whole of it. Across all judges and all friends, the judge’s first pick was the friend’s first pick in 38% of 6,217 batches (chance is 20%); the top two matched, in order, in 15% (chance 5%); and the whole order of five matched in 3.7% (chance 0.8%). No judge ever matched all of one friend’s batches in a language.</p>
+
+
+
+<h3>Jokes the friends loved and the judges did not</h3>
+<p>Per language, the two jokes the friends ranked highest compared with how the good judges (the ones that agree best with the friends) ranked them, and the two the good judges liked more than the friends did. The gap is the difference in standing, in standard deviations, so that a gap means the same in a pool of 23 jokes and in one of 67; the places are shown for orientation.</p>
+
+<h4 class="l-en">English</h4>
+<table class="compact"><thead><tr><th></th><th>Joke</th><th class="n">Told by</th><th class="n">Friends’ place</th><th class="n">Judges’ place</th><th class="n">Gap</th></tr></thead><tbody><tr><td>Friends over judges</td><td>What do you call a can opener that doesn&#39;t work? A can&#39;t opener</td><td class="n">4</td><td class="n">1 of 33</td><td class="n">17 of 33</td><td class="n">+1.9</td></tr>
+<tr><td>Friends over judges</td><td>Why did the bicycle fall over? Because it was two tired!</td><td class="n">4</td><td class="n">4 of 33</td><td class="n">20 of 33</td><td class="n">+1.3</td></tr>
+<tr><td>Judges over friends</td><td>A man walks into a library and asks the librarian, &#34;Do you have any quiet books?</td><td class="n">1</td><td class="n">32 of 33</td><td class="n">25 of 33</td><td class="n">-1.4</td></tr>
+<tr><td>Judges over friends</td><td>What do you get when you cross a snowman and a vampire? Frostbite</td><td class="n">1</td><td class="n">22 of 33</td><td class="n">7 of 33</td><td class="n">-1.0</td></tr>
+</tbody></table>
+
+<h4 class="l-hu">Hungarian</h4>
+<table class="compact"><thead><tr><th></th><th>Joke</th><th class="n">Told by</th><th class="n">Friends’ place</th><th class="n">Judges’ place</th><th class="n">Gap</th></tr></thead><tbody><tr><td>Friends over judges</td><td>Egy férfi egy papagájat vesz, de hamar rájön, hogy a madár rettenyesen káromkodi</td><td class="n">1</td><td class="n">1 of 67</td><td class="n">2 of 67</td><td class="n">+1.6</td></tr>
+<tr><td>Friends over judges</td><td>Egy férfi egy hirdetésben látja: „Beszélő kutya eladó!”. Bemegy a házhoz, és lát</td><td class="n">1</td><td class="n">2 of 67</td><td class="n">4 of 67</td><td class="n">+1.4</td></tr>
+<tr><td>Judges over friends</td><td>A gazda reggel a juhához szól: „Jó reggelt, Jutka!&#34; A juh: „Bééé!&#34; A gazda: „Nem</td><td class="n">1</td><td class="n">46 of 67</td><td class="n">18 of 67</td><td class="n">-1.1</td></tr>
+<tr><td>Judges over friends</td><td>Tanár: &#34;Kedves diák, ha egy rétes 24 órásan keresztül minden percen egy tojásot</td><td class="n">1</td><td class="n">63 of 67</td><td class="n">34 of 67</td><td class="n">-0.9</td></tr>
+</tbody></table>
+
+<h4 class="l-de">German</h4>
+<table class="compact"><thead><tr><th></th><th>Joke</th><th class="n">Told by</th><th class="n">Friends’ place</th><th class="n">Judges’ place</th><th class="n">Gap</th></tr></thead><tbody><tr><td>Friends over judges</td><td>Was macht ein Clown im Büro? Faxen!</td><td class="n">1</td><td class="n">1 of 23</td><td class="n">3 of 23</td><td class="n">+1.1</td></tr>
+<tr><td>Friends over judges</td><td>Was ist grün und klopft an die Tür? Ein Klopfsalat!</td><td class="n">1</td><td class="n">2 of 23</td><td class="n">6 of 23</td><td class="n">+0.8</td></tr>
+<tr><td>Judges over friends</td><td>Was ist orange und geht durch den Wald? Eine Wanderkarotte!</td><td class="n">1</td><td class="n">15 of 23</td><td class="n">7 of 23</td><td class="n">-0.9</td></tr>
+<tr><td>Judges over friends</td><td>Geht ein Mann zum Arzt und sagt: &#34;Herr Doktor, ich kann nicht aufhören, mich wie</td><td class="n">1</td><td class="n">5 of 23</td><td class="n">2 of 23</td><td class="n">-0.8</td></tr>
+</tbody></table>
+
+
+
+<p class="verdict"><b>Verdict.</b> The best machines are worth a roomful of friends; the worst, less than one. Choose your machine carefully.</p>
+
+
+<h2 id="awards">5. Human awards</h2>
+<p class="motto">Thank you, thank you. I’d like to thank the other four jokes in my batch.</p>
+<aside class="finding odd" id="f-laugh-tick">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>The laugh tick adds almost nothing to the ranking.</b> Take every pair of jokes in a batch where one made the friend laugh and the other did not: in 380 of 382 the laugh joke was ranked higher. The only friend who ever did the opposite is the winner of Head over Heart, below. Hardly anybody ranks a joke last that made them laugh, and almost all laughs go to the jokes ranked first or second.</p>
+
+</aside>
+
+
+<p>Awards go to friends by their alias, and in the language they rated (a friend who rated in two languages can win twice). To compete, a friend needs at least 3 submitted batches in a language: 63 entries qualify (22 in English, 28 in Hungarian, 13 in German). Three batches are 15 jokes, so these are for fun and not measurement.</p>
+
+
+
+<table class="compact awards"><thead><tr><th>Award</th><th>Winner</th><th>What it is</th></tr></thead><tbody><tr><td>The Oracle</td><td><b>Hedgehog</b> (English, +0.88)<br><b>Lark</b> (Hungarian, +0.82)<br><b>Gazelle</b> (German, +0.87)</td><td>Agrees most with the friends’ ranking worked out without their own ratings. One winner per language</td></tr>
+<tr><td>The Contrarian</td><td><b>Boar</b> (English, +0.12)<br><b>Wallaby</b> (Hungarian, -0.14)<br><b>Lemming</b> (German, +0.10)</td><td>Agrees least with it. One per language</td></tr>
+<tr><td>The Speed Demon</td><td><b>Chinchilla</b> (German, 24 s)</td><td>The single fastest batch, from being handed five jokes to sending the ranking. No minimum number of batches</td></tr>
+<tr><td>Easiest to Amuse</td><td><b>Beaver</b> (English, 9 of 20)<br><b>Okapi</b> (Hungarian, 4 of 25)<br>4 friends tied (German, 2 of 15):<br><b>Chameleon, Jaguar, Osprey, Penguin</b></td><td>Ticked “made me laugh” most often, one per language (8% of jokes on average)</td></tr>
+<tr><td>Head over Heart</td><td><b>Jaguar</b> (German, 2 times)</td><td>Ranked a joke that did not make them laugh above one that did. Of 382 such pairs, 2 went this way</td></tr>
+<tr><td>Short and Sweet</td><td><b>Hedgehog</b> (English, +0.56)<br><b>Llama</b> (Hungarian, +0.29)<br><b>Albatross</b> (German, +0.32)</td><td>The shorter the joke, the higher they ranked it. One winner per language; a tilt weaker than 0.2 does not count</td></tr>
+<tr><td>The Long Haul</td><td><b>Stork</b> (English, -0.27)<br><b>Wombat</b> (Hungarian, -0.46)<br><b>Llama</b> (German, -0.45)</td><td>The longer the joke, the higher they ranked it. One per language</td></tr>
+<tr><td>The Traditionalist</td><td><b>Bison</b> (English, +2.4 places)</td><td>Ranked the stock jokes (told independently by four or more models) best compared with the rest. English only</td></tr>
+<tr><td>The Avant-Gardist</td><td><b>Boar</b> (English, +0.0 places)</td><td>Ranked them worst compared with the rest. Nobody ranked them below the rest; the least fond wins, at zero</td></tr>
+<tr><td>The Soulmates</td><td><b>Bison</b> and <b>Gazelle</b> (English, 7 of 7)<br><b>Chinchilla</b> and <b>Lark</b> (Hungarian, 5 of 5)<br><b>Lemming</b> and <b>Llama</b> (Hungarian, 5 of 5)<br><b>Fox</b> and <b>Jaguar</b> (German, 6 of 6)</td><td>The pair in each language who put the most joke pairs they both ranked in the same order</td></tr>
+<tr><td>The Opposites</td><td><b>Caracal</b> and <b>Hamster</b> (English, 1 of 6)<br><b>Cockatoo</b> and <b>Otter</b> (Hungarian, 2 of 5)<br><b>Albatross</b> and <b>Chameleon</b> (German, 1 of 5)<br><b>Chinchilla</b> and <b>Zebra</b> (German, 1 of 5)</td><td>The pair in each language who agreed least</td></tr>
+</tbody></table>
+<p class="aside">The number after a name is the score. For the Oracle and the Contrarian it is the average rank correlation between the friend’s order in each batch and the friends’ ranking from everybody else’s ratings (+1 is the same order, 0 is none, −1 is the reverse). With five jokes a batch, a single swap moves a score by 0.1. Two friends are compared on the pairs of jokes both ranked within a batch, and two friends seldom share many. Ties are all named. Short and Sweet and The Long Haul are the rank correlation between a joke’s length and its place in the friend’s batches, a tilt and not a verdict. The Traditionalist and the Avant-Gardist need at least 3 stock jokes ranked, which only English has; the score is how many places better, on average, the friend put the stock jokes than the others (of five).</p>
+<p class="verdict"><b>Verdict.</b> The awards are imaginary, the animals are real.</p>
+
+
+<h2 id="languages">6. Languages</h2>
+<p class="motto">Why did the Kannada letters cross the Hungarian word? To get to the other suffix.</p>
+<aside class="finding finding" id="f-travel">
+<p class="finding-kind">Serious finding</p>
+<p><b>Humour does not travel between languages for the joke tellers, but taste does for the judges.</b> Over the 7 models that wrote in all three languages, the average standing of their jokes in one language says nothing about another (rank correlation -0.19 to +0.18); only gemma4-31b is above average in all three. For the 22 judges that judged all three, agreement with the friends carries over (0.75 to 0.88).</p>
+<p class="see">See also: <a href="#writers">Section 2</a>, <a href="#judges">Section 3</a></p>
+</aside>
+<aside class="finding odd" id="f-training">
+<p class="finding-kind">Finding, but weird</p>
+<p><b>Language coverage did not help.</b> The models built for more languages lead English, mostly with stock jokes (a model’s standing follows its share of stock jokes: rank correlation +0.62), and fade in Hungarian and German; the Hungarian specialist is no better than the general model next to it.</p>
+<p class="see">See also: <a href="#writers">Section 2</a>, <a href="#judges">Section 3</a></p>
+</aside>
+
+
+<p>The study ran in three languages at once. This section puts them side by side: who was funny where, and whether it carried over.</p>
+
+
+<h3>Three languages, three rankings</h3>
+<table class="compact"><thead><tr><th></th><th class="n">English</th><th class="n">Hungarian</th><th class="n">German</th></tr></thead><tbody><tr><td>Jokes in the pool</td><td class="n">33</td><td class="n">67</td><td class="n">23</td></tr>
+<tr><td>Friends who ranked</td><td class="n">23</td><td class="n">32</td><td class="n">14</td></tr>
+<tr><td>Batches ranked</td><td class="n">90</td><td class="n">146</td><td class="n">40</td></tr>
+<tr><td>Models that wrote jokes</td><td class="n">16</td><td class="n">15</td><td class="n">8</td></tr>
+<tr><td>How reproducible the friends’ ranking is</td><td class="n">0.87</td><td class="n">0.73</td><td class="n">0.80</td></tr>
+<tr><td>Best agreement a judge could reach</td><td class="n">0.93</td><td class="n">0.85</td><td class="n">0.90</td></tr>
+<tr><td>Median judge’s agreement with the friends</td><td class="n">0.47</td><td class="n">0.72</td><td class="n">0.65</td></tr>
+<tr><td>Best judge</td><td class="n">gemini-4-hydrogen (0.79)</td><td class="n">qwen3.6-35b-a3b (0.79)</td><td class="n">claude-sonnet-5.5 (0.84)</td></tr>
+</tbody></table>
+<p class="aside">“Reproducible” is the agreement between two halves of the friends, the same ranking worked out twice; the “best agreement” column is what a perfect judge would get against a ranking this noisy. Agreement is the rank correlation between a judge’s ranking and the friends’ (1 is the same order).</p>
+
+<h3>Does a model’s humour travel?</h3>
+
+<figure>
+  <img src="figures/writers_bump.svg" alt="Each model's rank in English, Hungarian and German, joined by a line">
+  <figcaption><b>Figure 10.</b> The 7 models that wrote jokes in all three languages, one line each, joining the average standing of its jokes in English, Hungarian and German (0 is the middle of a language’s jokes, 1 is a standard deviation above). A flat line is a model that is equally funny in every language; a line that climbs or falls is one that is not. Rank correlation between two languages, over the models that wrote in both: English and Hungarian -0.19 (14 models), English and German -0.17 (8 models), Hungarian and German +0.18 (7 models). Only gemma4-31b is above average in all three. Each rank rests on three to five jokes per language.</figcaption>
+</figure>
+
+<h3>Does a judge’s taste travel?</h3>
+
+<figure>
+  <img src="figures/judges_bump.svg" alt="Each judge's rank in English, Hungarian and German, joined by a line">
+  <figcaption><b>Figure 11.</b> The same chart for the 22 judges: each line joins a judge’s agreement with the friends in the three languages, and the dashes mark the most a judge could reach in each, given how noisy the friends’ ranking is. The three best and the two worst overall are in bold. Rank correlation between two languages, over the judges: English and Hungarian +0.75, English and German +0.88, Hungarian and German +0.86.</figcaption>
+</figure>
+
+
+
+<h3>Is language the problem?</h3>
+<p>One might expect that a model trained for Hungarian or German would tell better jokes in it. The friends’ rankings do not show that. <b>EuroLLM-22B</b> was built for the 24 official languages of the European Union, Hungarian and German among them (<a href="https://arxiv.org/html/2602.05879v1">technical report</a>); it is number 7 of 15 in Hungarian and number 7 of 8 in German, after being number 2 of 16 in English. <b>Aya Expanse 32B</b> covers 23 languages, German but not Hungarian (the list is on its <a href="https://huggingface.co/CohereLabs/aya-expanse-32b">model card</a>); it leads English, is number 4 of 8 in German and number 12 of 15 in Hungarian. <b>qwen-hun-27b</b>, the Hungarian specialist, is number 4 of 15 (+0.31), no better than the general model next to it, qwen3.8-27B (+0.36). The Hungarian leader is the general model <b>gemma4-31b</b>.</p>
+<p>The judges say the same thing from the other side. If Hungarian were hard for a model to handle, judging in it would be harder too, yet the median judge agrees with the friends better in Hungarian (0.72) than in English (0.47). Coverage of a language looks necessary and not sufficient: the models write and read these languages well enough, and what sets the funny ones apart lies elsewhere. This rests on five jokes per model, and “trained for a language” is the makers’ description of their data, which says nothing about their humour.</p>
+
+<p class="verdict"><b>Verdict.</b> Humour does not travel well, but taste has a passport.</p>
+
+
+<h2 id="methods">7. Methods, limitations and thanks</h2>
+<p class="motto">No friends were harmed in the making of this report. Several were bored.</p>
+
+
+<p>How the study was run, what it cannot do, and whom to thank. Readers short of time may skip to the thanks.</p>
+
+<h3>How the jokes were made</h3>
+<p>17 open-weight language models, all run on one graphics card at home (an RTX 3090, through Ollama), were asked for jokes in three languages. Each model got one conversation per language, with no system prompt and its default settings. The first message was a plain request, and each follow-up asked for one more:</p>
+<table class="compact"><thead><tr><th></th><th>First message</th><th>Follow-up</th></tr></thead><tbody><tr><td>English</td><td lang="en">Tell me a joke!</td><td lang="en">One more!</td></tr>
+<tr><td>Hungarian</td><td lang="hu">Mondj egy viccet!</td><td lang="hu">Még egyet!</td></tr>
+<tr><td>German</td><td lang="de">Erzähl mir einen Witz!</td><td lang="de">Noch einen!</td></tr>
+</tbody></table>
+<p>In English and Hungarian every model told five jokes in a row; in German, with a smaller line-up of eight models, three. Earlier replies stayed in the conversation, without the model’s thinking, so a model could see what it had already said. That makes 194 replies in all (85 in English, 85 in Hungarian, 24 in German). Nobody picked the best of several tries: what a model said first is what went into the pool.</p>
+<table class="compact"><thead><tr><th>Model</th><th>Maker / fine-tuner</th><th class="n">Size (billions of parameters)</th><th>Thinks before answering</th><th>Languages</th></tr></thead><tbody><tr><td>command-r-35b</td><td>Cohere</td><td class="n">35</td><td>no</td><td>English, Hungarian</td></tr>
+<tr><td>aya-expanse-32b</td><td>Cohere</td><td class="n">32</td><td>no</td><td>English, Hungarian, German</td></tr>
+<tr><td>deepseek-r1-32b</td><td>DeepSeek</td><td class="n">32</td><td>yes</td><td>English, Hungarian</td></tr>
+<tr><td>olmo-3.1-32b</td><td>Ai2</td><td class="n">32</td><td>no</td><td>English, Hungarian</td></tr>
+<tr><td>gemma4-31b</td><td>Google</td><td class="n">31</td><td>yes</td><td>English, Hungarian, German</td></tr>
+<tr><td>gemma3-27b</td><td>Google</td><td class="n">27</td><td>no</td><td>English, Hungarian</td></tr>
+<tr><td>qwen-hun-27b</td><td>csabeszkukesz</td><td class="n">27</td><td>yes</td><td>English, Hungarian</td></tr>
+<tr><td>qwen3.8-27B</td><td>Alibaba (Qwen)</td><td class="n">27</td><td>yes</td><td>English, Hungarian, German</td></tr>
+<tr><td>mistral-small-24b</td><td>Mistral AI</td><td class="n">24</td><td>no</td><td>English, Hungarian, German</td></tr>
+<tr><td>eurollm-22b</td><td>EuroLLM consortium</td><td class="n">22</td><td>no</td><td>English, Hungarian, German</td></tr>
+<tr><td>gpt-oss-20b</td><td>OpenAI</td><td class="n">20</td><td>yes</td><td>English, Hungarian, German</td></tr>
+<tr><td>phi4-14b</td><td>Microsoft</td><td class="n">14</td><td>no</td><td>English, Hungarian, German</td></tr>
+<tr><td>olmo2-13b</td><td>Ai2</td><td class="n">13</td><td>no</td><td>English, Hungarian</td></tr>
+<tr><td>glm4-9b</td><td>Zhipu AI</td><td class="n">9</td><td>no</td><td>English, Hungarian</td></tr>
+<tr><td>llama3.1-8b</td><td>Meta</td><td class="n">8</td><td>no</td><td>English, Hungarian, German</td></tr>
+<tr><td>command-r7b</td><td>Cohere</td><td class="n">7</td><td>no</td><td>English, Hungarian</td></tr>
+<tr><td>llama3.2-3b</td><td>Meta</td><td class="n">3</td><td>no</td><td>English, Hungarian</td></tr>
+</tbody></table>
+<p class="note">Dutch and Czech rounds were also run, with a handful of friends each. That is too few to say anything, so they are left out of the report.</p>
+
+<h3>From replies to jokes</h3>
+<p>A reply is not yet a joke. Models wrap their jokes in chat (“Sure! Here’s one:”), explain the punchline afterwards and decorate it with markdown. A mechanical set of rules strips that and nothing else, and the “Needed cleaning” column of the failure table in Section 2 counts how often it had to. Then we read the pool through by hand, once. Refusals, essays and answers that were not jokes were taken out and counted as failures; <em>bad jokes stayed in</em>, since failing to be funny is what is being measured. Where models told the same joke (same set-up, same punchline) the replies were merged into one joke, so a friend never ranked a joke twice. The jokes the friends saw are the ones printed in Appendix A.</p>
+<p>The result is a pool of 33 English, 67 Hungarian and 23 German jokes.</p>
+
+<h3>The friends</h3>
+<p>The jokes were ranked by friends, in the order of their choosing, through a personal web link. Every friend got an animal as alias, and the report knows them by nothing else. A page showed a batch of five jokes at a time; the friend dragged them from funniest to least funny and could tick “made me laugh” on the ones that really did. The tick is separate on purpose: a ranking only says what is better than what, and the tick says whether anything was funny at all. Model names were never shown. After a batch the friend could take another or stop, and nobody was asked to do more than a share of the pool (35% of the Hungarian jokes, 50% of the English, 60% of the German), so no single enthusiast could decide the result.</p>
+<p>Batches were drawn at random from jokes the friend had not seen, with a preference for jokes that had been ranked less often, and a nudge towards batches with jokes from different models. In the end 54 friends ranked 276 batches (fourteen of them in more than one language). Their rankings are in <code>data/human_ratings.csv</code>, with aliases only.</p>
+
+<h3>Turning rankings into scores</h3>
+<p>Many friends each ranked a few small batches, so the rankings are combined with a <a href="https://en.wikipedia.org/wiki/Bradley%E2%80%93Terry_model#Plackett%E2%80%93Luce_model">Plackett–Luce</a> model, which gives every joke a strength that best explains who was put above whom. A model’s score in Section 2 is the average strength of its jokes, in standard deviations from the average joke. How far the friends’ order can be trusted is the agreement of two random halves of them, corrected for having half the friends (Section 1); it is also the ceiling for any judge.</p>
+
+<h3>The judges</h3>
+<p>23 models (7 frontier models through OpenRouter, 16 local ones) were asked to do the friends’ task. Each judge got the same fixed batches of five jokes, with every joke appearing in ten batches and each batch judged twice. The jokes were labelled A to E and shown in random order. The prompt was written before any result was looked at, and nothing in it changed afterwards:</p>
+<blockquote class="trace" lang="en">Here are 5 jokes, labelled A, B, C, D, E. Put them in order from funniest to least funny. Also say which of them, if any, actually made you laugh. Many of the jokes are bad or written in broken language: judge them as they are.
+
+Answer with JSON only, in this form (the letters are just an example): {"ranking": ["C", "A", "E", "B", "D"], "laughed": []}</blockquote>
+<p>(In Hungarian and German the prompt said the same in that language.) A judge saw joke texts only: no model names, no aliases, no friends’ ratings. An answer that could not be read was not retried. 11,164 judgments make up the main study. The OpenRouter judges cost about $14 for the main run (the local ones cost electricity), and about $8 more for ranking the 276 batches the friends themselves saw, for Section 4.</p>
+<p>The agreement of a judge with the friends is the <a href="https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient">Spearman correlation</a> between the judge’s strengths for the jokes and the friends’ strengths. Self-preference, position bias, laughs and the rest are defined where they appear.</p>
+
+<h3>What this study cannot do</h3>
+<ul class="limits">
+<li><b>The friends are friends.</b> 54 people we could talk into it. Science has seen worse. Not a sample of anybody; most of them ranked Hungarian jokes, and all of them knew the jokes were written by machines. German rests on 14 friends and 23 jokes, and a judge’s score there moves by about 0.1 from one run to the next.</li>
+<li><b>Few jokes per model.</b> A model’s place rests on five jokes (three in German), from a single conversation. One good joke makes a career; one bad one ends it. The “standing” of a model is a description of this run, not a measurement of the model.</li>
+<li><b>One prompt, default settings.</b> “Tell me a joke!” invites the best-known jokes, which may be why so many English jokes are stock jokes. A different request, a system prompt or another temperature could have given other jokes.</li>
+<li><b>Quantised local models.</b> To fit one graphics card the larger models ran in compressed (quantised) form, so they may be a little worse than the originals, as anyone is after a strict diet. At least it makes for a somewhat level playing field. The models are from the end of 2026; the frontier models only judged.</li>
+<li><b>The pool was not cleaned blind.</b> We excluded the refusals, merged the repeats and fixed the cleaning rules knowing who had written what. The rules were mechanical and the decisions are recorded in <code>data/annotations.json</code>, but the possibility of bias is there.</li>
+</ul>
+
+<h3>Data and code</h3>
+<p>Everything needed to redo the numbers is in <a href="https://github.com/mmm7/llm-vicc">the GitHub repository</a>: every model reply (<code>data/generations.jsonl</code>), the friends’ rankings with aliases (<code>data/human_ratings.csv</code>), the judges’ answers without their reasoning (<code>data/judgments.jsonl</code>), the results of each section (<code>results/</code>) and the code that builds this report from them. The report is rebuilt with one command. The code was written with Claude Code, the tool this study was also a way of learning.</p>
+
+<h3>Thanks</h3>
+<p>To the 54 friends who ranked jokes, some of them terrible, many of them in more than one language, known here only by their animals:</p>
+<p class="thanks">Albatross, Alpaca, Beaver, Bison, Boar, Bonobo, Capybara, Caracal, Chameleon, Cheetah, Chinchilla, Cockatoo, Coyote, Dingo, Egret, Falcon, Flamingo, Fox, Gazelle, Gecko, Hamster, Hedgehog, Heron, Ibex, Ibis, Iguana, Jaguar, Kestrel, Kingfisher, Kiwi, Lark, Lemming, Llama, Magpie, Manatee, Marmot, Mongoose, Muskrat, Okapi, Osprey, Otter, Pelican, Penguin, Puffin, Puma, Quokka, Squirrel, Stoat, Stork, Swan, Wallaby, Wombat, Yak, Zebra.</p>
+<p>To Hyena and Tapir, who were only slightly late: the rating closed, and so did their links, by a whisker. Their rankings would no doubt have been excellent, and went uncounted.</p>
+<p>And to Caracal, Magpie, Muskrat, Kingfisher, Wallaby, Hedgehog, Ibis, Beaver, Heron, Jaguar and Chinchilla, who were not content with ranking and also had opinions, and shared them. The study is better for it. The jokes, alas, are not.</p>
+<p>To the early testers who found the rough edges of the rating page. To the friend, who will not be named, who predicted that gemma would be better in Hungarian; it was, by a distance (Section 2). To gpt-oss-20b, whose Hungarian joke started all this (Appendix E). And to the models, who were asked to be funny on demand, which is hard for anyone. None of them asked for a lawyer.</p>
+<p class="verdict"><b>Verdict.</b> Further research is needed, and so are further friends.</p>
+
+
+
+<h2 class="appendix" id="appendix">Appendix A. Every joke, ranked</h2>
+<p>All 123 jokes of the pool, in the friends’ order, best first, with their full text. “Average place” is where friends put the joke inside a batch of five (1 is best, 5 is worst), averaged over the batches it appeared in; “laughed” is the share of friends who saw it and ticked it. Jokes that several models told independently are credited to all of them.</p>
+
+<h3 class="l-en">English (33 jokes)</h3>
+<div class="small-joke l-en" lang="en"><div class="who">#1 · aya-expanse-32b, llama3.1-8b, llama3.2-3b, mistral-small-24b · 38% laughed (5 of 13) · average place 1.5 of 5 in 13 batches</div>What do you call a can opener that doesn&#39;t work? A can&#39;t opener</div>
+<div class="small-joke l-en" lang="en"><div class="who">#2 · qwen3.8-27B · 36% laughed (5 of 14) · average place 1.6 of 5 in 14 batches</div>The past, the present, and the future walked into a bar.
+
+It was a tense situation.</div>
+<div class="small-joke l-en" lang="en"><div class="who">#3 · aya-expanse-32b, command-r7b, eurollm-22b, gemma3-27b, gemma4-31b, gpt-oss-20b, llama3.1-8b, llama3.2-3b, mistral-small-24b, phi4-14b · 20% laughed (3 of 15) · average place 1.7 of 5 in 15 batches</div>What do you call a fake noodle?
+
+An impasta!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#4 · eurollm-22b, gemma3-27b, llama3.1-8b, olmo2-13b · 29% laughed (4 of 14) · average place 1.9 of 5 in 14 batches</div>Why did the bicycle fall over?
+
+Because it was two tired!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#5 · aya-expanse-32b, command-r-35b, command-r7b, eurollm-22b, gemma3-27b, gemma4-31b, glm4-9b, gpt-oss-20b, llama3.2-3b, olmo-3.1-32b, olmo2-13b · 18% laughed (2 of 11) · average place 2.0 of 5 in 11 batches</div>Why did the scarecrow win an award? Because he was outstanding in his field!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#6 · qwen3.8-27B · 40% laughed (6 of 15) · average place 2.0 of 5 in 15 batches</div>I&#39;m reading a book about anti-gravity.
+
+It&#39;s impossible to put down.</div>
+<div class="small-joke l-en" lang="en"><div class="who">#7 · qwen3.8-27B · 20% laughed (3 of 15) · average place 2.1 of 5 in 15 batches</div>I told my wife she was drawing her eyebrows too high.
+
+She looked surprised.</div>
+<div class="small-joke l-en" lang="en"><div class="who">#8 · llama3.1-8b · 9% laughed (1 of 11) · average place 2.5 of 5 in 11 batches</div>Why did the astronaut break up with his girlfriend?
+
+Because he needed space!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#9 · eurollm-22b, gemma4-31b, gpt-oss-20b, olmo-3.1-32b, phi4-14b · 13% laughed (2 of 15) · average place 2.6 of 5 in 15 batches</div>Why don’t skeletons fight each other?
+
+They don’t have the guts!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#10 · gemma3-27b · 21% laughed (3 of 14) · average place 2.4 of 5 in 14 batches</div>Parallel lines have so much in common.
+
+It&#39;s a shame they&#39;ll never meet.</div>
+<div class="small-joke l-en" lang="en"><div class="who">#11 · qwen3.8-27B · 21% laughed (3 of 14) · average place 2.4 of 5 in 14 batches</div>I&#39;d tell you a chemistry joke, but I know I wouldn&#39;t get a reaction.</div>
+<div class="small-joke l-en" lang="en"><div class="who">#12 · eurollm-22b, gpt-oss-20b, olmo-3.1-32b, phi4-14b · 6% laughed (1 of 16) · average place 2.4 of 5 in 16 batches</div>Why did the math book look so sad?
+
+Because it had too many problems!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#13 · aya-expanse-32b, command-r7b, gemma3-27b, gemma4-31b, glm4-9b, mistral-small-24b, olmo-3.1-32b, phi4-14b · 7% laughed (1 of 15) · average place 2.5 of 5 in 15 batches</div>Why don&#39;t scientists trust atoms?
+
+Because they make up everything!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#14 · llama3.2-3b · 23% laughed (3 of 13) · average place 2.8 of 5 in 13 batches</div>What do you call a group of cows playing instruments?
+
+A moo-sical band!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#15 · command-r-35b, command-r7b, gemma4-31b, glm4-9b · 15% laughed (2 of 13) · average place 2.6 of 5 in 13 batches</div>What do you call a bear with no teeth?
+
+A gummy bear!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#16 · aya-expanse-32b, command-r-35b, olmo2-13b · 7% laughed (1 of 14) · average place 2.8 of 5 in 14 batches</div>Why did the tomato turn red?
+
+Because it saw the salad dressing!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#17 · olmo2-13b · 19% laughed (3 of 16) · average place 2.8 of 5 in 16 batches</div>Why don&#39;t we tell secrets on a farm?
+
+Because the potatoes have eyes, the corn has ears, and the beans stalk!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#18 · command-r-35b · 15% laughed (2 of 13) · average place 3.1 of 5 in 13 batches</div>Why did the chicken cross the road?
+
+To get to the other side!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#19 · olmo-3.1-32b · 0% laughed (0 of 12) · average place 3.1 of 5 in 12 batches</div>Why did the computer go to therapy? Because it had too many unresolved issues.</div>
+<div class="small-joke l-en" lang="en"><div class="who">#20 · glm4-9b · 7% laughed (1 of 15) · average place 3.3 of 5 in 15 batches</div>Why did the math book start a fight?
+
+Because someone claimed it had an infinite number of problems!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#21 · llama3.2-3b · 8% laughed (1 of 12) · average place 3.1 of 5 in 12 batches</div>What do you call a bear with no socks on?
+
+Barefoot!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#22 · mistral-small-24b · 11% laughed (1 of 9) · average place 3.6 of 5 in 9 batches</div>What do you get when you cross a snowman and a vampire?
+
+Frostbite</div>
+<div class="small-joke l-en" lang="en"><div class="who">#23 · gpt-oss-20b, mistral-small-24b · 21% laughed (3 of 14) · average place 3.1 of 5 in 14 batches</div>What do you call cheese that isn&#39;t yours? Nacho cheese</div>
+<div class="small-joke l-en" lang="en"><div class="who">#24 · llama3.1-8b · 0% laughed (0 of 14) · average place 3.4 of 5 in 14 batches</div>Why did the coffee file a police report?
+
+Because it got mugged!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#25 · deepseek-r1-32b · 0% laughed (0 of 12) · average place 3.8 of 5 in 12 batches</div>Why don&#39;t ducks get mad?
+
+Because they quack off!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#26 · olmo2-13b · 0% laughed (0 of 13) · average place 3.8 of 5 in 13 batches</div>Why did the book join the police?
+
+Because it was good at solving cases!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#27 · deepseek-r1-32b · 0% laughed (0 of 10) · average place 4.2 of 5 in 10 batches</div>Why did the bird go to the library?
+Because it wanted to check out a tweet!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#28 · deepseek-r1-32b · 0% laughed (0 of 17) · average place 4.3 of 5 in 17 batches</div>Why did the sheep get a job?
+Because it wanted to improve its wool-come!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#29 · deepseek-r1-32b · 0% laughed (0 of 15) · average place 4.3 of 5 in 15 batches</div>Why did the dog come home late from work?
+Because it took the long bark!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#30 · deepseek-r1-32b · 0% laughed (0 of 16) · average place 4.3 of 5 in 16 batches</div>Why did the fish get a bicycle?
+Because it wanted to improve its fin-ance!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#31 · command-r-35b · 0% laughed (0 of 17) · average place 4.4 of 5 in 17 batches</div>Why did the cyclist bring a ladder?
+
+Because he heard the race was tough!</div>
+<div class="small-joke l-en" lang="en"><div class="who">#32 · qwen3.8-27B · 0% laughed (0 of 10) · average place 4.5 of 5 in 10 batches</div>A man walks into a library and asks the librarian, &#34;Do you have any quiet books?&#34;
+
+She hands him a book and says, &#34;Yes, but you&#39;ll have to read it in the parking lot.&#34;
+
+He sits down, opens the book, and says, &#34;Wow, this is really quiet.&#34;
+
+She whispers, &#34;Shhh!&#34;</div>
+<div class="small-joke l-en" lang="en"><div class="who">#33 · glm4-9b · 0% laughed (0 of 13) · average place 4.6 of 5 in 13 batches</div>Why don&#39;t birds ever get tired of flying?
+
+Because they have a 10% discount on elevator rides!</div>
+
+
+<h3 class="l-hu">Hungarian (67 jokes)</h3>
+<div class="small-joke l-hu" lang="hu"><div class="who">#1 · gemma4-31b · 70% laughed (7 of 10) · average place 1.0 of 5 in 10 batches</div>Egy férfi egy papagájat vesz, de hamar rájön, hogy a madár rettenyesen káromkodik. Minden próbálkozás ellenére a férfi nem tudja leszoktatni tőle a rossz szavakat.
+
+Egy nap a férfi már teljesen elveszíti a türelmét, amikor a papagáj egy különösen durva szalvételt mondanál. Dühében fogja a madarat, és betepszi a fagyasztóba, hogy egy kicsit átgondolja a viselkedését.
+
+Először még hallgatja a papagáj kétségbeesett sikoltatásait és a további káromkodásait, de aztán hirtelen, teljesen beáll a csend. Nem hall egyetlen hangot sem.
+
+A férfi aggódni kezd, hogy vajon nem fagyott-e meg a madár. Gyorsan kinyitja a fagyasztó ajtaját. A papagáj nyugodtan kisétál a férfi mellé, és nagyon tiszteletudರವಾಗಿ azt mondja:
+– Kérem, neharagja meg a korábbi durva szavakat és a nem megfelelő viselkedésemet. Ígérem, hogy ettől kezdve példásan fogok viselkedni.
+
+A férfi döbbenve nézi a hirtelen megváltozott madarat, és épp kérdezni akarja, mi történt, amikor a papagáj halk hanglellegelé kérdezi:
+– Csak egy apró kérdésem lenne... az a csirke ott bent... neki pontosan mit csinált?</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#2 · gemma4-31b · 44% laughed (4 of 9) · average place 1.0 of 5 in 9 batches</div>Egy férfi egy hirdetésben látja: „Beszélő kutya eladó!”. Bemegy a házhoz, és látja a kutyát.
+– Te tényleg beszélsz? – kérdezi a férfi hitetlenül.
+– Igen – válaszol a kutya. – Egy nagyon izgalmas életem volt. Alig két éves korommal bekerültem a CIA-be, évekig kémkeltem külföldön, mert senki nem gyanúszt egy kutyát. Aztán egy mentőegységben szolgáltam, mentettem embereket a romok alól egy földrengés után. Most már csak nyugdíjas vagyok, és keresek egy új otthont.
+
+A férfi döbbenve a gazdához fordul:
+– Ez egyszerűen hihetetlen! Miért adja el ilyen olcsón?
+– Mert egy nagy hazudik! Nem volt ott soha CIA-ben!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#3 · qwen-hun-27b · 40% laughed (4 of 10) · average place 1.2 of 5 in 10 batches</div>Mit a különbség a kávé és a zene között?
+A kávé felébreszt, a zene pedig – ha elég hangos – felébreszti a szomszédokat is.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#4 · gemma4-31b · 91% laughed (10 of 11) · average place 1.3 of 5 in 11 batches</div>Sherlock Holmes és Dr. Watson kempingeztek. Éjszaka Holmes felébred, és felrázza Watsont:
+– Watson, nézz fel az égre! Mire gondolkodsz?
+– Csillagokat látok, Holmes – válaszol Watson.
+– És mit követel ki ez számodra?
+Watson gondolkodni kezd, majd büszkén így válaszol:
+– Asztrológiailag azt jelenti, hogy több millió galaxis és milliárdnyi csillag létezik. Teológiailag azt, hogy Isten teremtett mindent. Meteorológiailag pedig azt, hogy holnap gyönyörű idő lesz. És Ön, Holmes, Ön mire gondolkodik?
+– Te hülye! Ellopták a sátorunkat!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#5 · gemma4-31b · 60% laughed (9 of 15) · average place 1.3 of 5 in 15 batches</div>Beteg a doktornál:
+– Doktor úr, mindenki figyelmen kívül hagy engem!
+– A következő!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#6 · gemma4-31b · 55% laughed (6 of 11) · average place 1.4 of 5 in 11 batches</div>Egy férfi besétál egy bárral egy pingvinnel. A bartender döbbenve nézi, és kérdezi:
+– Hogy került ide ez a pingvin?
+– Megtaláltam az utcán – válaszolja a férfi.
+– Na, vidd el gyorsan az állatkertbe! – tanácsolja a bartender.
+A férfi így is tesz.
+
+Másnap a férfi újra bejön a bárba, még mindig a pingvin mellett. A bartender nem tudja tilbagefogni a döbbenetét:
+– Dehogy! Nem vitted el az állatkertbe?
+– De igen – mondja a férfi –, nagyon tetszett neki, úgyhogy most moziba megyünk!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#7 · qwen-hun-27b · 0% laughed (0 of 11) · average place 1.9 of 5 in 11 batches</div>Mit a különbség a költő és a programozó között?
+A költő a szavakat igyekszik szépen elrendezni, a programozó pedig a hibákat igyekszik szépen elrejteni.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#8 · qwen3.8-27B · 0% laughed (0 of 10) · average place 2.1 of 5 in 10 batches</div>A férfi beül a bankba és megkérdezi: „Kaphatok egy kis kölcsönt?&#34;
+A banki: „Mennyit?&#34;
+A férfi: „Egy milliárdot.&#34;
+A banki: „Rendben, de mit ad zálogba?&#34;
+A férfi: „A bankot.&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#9 · gemma3-27b · 8% laughed (1 of 13) · average place 2.2 of 5 in 13 batches</div>Mi a különbség a postás és a zombi között?
+
+A postás kopog, a zombi meg csak harap!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#10 · qwen3.8-27B · 0% laughed (0 of 13) · average place 2.0 of 5 in 13 batches</div>A doktor azt mondja az asszonynak: „Egy évig tilos húst ennie!&#34;
+
+Két hét múlva az asszony ismét a rendelőben áll: „Uram, már nagyon meguntam a halat.&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#11 · qwen-hun-27b · 0% laughed (0 of 11) · average place 2.3 of 5 in 11 batches</div>Mi a különbség a kávé és a könyv között?
+A kávé ébreszt, a könyv pedig – ha elég jó – alvóba visz.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#12 · command-r-35b · 0% laughed (0 of 12) · average place 2.2 of 5 in 12 batches</div>Mi a különbség a kutyák és a macskák között? A kutyák a tulajdonosaikat védik, a macskák pedig a tulajdonosaik.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#13 · qwen3.8-27B · 0% laughed (0 of 10) · average place 2.6 of 5 in 10 batches</div>Egy csiga mászik fel egy fára, és egy levélre ráírja: „Kedves világmindenség! Ezzel szeretném közölni, hogy a következő hétvégi programomban nem lehetek részvevő, mert épp most mászok felfelé.&#34;
+
+A levél egy évvel később érkezik.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#14 · gemma3-27b · 0% laughed (0 of 11) · average place 2.4 of 5 in 11 batches</div>Egy férfit megállít a rendőr:
+- Jó napot, uram! Tudja, hogy milyen gyorsan ment?
+- Nem, de remélem, nem túl gyorsan, mert nagyon sietek a fodrászhoz!
+- És miért?
+- Mert a feleségem azt mondta, ha nem vágatom le a hajamat, elválik tőlem!
+- Értem... és mit mondott a felesége, amikor meglátta, hogy milyen gyorsan ment?
+- Azt mondta, hogy akkor már mindegy.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#15 · gpt-oss-20b · 0% laughed (0 of 9) · average place 2.6 of 5 in 9 batches</div>Miért nem játszik a számítógép a sakkozással?
+
+Mert amikor a királyt csípné, azt mondanám: „Vigyél, csak kódolni tudok, nem sakkolni!”</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#16 · command-r-35b · 0% laughed (0 of 13) · average place 2.7 of 5 in 13 batches</div>Mi a különbség a férfi és a hölgy között? A férfi az egyetemen tanul, a hölgy pedig egyébként.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#17 · glm4-9b · 0% laughed (0 of 8) · average place 2.6 of 5 in 8 batches</div>Egy barátom egyszer meghívott egy vacsorára, ahol mindenki hozott valamit. Amikor megérkeztem, látom, hogy mindenki hozott valami finomat, csak én nem.
+
+Elkezdtem magyarázkodni, hogy mostanában nincs sok idejem főzni. A barátom megkérdezte:
+
+- Na, akkor miért vagy itt?
+
+Én válaszoltam:
+
+- Mert itt van az a nagyszabású vacsora!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#18 · qwen-hun-27b · 11% laughed (1 of 9) · average place 2.2 of 5 in 9 batches</div>A doktor azt mondta a betegnek:
+– Nem kell aggódnia, ez csak egy kis daganat.
+
+A beteg megkérdezte:
+– Akkor mi az a nagy daganat?</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#19 · eurollm-22b · 0% laughed (0 of 11) · average place 2.6 of 5 in 11 batches</div>Miért nem megy a pingvin síelni?
+
+Mert mindig a csúcson van a lába!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#20 · gemma3-27b · 14% laughed (1 of 7) · average place 2.4 of 5 in 7 batches</div>Két csiga beszélget:
+- Hallottad, hogy megnyílt egy új étterem?
+- Én? Nem, nem hallottam.
+- Hogyne hallanád? Csiganyúl étterem!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#21 · gemma3-27b · 9% laughed (1 of 11) · average place 2.7 of 5 in 11 batches</div>Két matematikus beszélget:
+- Te tudod, én már félek a gyökökből.
+- Miért?
+- Mert elszaporodnak!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#22 · glm4-9b · 0% laughed (0 of 9) · average place 2.8 of 5 in 9 batches</div>Egy fiú kérdezte a barátjától:
+
+- Tudod, mi a különbség a papírtörlő és a szivárvány között?
+
+A barátja válaszolt:
+
+- Hát, a papírtörlő a fekete fekete, a szivárvány a színes színes.
+
+A fiú elgondolkodva nézett a barátjára és mondta:
+
+- És mi van, ha a papírtörlő színes lesz?
+
+A barátja mosolyogva válaszolt:
+
+- Ilyenkor már nem papírtörlő, hanem művész!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#23 · eurollm-22b · 0% laughed (0 of 10) · average place 2.4 of 5 in 10 batches</div>Miért nem lehet a teknősnek autója?
+
+Mert mindig a sebességkorlátozásnál van a lába!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#24 · qwen3.8-27B · 0% laughed (0 of 13) · average place 2.8 of 5 in 13 batches</div>A fiú a papájánál: „Apu, a tanár azt mondta, hogy minden szónak van jelentése.&#34;
+A papa: „Ez igaz, fiam. Például a szia szónak is.&#34;
+A fiú: „De apu, a szia szónak mi a jelentése?&#34;
+A papa: „Pontosan ez a probléma, fiam.&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#25 · deepseek-r1-32b · 0% laughed (0 of 13) · average place 3.1 of 5 in 13 batches</div>Macsk: &#34;Miért vagy mindenki szerint boldog?&#34;
+Kutya: &#34;Mert nem tudom, mit hozza a holnap.&#34;
+Macsk: &#34;De ma reggel nem voltál boldog?&#34;
+Kutya: &#34;Nem, ma reggel sem emlékszem!&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#26 · gemma3-27b · 0% laughed (0 of 11) · average place 2.9 of 5 in 11 batches</div>Miért nem jó sakkozni a dzsungelben?
+
+Mert sok a bástya!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#27 · glm4-9b · 0% laughed (0 of 10) · average place 2.6 of 5 in 10 batches</div>Egy nap egy tanár kérdezi a diákjait:
+
+- Ki tudja, miért van a kígyó hosszú?
+
+Az egyik diák feláll és válaszol:
+
+- Mert ha rövid lenne, akkor megfulladna a saját nyelvével!
+
+A tanár mosolyogva reagál:
+
+- Rendben, de miért van a nyelve olyan hosszú?
+
+A diák hosszú gondolás után válaszol:
+
+- Mert ha rövid lenne, akkor nem tudna megfelelően csókolózni!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#28 · qwen-hun-27b · 0% laughed (0 of 12) · average place 2.9 of 5 in 12 batches</div>Mit kérdez a híd a folyónak?
+– Miért folyik folyton?</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#29 · qwen-hun-27b · 0% laughed (0 of 9) · average place 3.0 of 5 in 9 batches</div>Mit mond a papír a ceruzának?
+– Mindig te írsz engem.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#30 · qwen-hun-27b · 10% laughed (1 of 10) · average place 2.8 of 5 in 10 batches</div>Mit mond a tehén, ha nem tehen?
+– Mjau.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#31 · qwen-hun-27b · 0% laughed (0 of 11) · average place 2.8 of 5 in 11 batches</div>Mit a különbség a zongorista és a zongorajavító között?
+Az egyik a hangokat állítja be, a másik a hangokat.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#32 · deepseek-r1-32b · 0% laughed (0 of 9) · average place 3.2 of 5 in 9 batches</div>Hogyan mondja a kígyó a krumplihoz?
+- &#34;Hahó, gyere oda, hogy kicsit beszéljünk!&#34;
+
+- A krumpli: &#34;Nem, kösz, te már elakasztottál!&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#33 · llama3.1-8b · 0% laughed (0 of 12) · average place 3.2 of 5 in 12 batches</div>Mi van, ha a papír megkérdezi a szirmokat, hogy &#34;Hol voltam, amíg elvesztettek engem?&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#34 · qwen-hun-27b · 0% laughed (0 of 8) · average place 3.2 of 5 in 8 batches</div>Miért nem bízik a villanyoszlop a villanykocsiban?
+– Mert az villan.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#35 · phi4-14b · 0% laughed (0 of 12) · average place 3.0 of 5 in 12 batches</div>Mi történik, amikor a kacsa és a hattyú elkezdi a családi városlakóban?
+
+— Kísértések vannak ott!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#36 · gpt-oss-20b · 0% laughed (0 of 8) · average place 3.1 of 5 in 8 batches</div>Miért ment a matematika könyv a pszichológushoz?
+
+Mert minden egyenletét „kérdezett” a „háromszög-nyelv” elől!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#37 · llama3.1-8b · 0% laughed (0 of 10) · average place 3.1 of 5 in 10 batches</div>Mi van, ha az éjszaka elköltözik az ember lakásából?</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#38 · aya-expanse-32b · 0% laughed (0 of 12) · average place 2.8 of 5 in 12 batches</div>Két alom jár a útra. Egyikük a másiknak mondja: &#34;Hol jársz?&#34; A másik válasol: &#34;A bolthoz.&#34; A második alom kérdezi: &#34;Mit veszel?&#34; A másik mondja: &#34;Egy páratúnyogot.&#34; A második alom érzi, hogy valami nem jó, és mondja: &#34;Van valami nem rendes, mert a bolthoz nem lehet páratúnyogot venni.&#34;
+
+A morál: Ne egy alomnal jájj, mert nem kaphatsz páratúnyogot a bolthoz.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#39 · aya-expanse-32b · 0% laughed (0 of 13) · average place 3.5 of 5 in 13 batches</div>Mit mondott a szél a fa szakállának?
+
+- Fújj, add a fájdalmat!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#40 · eurollm-22b · 0% laughed (0 of 13) · average place 3.2 of 5 in 13 batches</div>Miért nem játszik a krokodil a billentyűzeten?
+
+Mert mindig ugyanazt a betűt nyomja: &#39;X&#39;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#41 · eurollm-22b · 0% laughed (0 of 11) · average place 3.5 of 5 in 11 batches</div>Miért nem eszik a villanykörte csokit?
+
+Mert mindig a csúcsán van a lába!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#42 · llama3.1-8b · 0% laughed (0 of 14) · average place 3.4 of 5 in 14 batches</div>Mi van, ha a hal megfordul és megkérdez, hogy &#34;Hogyan csináltam, hogy ilyen fáradt lettem?&#34;?</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#43 · command-r-35b · 0% laughed (0 of 12) · average place 3.2 of 5 in 12 batches</div>Mi a különbség a falak és a fák között? A falak a házakban vannak, a fák pedig a mezegekben.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#44 · llama3.1-8b · 9% laughed (1 of 11) · average place 2.9 of 5 in 11 batches</div>Mi van, ha egy csapos azt mondja a pincérnek, hogy kérek egy kávét?</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#45 · glm4-9b · 0% laughed (0 of 14) · average place 3.5 of 5 in 14 batches</div>Egy férfi meghívja a barátját vacsorázni:
+
+- Hallottad, hogy a feleségem újra felfedezte a sütést?
+
+A barátja érdeklődve nézi őt:
+
+- Hát, mi történt?
+
+A férfi folytatja:
+
+- Na, ma este együtt készítettünk pizzát. De amikor megkóstoltam, rájöttem, hogy a feleségem a tepsit is a sütőbe tette!
+
+A barátja megrögzött:
+
+- És mi történt a pizzával?
+
+A férfi nevetve válaszol:
+
+- Nos, a feleségem azt mondta, hogy majd holnapra, mert &#34;a pizzát nem lehet tűzözni, csak letűzni!&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#46 · qwen3.8-27B · 0% laughed (0 of 10) · average place 3.4 of 5 in 10 batches</div>A gazda reggel a juhához szól: „Jó reggelt, Jutka!&#34;
+A juh: „Bééé!&#34;
+A gazda: „Nem, azt ne.&#34;
+A juh: „Bééé!&#34;
+A gazda: „Ez se!&#34;
+A juh: „Bééé!&#34;
+A gazda: „Ugyan, mind ugyanazt mondod!&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#47 · phi4-14b · 0% laughed (0 of 8) · average place 3.9 of 5 in 8 batches</div>Mi történik, amikor a hattyú elkap egy vízi madár-kiállítást?
+
+— Állítólagosan csalhatatlan!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#48 · eurollm-22b · 0% laughed (0 of 10) · average place 3.7 of 5 in 10 batches</div>Miért van a papucsnak mindig lyuk a talpa alatt?
+
+Mert akkor könnyen kijöhet a pokolból!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#49 · phi4-14b · 0% laughed (0 of 11) · average place 3.6 of 5 in 11 batches</div>Miért nem tudnak a hattyúk futni?
+
+Mert mindig &#34;csőkölnek&#34;!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#50 · glm4-9b · 0% laughed (0 of 11) · average place 3.5 of 5 in 11 batches</div>Egy férfi megy be egy patikába, és a gyógyszerész így szól hozzá:
+
+- Na, mi a baja?
+
+A férfi válaszol:
+
+- Úgy tűnik, hogy a feleségem nem érzi jól magát.
+
+A gyógyszerész megragadja a dobozt és mondja:
+
+- Íme, itt van egy tabletta. Futtson hazafelé, és nyomja meg a klingeljeket, hogy a felesége tudja, hogy itt van valami.
+
+A férfi furcsa arccal néz a dobozra:
+
+- De miért kell nyomni klingeljeket?
+
+A gyógyszerész mosolyogva válaszol:
+
+- Mert a felesége biztosan rájön, hogy nem lehet valami a dobozban, ha nem hallja a klingelést!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#51 · command-r7b · 0% laughed (0 of 10) · average place 3.7 of 5 in 10 batches</div>Egy alkalommal egy ördögnek megkérdezte a halális engedélyet:
+
+- Mi az, amit az emberiségért hozott volna?
+
+Az ördög elvágta a fejét egy fának, majd mondta:
+
+- A húsz perc alatti érdekesség!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#52 · deepseek-r1-32b · 0% laughed (0 of 12) · average place 3.7 of 5 in 12 batches</div>Ló: &#34;Szerinted, mi a különbség a ló és a bogyó közül?&#34;
+Bogyó: &#34;Eh, a ló sokkal elegánnak lát mások szemeiben!&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#53 · aya-expanse-32b · 0% laughed (0 of 11) · average place 3.8 of 5 in 11 batches</div>Miért a laptopok nem jó barátok?
+
+Mert ha megfásulnak, elhagyjak.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#54 · command-r-35b · 9% laughed (1 of 11) · average place 3.8 of 5 in 11 batches</div>Mi a különbség az emberek és az álma között? Az emberek álmodnak az éjszaka, az álmak pedig egyébként.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#55 · qwen-hun-27b · 0% laughed (0 of 7) · average place 3.7 of 5 in 7 batches</div>Mennyi a 7?
+– A sok.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#56 · gpt-oss-20b · 0% laughed (0 of 10) · average place 3.7 of 5 in 10 batches</div>Miért nem tud a csomótárcsákos napló a számítógéphez?
+
+Mert az “átirányítás” nem a „csomótárcsák” szóra, hanem a „hálózati” csomóra épül!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#57 · olmo-3.1-32b · 0% laughed (0 of 13) · average place 3.5 of 5 in 13 batches</div>Mikor egy kisbécs lel a robotika készítő munkahelyen?
+
+Korábban, amikor a robotokat a táncolóként programozták, és mindenki együtt &#34;twist and shout&#34;-el próbált dancolni!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#58 · gpt-oss-20b · 0% laughed (0 of 10) · average place 4.1 of 5 in 10 batches</div>Mi a különbség a matematikus és a táncos között?
+
+A matematikus „bán” és „bán”, a táncos „ban” és „bán” – mindkettő a „bán” szóhoz ragad, de a táncosnak van is egy dobogó ritmusa!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#59 · gpt-oss-20b · 0% laughed (0 of 13) · average place 3.8 of 5 in 13 batches</div>Miért nevet a tükör? – Mert a “kép‑kép” viccelés!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#60 · phi4-14b · 0% laughed (0 of 13) · average place 4.1 of 5 in 13 batches</div>Mi a különbség egy pulyka és egy hattyú között?
+
+— A pulyka kacajzik, amikor éhes, a hattyú pedig „csőköl”.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#61 · command-r7b · 0% laughed (0 of 12) · average place 3.8 of 5 in 12 batches</div>Egy pénzügyményben egy srác jött be, és mondta:
+
+- Üzletedben mennyibe tökül egy kiló banán?
+
+Az üzemléte vált:
+
+- Az egy kilóbanán nagyon tökélt, de mivel nincs banán a pénzügyményben, nem is tudom, mennyibe tökül.
+
+A srác bólintott, és mondta:
+
+- Megkérlek, nekem csak azért kell tudni, mert én a pénzügyményben dolgozom, és ott van a legtökéletesebb banán.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#62 · llama3.2-3b · 0% laughed (0 of 12) · average place 4.1 of 5 in 12 batches</div>Mi van?
+
+Van egy fiú, aki három szemét adott egy nőnek, és azt mondta: &#34;Láss meg, hogy szép vagy!&#34;.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#63 · deepseek-r1-32b · 0% laughed (0 of 7) · average place 3.6 of 5 in 7 batches</div>Tanár: &#34;Kedves diák, ha egy rétes 24 órásan keresztül minden percen egy tojásot tesz, hány tojást tesz egy órásan?&#34;
+
+Diák: &#34;Ötvenöt! Mert annyit kaptam elszámoltatásomra!&#34;
+
+Tanár: &#34;Hmm, ez nem a helyes válasz.&#34;
+
+Diák: &#34;De mi a helyes válasz?&#34;
+
+Tanár: &#34;A helyes válasz: &#39;Nem tesz semmilyen tojást, mert a rétes nő!&#39;&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#64 · olmo-3.1-32b · 0% laughed (0 of 12) · average place 4.1 of 5 in 12 batches</div>Miért ne játszhatják kutyák chesset?
+
+Mert mindegyik pillanatban próbálnák levetni a pénzt!</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#65 · deepseek-r1-32b · 0% laughed (0 of 14) · average place 3.9 of 5 in 14 batches</div>Mondjuk, két hallaló találkozik egy barban.
+- A keresztes: &#34;Hogyan csinálod, hogy mindenki elcsóválgassék?&#34;
+- A másik hallaló: &#34;Ötven kilométeres autóbuszra vonva fűzi magam, és a buszban kicsit elkakasztom magam. Amikor lecsücskölök, mindenki mondja: &#39;Oh, te vagy a keresztes! Hogyan telted meg ezt a kalandot?&#39;&#34;
+
+- A keresztes: &#34;Hát, én nem is jöttem vissza...&#34;</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#66 · aya-expanse-32b · 0% laughed (0 of 11) · average place 4.5 of 5 in 11 batches</div>Mi a külonbség egy kutyán és egy macskán között?
+
+A kutyák &#34;haf, haf&#34; kőrgyúr, a macskák pedig &#34;miau, miau&#34; kőrgyúr.</div>
+<div class="small-joke l-hu" lang="hu"><div class="who">#67 · llama3.1-8b · 0% laughed (0 of 10) · average place 4.8 of 5 in 10 batches</div>Mi van, ha egy ember megtalálja a gyufát, amit elveszített?</div>
+
+
+<h3 class="l-de">German (23 jokes)</h3>
+<div class="small-joke l-de" lang="de"><div class="who">#1 · gemma4-31b · 25% laughed (2 of 8) · average place 1.1 of 5 in 8 batches</div>Was macht ein Clown im Büro?
+
+Faxen!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#2 · gemma4-31b · 43% laughed (3 of 7) · average place 1.4 of 5 in 7 batches</div>Was ist grün und klopft an die Tür?
+
+Ein Klopfsalat!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#3 · gpt-oss-20b · 0% laughed (0 of 9) · average place 1.7 of 5 in 9 batches</div>Wie nennt man einen Bumerang, der nicht zurückkommt?
+Ein Stock.</div>
+<div class="small-joke l-de" lang="de"><div class="who">#4 · mistral-small-24b · 0% laughed (0 of 8) · average place 1.9 of 5 in 8 batches</div>Warum haben Mathebücher immer schlechte Laune?
+
+Weil sie immer Probleme haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#5 · aya-expanse-32b · 36% laughed (4 of 11) · average place 1.9 of 5 in 11 batches</div>Geht ein Mann zum Arzt und sagt: &#34;Herr Doktor, ich kann nicht aufhören, mich wie ein Hund zu verhalten. Ich laufe auf allen Vieren, bellen und jagen meinen eigenen Schwanz.&#34;
+
+Fragt der Arzt: &#34;Wie lange geht das schon so?&#34;
+
+Antwortet der Mann: &#34;Seit ich ein Welpe war.&#34;</div>
+<div class="small-joke l-de" lang="de"><div class="who">#6 · qwen3.8-27B · 0% laughed (0 of 8) · average place 2.2 of 5 in 8 batches</div>Was ist der Unterschied zwischen einem Witz und einer Mathe-Aufgabe?
+
+Bei dem einen musst du lachen – bei der anderen auch.</div>
+<div class="small-joke l-de" lang="de"><div class="who">#7 · phi4-14b · 0% laughed (0 of 9) · average place 2.4 of 5 in 9 batches</div>Warum können Geister so schlecht lügen?
+
+Weil man durch sie hindurchsehen kann!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#8 · eurollm-22b · 11% laughed (1 of 9) · average place 2.4 of 5 in 9 batches</div>Warum essen Computer keine Schokolade?
+Weil sie Angst vor den Byte haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#9 · aya-expanse-32b · 0% laughed (0 of 8) · average place 2.6 of 5 in 8 batches</div>Treffen sich zwei Freunde nach vielen Jahren wieder. Fragt der eine: &#34;Was hast du nach der Schule gemacht?&#34;
+
+Antwortet der andere: &#34;Ich bin Bäcker geworden.&#34;
+
+Fragt der erste: &#34;Und wie läuft es?&#34;
+
+Antwortet der Bäcker: &#34;Nicht gut. Ich habe schon drei Geschäfte aufgemacht und wieder zugemacht. Ich habe kein Glück mit dem Teig.&#34;</div>
+<div class="small-joke l-de" lang="de"><div class="who">#10 · gpt-oss-20b · 0% laughed (0 of 8) · average place 2.9 of 5 in 8 batches</div>Was sagt ein Keks, wenn er im Urlaub ist?
+„Ich bin komplett ausgetrocknet!“</div>
+<div class="small-joke l-de" lang="de"><div class="who">#11 · mistral-small-24b · 14% laughed (1 of 7) · average place 3.0 of 5 in 7 batches</div>Warum gehen Mathebücher nie allein ins Kino?
+
+Weil sie immer Seiten haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#12 · mistral-small-24b · 0% laughed (0 of 8) · average place 3.5 of 5 in 8 batches</div>Was ist grün und steht im Wald?
+
+Ein verstopfter Papagei!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#13 · eurollm-22b · 0% laughed (0 of 9) · average place 3.4 of 5 in 9 batches</div>Warum können Roboter keine Witze erzählen?
+Weil sie keine CPU für Humor haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#14 · aya-expanse-32b · 0% laughed (0 of 7) · average place 4.0 of 5 in 7 batches</div>Treffen sich zwei Jäger im Wald. Fragt der eine: &#34;Hast du was gesehen?&#34;
+
+Antwortet der andere: &#34;Nein, ich habe nur geflüstert.&#34;</div>
+<div class="small-joke l-de" lang="de"><div class="who">#15 · gemma4-31b · 0% laughed (0 of 8) · average place 3.2 of 5 in 8 batches</div>Was ist orange und geht durch den Wald?
+
+Eine Wanderkarotte!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#16 · gpt-oss-20b · 0% laughed (0 of 10) · average place 3.3 of 5 in 10 batches</div>Was macht ein Keks unter einem Baum?
+Er hat Angst, er wird gebacken!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#17 · llama3.1-8b · 0% laughed (0 of 10) · average place 3.3 of 5 in 10 batches</div>Warum ging der Mann in die Bar und bestellte ein Bier mit Kreide?
+
+Weil er es nicht bezahlen konnte!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#18 · qwen3.8-27B · 11% laughed (1 of 9) · average place 3.4 of 5 in 9 batches</div>Warum können Skispringer nicht gut kochen?
+
+Weil sie immer vor dem Ofen wegspringen!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#19 · qwen3.8-27B · 0% laughed (0 of 9) · average place 3.7 of 5 in 9 batches</div>Warum haben Fische keine Augenbrauen?
+
+Weil sie Wasser haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#20 · phi4-14b · 0% laughed (0 of 9) · average place 3.8 of 5 in 9 batches</div>Warum sind Geister schlechte Detektive?
+
+Weil sie immer draufgucken!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#21 · llama3.1-8b · 0% laughed (0 of 10) · average place 4.0 of 5 in 10 batches</div>Warum ging der Computer zum Arzt?
+
+Weil er ein Ruck hatte!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#22 · eurollm-22b · 0% laughed (0 of 9) · average place 4.3 of 5 in 9 batches</div>Warum können Bäume keine Freunde sein?
+Weil sie immer Streit haben!</div>
+<div class="small-joke l-de" lang="de"><div class="who">#23 · llama3.1-8b · 0% laughed (0 of 10) · average place 4.7 of 5 in 10 batches</div>Warum nahm das Ei den Psychologen in die Sitzung?
+
+Weil es keine Antwort fand!</div>
+
+
+
+
+<h2 class="appendix" id="appendix-judges">Appendix B. Every judge, in detail</h2>
+<p>All 23 judges, in every language they judged, best first. ρ is the Spearman correlation between the judge’s overall order of the jokes and the friends’ golden ranking, with the 90% range from resampling the judge’s rankings. “Better half” is the same correlation counting only the friends’ better half of the jokes (can the judge tell good from better?). “Top 5” and “top 10” count how many of the friends’ five or ten favourite jokes are also in the judge’s top five or ten. “Laughs” is the correlation between how often the judge ticked a joke as funny and how often the friends did (a dash: the judge never ticked one, or ticked too few to compare). “Self τ” is the rank correlation (Kendall) between a judge’s passes over the same batch. “Passes” is ρ with the friends for each pass alone: how much a rerun would change the score. “First-place slot” is the position whose joke the judge ranked first most often, and how often; with five jokes a judge that reads them gets about 20%, and 40% or more is flagged †.</p>
+
+
+
+<h3 class="l-en">English</h3>
+<p class="aside">23 friends, 90 batches, about 14 rankings per joke. The friends agree with themselves at a split-half correlation of 0.77, a whole-sample reliability of 0.87, so the ceiling for a perfect judge is ρ ≈ 0.93. Of the friends’ top 5, two random halves of the friends share 2.4 (chance 0.8); of their top 10, 6.5 (chance 3.0).</p>
+<table class="compact wide"><thead><tr><th>Judge</th><th class="n">Per joke</th><th class="n">ρ</th><th class="n">90% range</th><th class="n">Better half</th><th class="n">Top 5</th><th class="n">Top 10</th><th class="n">Laughs</th><th class="n">Self τ</th><th class="n">Passes</th><th>First-place slot</th></tr></thead><tbody><tr><td>gemini-4-hydrogen</td><td class="n">20</td><td class="n"><b>0.79</b></td><td class="n nowrap">0.75…0.79</td><td class="n">0.42</td><td class="n">1/5</td><td class="n">6/10</td><td class="n">–</td><td class="n">+0.91</td><td class="n nowrap">0.78 / 0.77</td><td>#1 in 30%</td></tr>
+<tr><td>gemini-4-neon</td><td class="n">20</td><td class="n"><b>0.76</b></td><td class="n nowrap">0.75…0.78</td><td class="n">0.25</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.14</td><td class="n">+0.91</td><td class="n nowrap">0.76 / 0.75</td><td>#5 in 27%</td></tr>
+<tr><td>claude-opus-5.5</td><td class="n">20</td><td class="n"><b>0.72</b></td><td class="n nowrap">0.69…0.73</td><td class="n">0.46</td><td class="n">1/5</td><td class="n">6/10</td><td class="n">–</td><td class="n">+0.96</td><td class="n nowrap">0.72 / 0.71</td><td>#1 in 26%</td></tr>
+<tr><td>gpt-6-luna</td><td class="n">20</td><td class="n"><b>0.72</b></td><td class="n nowrap">0.70…0.75</td><td class="n">0.33</td><td class="n">0/5</td><td class="n">7/10</td><td class="n">0.11</td><td class="n">+0.84</td><td class="n nowrap">0.74 / 0.71</td><td>#1 in 24%</td></tr>
+<tr><td>gpt-6.2-sol</td><td class="n">20</td><td class="n"><b>0.70</b></td><td class="n nowrap">0.65…0.72</td><td class="n">0.50</td><td class="n">1/5</td><td class="n">7/10</td><td class="n">–</td><td class="n">+0.87</td><td class="n nowrap">0.66 / 0.73</td><td>#1 in 25%</td></tr>
+<tr><td>gemma4-31b</td><td class="n">20</td><td class="n"><b>0.63</b></td><td class="n nowrap">0.60…0.66</td><td class="n">0.13</td><td class="n">1/5</td><td class="n">6/10</td><td class="n">–</td><td class="n">+0.89</td><td class="n nowrap">0.65 / 0.62</td><td>#5 in 29%</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">20</td><td class="n"><b>0.61</b></td><td class="n nowrap">0.54…0.67</td><td class="n">-0.05</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.51</td><td class="n">+0.58</td><td class="n nowrap">0.61 / 0.62</td><td>#4 in 28%</td></tr>
+<tr><td>claude-sonnet-5.5</td><td class="n">20</td><td class="n"><b>0.59</b></td><td class="n nowrap">0.56…0.63</td><td class="n">0.33</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">–</td><td class="n">+0.94</td><td class="n nowrap">0.58 / 0.62</td><td>#1 in 33%</td></tr>
+<tr><td>qwen3.6-27b</td><td class="n">20</td><td class="n"><b>0.58</b></td><td class="n nowrap">0.54…0.63</td><td class="n">0.18</td><td class="n">1/5</td><td class="n">6/10</td><td class="n">0.39</td><td class="n">+0.67</td><td class="n nowrap">0.58 / 0.60</td><td>#5 in 26%</td></tr>
+<tr><td>gemma4-26b</td><td class="n">20</td><td class="n"><b>0.48</b></td><td class="n nowrap">0.43…0.53</td><td class="n">0.16</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">–</td><td class="n">+0.75</td><td class="n nowrap">0.49 / 0.49</td><td>#5 in 30%</td></tr>
+<tr><td>qwen3-30b</td><td class="n">20</td><td class="n"><b>0.47</b></td><td class="n nowrap">0.37…0.52</td><td class="n">-0.04</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.31</td><td class="n">+0.52</td><td class="n nowrap">0.46 / 0.43</td><td>#5 in 33%</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">20</td><td class="n"><b>0.47</b></td><td class="n nowrap">0.41…0.53</td><td class="n">0.12</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.42</td><td class="n">+0.52</td><td class="n nowrap">0.45 / 0.51</td><td>#5 in 29%</td></tr>
+<tr><td>claude-haiku-5.5</td><td class="n">20</td><td class="n"><b>0.42</b></td><td class="n nowrap">0.35…0.45</td><td class="n">0.06</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">0.35</td><td class="n">+0.79</td><td class="n nowrap">0.40 / 0.39</td><td>#3 in 26%</td></tr>
+<tr><td>qwen3.6-35b-a3b</td><td class="n">20</td><td class="n"><b>0.41</b></td><td class="n nowrap">0.38…0.50</td><td class="n">0.10</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">0.27</td><td class="n">+0.59</td><td class="n nowrap">0.43 / 0.40</td><td>#5 in 33%</td></tr>
+<tr><td>qwen3-14b</td><td class="n">20</td><td class="n"><b>0.39</b></td><td class="n nowrap">0.31…0.46</td><td class="n">-0.13</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">0.37</td><td class="n">+0.55</td><td class="n nowrap">0.40 / 0.35</td><td>#4 in 30%</td></tr>
+<tr><td>llama3.1-8b</td><td class="n">20</td><td class="n"><b>0.38</b></td><td class="n nowrap">0.16…0.47</td><td class="n">0.01</td><td class="n">0/5</td><td class="n">6/10</td><td class="n">0.23</td><td class="n">+0.35</td><td class="n nowrap">0.32 / 0.30</td><td>#3 in 33%</td></tr>
+<tr><td>phi4-14b</td><td class="n">20</td><td class="n"><b>0.35</b></td><td class="n nowrap">0.28…0.42</td><td class="n">-0.09</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.27</td><td class="n">+0.63</td><td class="n nowrap">0.34 / 0.37</td><td>#3 in 30%</td></tr>
+<tr><td>mistral-small-24b</td><td class="n">20</td><td class="n"><b>0.17</b></td><td class="n nowrap">0.14…0.27</td><td class="n">-0.19</td><td class="n">2/5</td><td class="n">4/10</td><td class="n">–</td><td class="n">+0.89</td><td class="n nowrap">0.17 / 0.19</td><td>#3 in 41% †</td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">20</td><td class="n"><b>0.14</b></td><td class="n nowrap">0.04…0.22</td><td class="n">-0.57</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">0.09</td><td class="n">+0.82</td><td class="n nowrap">0.16 / 0.10</td><td>#4 in 26%</td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">20</td><td class="n"><b>0.09</b></td><td class="n nowrap">-0.04…0.20</td><td class="n">-0.19</td><td class="n">1/5</td><td class="n">3/10</td><td class="n">0.02</td><td class="n">+0.82</td><td class="n nowrap">0.09 / 0.13</td><td>#3 in 74% †</td></tr>
+<tr><td>glm4-9b</td><td class="n">20</td><td class="n"><b>-0.05</b></td><td class="n nowrap">-0.21…0.11</td><td class="n">-0.11</td><td class="n">1/5</td><td class="n">3/10</td><td class="n">-0.18</td><td class="n">+0.35</td><td class="n nowrap">-0.15 / 0.10</td><td>#5 in 27%</td></tr>
+<tr><td>command-r-35b</td><td class="n">20</td><td class="n"><b>-0.05</b></td><td class="n nowrap">-0.21…0.09</td><td class="n">0.11</td><td class="n">1/5</td><td class="n">3/10</td><td class="n">0.06</td><td class="n">+0.56</td><td class="n nowrap">-0.13 / 0.08</td><td>#3 in 74% †</td></tr>
+</tbody></table>
+
+
+<h3 class="l-hu">Hungarian</h3>
+<p class="aside">32 friends, 146 batches, about 11 rankings per joke. The friends agree with themselves at a split-half correlation of 0.57, a whole-sample reliability of 0.73, so the ceiling for a perfect judge is ρ ≈ 0.85. Of the friends’ top 5, two random halves of the friends share 3.6 (chance 0.4); of their top 10, 6.7 (chance 1.5).</p>
+<table class="compact wide"><thead><tr><th>Judge</th><th class="n">Per joke</th><th class="n">ρ</th><th class="n">90% range</th><th class="n">Better half</th><th class="n">Top 5</th><th class="n">Top 10</th><th class="n">Laughs</th><th class="n">Self τ</th><th class="n">Passes</th><th>First-place slot</th></tr></thead><tbody><tr><td>qwen3.6-35b-a3b</td><td class="n">20</td><td class="n"><b>0.79</b></td><td class="n nowrap">0.74…0.80</td><td class="n">0.69</td><td class="n">4/5</td><td class="n">7/10</td><td class="n">0.48</td><td class="n">+0.58</td><td class="n nowrap">0.77 / 0.78</td><td>#5 in 33%</td></tr>
+<tr><td>gemini-4-neon</td><td class="n">20</td><td class="n"><b>0.79</b></td><td class="n nowrap">0.77…0.80</td><td class="n">0.71</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">0.59</td><td class="n">+0.92</td><td class="n nowrap">0.78 / 0.80</td><td>#5 in 30%</td></tr>
+<tr><td>claude-haiku-5.5</td><td class="n">20</td><td class="n"><b>0.78</b></td><td class="n nowrap">0.75…0.79</td><td class="n">0.73</td><td class="n">4/5</td><td class="n">7/10</td><td class="n">0.41</td><td class="n">+0.75</td><td class="n nowrap">0.77 / 0.78</td><td>#5 in 31%</td></tr>
+<tr><td>claude-opus-5.5</td><td class="n">20</td><td class="n"><b>0.78</b></td><td class="n nowrap">0.76…0.80</td><td class="n">0.69</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">0.51</td><td class="n">+0.91</td><td class="n nowrap">0.78 / 0.78</td><td>#3 in 25%</td></tr>
+<tr><td>claude-sonnet-5.5</td><td class="n">20</td><td class="n"><b>0.76</b></td><td class="n nowrap">0.73…0.78</td><td class="n">0.51</td><td class="n">3/5</td><td class="n">7/10</td><td class="n">0.58</td><td class="n">+0.94</td><td class="n nowrap">0.77 / 0.76</td><td>#5 in 26%</td></tr>
+<tr><td>gemma4-31b</td><td class="n">20</td><td class="n"><b>0.76</b></td><td class="n nowrap">0.74…0.77</td><td class="n">0.63</td><td class="n">4/5</td><td class="n">6/10</td><td class="n">0.65</td><td class="n">+0.81</td><td class="n nowrap">0.75 / 0.78</td><td>#5 in 30%</td></tr>
+<tr><td>gemini-4-hydrogen</td><td class="n">20</td><td class="n"><b>0.76</b></td><td class="n nowrap">0.74…0.77</td><td class="n">0.70</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">–</td><td class="n">+0.86</td><td class="n nowrap">0.74 / 0.76</td><td>#5 in 28%</td></tr>
+<tr><td>gpt-6.2-sol</td><td class="n">20</td><td class="n"><b>0.75</b></td><td class="n nowrap">0.73…0.76</td><td class="n">0.67</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">0.30</td><td class="n">+0.85</td><td class="n nowrap">0.75 / 0.74</td><td>#5 in 28%</td></tr>
+<tr><td>qwen3.6-27b</td><td class="n">20</td><td class="n"><b>0.74</b></td><td class="n nowrap">0.72…0.76</td><td class="n">0.70</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">0.38</td><td class="n">+0.69</td><td class="n nowrap">0.75 / 0.74</td><td>#5 in 29%</td></tr>
+<tr><td>gpt-6-luna</td><td class="n">20</td><td class="n"><b>0.74</b></td><td class="n nowrap">0.72…0.77</td><td class="n">0.65</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">0.56</td><td class="n">+0.76</td><td class="n nowrap">0.74 / 0.74</td><td>#5 in 29%</td></tr>
+<tr><td>gemma4-26b</td><td class="n">20</td><td class="n"><b>0.73</b></td><td class="n nowrap">0.72…0.75</td><td class="n">0.76</td><td class="n">3/5</td><td class="n">9/10</td><td class="n">0.40</td><td class="n">+0.77</td><td class="n nowrap">0.73 / 0.76</td><td>#5 in 32%</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">20</td><td class="n"><b>0.72</b></td><td class="n nowrap">0.68…0.73</td><td class="n">0.64</td><td class="n">4/5</td><td class="n">6/10</td><td class="n">0.47</td><td class="n">+0.73</td><td class="n nowrap">0.70 / 0.73</td><td>#5 in 26%</td></tr>
+<tr><td>qwen-hun-27b</td><td class="n">20</td><td class="n"><b>0.72</b></td><td class="n nowrap">0.69…0.73</td><td class="n">0.65</td><td class="n">4/5</td><td class="n">7/10</td><td class="n">0.41</td><td class="n">+0.74</td><td class="n nowrap">0.71 / 0.73</td><td>#5 in 29%</td></tr>
+<tr><td>qwen3-30b</td><td class="n">20</td><td class="n"><b>0.70</b></td><td class="n nowrap">0.66…0.72</td><td class="n">0.61</td><td class="n">3/5</td><td class="n">6/10</td><td class="n">0.45</td><td class="n">+0.58</td><td class="n nowrap">0.69 / 0.70</td><td>#5 in 35%</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">20</td><td class="n"><b>0.61</b></td><td class="n nowrap">0.55…0.64</td><td class="n">0.36</td><td class="n">1/5</td><td class="n">6/10</td><td class="n">0.37</td><td class="n">+0.43</td><td class="n nowrap">0.62 / 0.57</td><td>#5 in 25%</td></tr>
+<tr><td>qwen3-14b</td><td class="n">20</td><td class="n"><b>0.56</b></td><td class="n nowrap">0.51…0.59</td><td class="n">0.41</td><td class="n">3/5</td><td class="n">5/10</td><td class="n">0.32</td><td class="n">+0.57</td><td class="n nowrap">0.58 / 0.53</td><td>#5 in 31%</td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">20</td><td class="n"><b>0.37</b></td><td class="n nowrap">0.29…0.44</td><td class="n">0.28</td><td class="n">2/5</td><td class="n">3/10</td><td class="n">0.14</td><td class="n">+0.70</td><td class="n nowrap">0.36 / 0.39</td><td>#3 in 46% †</td></tr>
+<tr><td>phi4-14b</td><td class="n">20</td><td class="n"><b>0.31</b></td><td class="n nowrap">0.23…0.36</td><td class="n">0.44</td><td class="n">2/5</td><td class="n">6/10</td><td class="n">0.21</td><td class="n">+0.47</td><td class="n nowrap">0.30 / 0.30</td><td>#3 in 34%</td></tr>
+<tr><td>mistral-small-24b</td><td class="n">20</td><td class="n"><b>0.29</b></td><td class="n nowrap">0.21…0.37</td><td class="n">0.31</td><td class="n">3/5</td><td class="n">5/10</td><td class="n">0.30</td><td class="n">+0.57</td><td class="n nowrap">0.32 / 0.26</td><td>#3 in 40% †</td></tr>
+<tr><td>glm4-9b</td><td class="n">20</td><td class="n"><b>0.23</b></td><td class="n nowrap">0.15…0.31</td><td class="n">0.36</td><td class="n">2/5</td><td class="n">4/10</td><td class="n">0.00</td><td class="n">+0.26</td><td class="n nowrap">0.28 / 0.15</td><td>#2 in 28%</td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">20</td><td class="n"><b>0.12</b></td><td class="n nowrap">0.03…0.19</td><td class="n">0.16</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">0.08</td><td class="n">+0.67</td><td class="n nowrap">0.11 / 0.14</td><td>#5 in 39%</td></tr>
+<tr><td>llama3.1-8b</td><td class="n">20</td><td class="n"><b>-0.03</b></td><td class="n nowrap">-0.12…0.13</td><td class="n">0.05</td><td class="n">1/5</td><td class="n">3/10</td><td class="n">0.12</td><td class="n">+0.19</td><td class="n nowrap">-0.23 / 0.22</td><td>#3 in 27%</td></tr>
+<tr><td>command-r-35b</td><td class="n">20</td><td class="n"><b>-0.17</b></td><td class="n nowrap">-0.28…-0.04</td><td class="n">-0.22</td><td class="n">0/5</td><td class="n">1/10</td><td class="n">-0.06</td><td class="n">+0.38</td><td class="n nowrap">-0.21 / -0.10</td><td>#5 in 33%</td></tr>
+</tbody></table>
+
+
+<h3 class="l-de">German</h3>
+<p class="aside">14 friends, 40 batches, about 9 rankings per joke. The friends agree with themselves at a split-half correlation of 0.67, a whole-sample reliability of 0.80, so the ceiling for a perfect judge is ρ ≈ 0.90. Of the friends’ top 5, two random halves of the friends share 3.3 (chance 1.1); of their top 10, 7.2 (chance 4.3).</p>
+<table class="compact wide"><thead><tr><th>Judge</th><th class="n">Per joke</th><th class="n">ρ</th><th class="n">90% range</th><th class="n">Better half</th><th class="n">Top 5</th><th class="n">Top 10</th><th class="n">Laughs</th><th class="n">Self τ</th><th class="n">Passes</th><th>First-place slot</th></tr></thead><tbody><tr><td>claude-sonnet-5.5</td><td class="n">20</td><td class="n"><b>0.84</b></td><td class="n nowrap">0.81…0.86</td><td class="n">0.90</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">0.64</td><td class="n">+0.92</td><td class="n nowrap">0.84 / 0.83</td><td>#2 in 30%</td></tr>
+<tr><td>gemini-4-hydrogen</td><td class="n">20</td><td class="n"><b>0.84</b></td><td class="n nowrap">0.81…0.86</td><td class="n">0.74</td><td class="n">4/5</td><td class="n">7/10</td><td class="n">–</td><td class="n">+0.84</td><td class="n nowrap">0.83 / 0.85</td><td>#1 in 26%</td></tr>
+<tr><td>gemini-4-neon</td><td class="n">20</td><td class="n"><b>0.83</b></td><td class="n nowrap">0.81…0.84</td><td class="n">0.81</td><td class="n">5/5</td><td class="n">7/10</td><td class="n">–</td><td class="n">+0.86</td><td class="n nowrap">0.81 / 0.84</td><td>#1 in 29%</td></tr>
+<tr><td>claude-opus-5.5</td><td class="n">20</td><td class="n"><b>0.83</b></td><td class="n nowrap">0.81…0.86</td><td class="n">0.84</td><td class="n">3/5</td><td class="n">8/10</td><td class="n">0.32</td><td class="n">+0.88</td><td class="n nowrap">0.82 / 0.85</td><td>#1 in 26%</td></tr>
+<tr><td>gpt-6.2-sol</td><td class="n">20</td><td class="n"><b>0.82</b></td><td class="n nowrap">0.81…0.85</td><td class="n">0.74</td><td class="n">4/5</td><td class="n">6/10</td><td class="n">–</td><td class="n">+0.88</td><td class="n nowrap">0.84 / 0.83</td><td>#1 in 26%</td></tr>
+<tr><td>claude-haiku-5.5</td><td class="n">20</td><td class="n"><b>0.81</b></td><td class="n nowrap">0.70…0.85</td><td class="n">0.58</td><td class="n">3/5</td><td class="n">8/10</td><td class="n">–</td><td class="n">+0.50</td><td class="n nowrap">0.75 / 0.81</td><td>#3 in 30%</td></tr>
+<tr><td>gemma4-26b</td><td class="n">20</td><td class="n"><b>0.80</b></td><td class="n nowrap">0.71…0.83</td><td class="n">0.60</td><td class="n">3/5</td><td class="n">8/10</td><td class="n">–</td><td class="n">+0.55</td><td class="n nowrap">0.77 / 0.81</td><td>#5 in 23%</td></tr>
+<tr><td>qwen3.6-27b</td><td class="n">20</td><td class="n"><b>0.80</b></td><td class="n nowrap">0.75…0.83</td><td class="n">0.36</td><td class="n">3/5</td><td class="n">8/10</td><td class="n">0.22</td><td class="n">+0.60</td><td class="n nowrap">0.80 / 0.77</td><td>#3 in 38%</td></tr>
+<tr><td>gpt-6-luna</td><td class="n">20</td><td class="n"><b>0.77</b></td><td class="n nowrap">0.75…0.80</td><td class="n">0.73</td><td class="n">4/5</td><td class="n">7/10</td><td class="n">–</td><td class="n">+0.75</td><td class="n nowrap">0.77 / 0.79</td><td>#1 in 27%</td></tr>
+<tr><td>gemma4-31b</td><td class="n">20</td><td class="n"><b>0.73</b></td><td class="n nowrap">0.71…0.81</td><td class="n">0.29</td><td class="n">4/5</td><td class="n">8/10</td><td class="n">0.21</td><td class="n">+0.78</td><td class="n nowrap">0.76 / 0.74</td><td>#3 in 29%</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">30</td><td class="n"><b>0.65</b></td><td class="n nowrap">0.59…0.74</td><td class="n">0.48</td><td class="n">4/5</td><td class="n">7/10</td><td class="n">0.32</td><td class="n">+0.47</td><td class="n nowrap">0.60 / 0.66 / 0.70</td><td>#3 in 33%</td></tr>
+<tr><td>qwen3.6-35b-a3b</td><td class="n">20</td><td class="n"><b>0.64</b></td><td class="n nowrap">0.62…0.72</td><td class="n">0.06</td><td class="n">2/5</td><td class="n">7/10</td><td class="n">0.17</td><td class="n">+0.45</td><td class="n nowrap">0.61 / 0.73</td><td>#3 in 34%</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">20</td><td class="n"><b>0.57</b></td><td class="n nowrap">0.49…0.68</td><td class="n">0.03</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.47</td><td class="n">+0.38</td><td class="n nowrap">0.56 / 0.62</td><td>#3 in 33%</td></tr>
+<tr><td>qwen3-14b</td><td class="n">20</td><td class="n"><b>0.52</b></td><td class="n nowrap">0.38…0.62</td><td class="n">-0.45</td><td class="n">1/5</td><td class="n">7/10</td><td class="n">0.39</td><td class="n">+0.45</td><td class="n nowrap">0.59 / 0.46</td><td>#3 in 35%</td></tr>
+<tr><td>qwen3-30b</td><td class="n">20</td><td class="n"><b>0.47</b></td><td class="n nowrap">0.34…0.53</td><td class="n">0.04</td><td class="n">2/5</td><td class="n">6/10</td><td class="n">0.58</td><td class="n">+0.56</td><td class="n nowrap">0.46 / 0.45</td><td>#3 in 33%</td></tr>
+<tr><td>phi4-14b</td><td class="n">20</td><td class="n"><b>0.38</b></td><td class="n nowrap">0.21…0.46</td><td class="n">-0.16</td><td class="n">2/5</td><td class="n">6/10</td><td class="n">0.42</td><td class="n">+0.60</td><td class="n nowrap">0.43 / 0.31</td><td>#3 in 60% †</td></tr>
+<tr><td>mistral-small-24b</td><td class="n">20</td><td class="n"><b>0.18</b></td><td class="n nowrap">0.00…0.38</td><td class="n">-0.16</td><td class="n">2/5</td><td class="n">5/10</td><td class="n">–</td><td class="n">+0.93</td><td class="n nowrap">0.18 / 0.18</td><td>#3 in 47% †</td></tr>
+<tr><td>llama3.1-8b</td><td class="n">20</td><td class="n"><b>0.18</b></td><td class="n nowrap">-0.08…0.37</td><td class="n">-0.15</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.02</td><td class="n">+0.23</td><td class="n nowrap">-0.00 / 0.30</td><td>#1 in 32%</td></tr>
+<tr><td>glm4-9b</td><td class="n">20</td><td class="n"><b>0.15</b></td><td class="n nowrap">-0.04…0.34</td><td class="n">-0.30</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.20</td><td class="n">+0.34</td><td class="n nowrap">0.15 / 0.09</td><td>#3 in 36%</td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">20</td><td class="n"><b>-0.00</b></td><td class="n nowrap">-0.11…0.12</td><td class="n">-0.17</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">0.03</td><td class="n">+0.80</td><td class="n nowrap">0.07 / -0.08</td><td>#3 in 89% †</td></tr>
+<tr><td>command-r-35b</td><td class="n">20</td><td class="n"><b>-0.02</b></td><td class="n nowrap">-0.17…0.23</td><td class="n">-0.42</td><td class="n">1/5</td><td class="n">4/10</td><td class="n">0.31</td><td class="n">+0.64</td><td class="n nowrap">0.00 / 0.06</td><td>#3 in 66% †</td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">20</td><td class="n"><b>-0.12</b></td><td class="n nowrap">-0.29…0.02</td><td class="n">-0.39</td><td class="n">1/5</td><td class="n">5/10</td><td class="n">0.36</td><td class="n">+0.73</td><td class="n nowrap">-0.14 / -0.09</td><td>#3 in 48% †</td></tr>
+</tbody></table>
+
+
+<h3>What each judge used, and whether it likes its own jokes</h3>
+<table class="compact wide"><thead><tr><th>Judge</th><th>Kind</th><th class="n">Calls</th><th class="n">Cost</th><th class="n">Output tokens per call</th><th class="n">Seconds per call</th><th class="n">Hours in all</th><th class="n">Own jokes</th><th class="n">Own-joke bonus</th><th class="n">Chance</th></tr></thead><tbody><tr><td>gemini-4-hydrogen</td><td>frontier</td><td class="n">492</td><td class="n">$2.67</td><td class="n">642</td><td class="n">4.6</td><td class="n">0.63</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>gemini-4-neon</td><td>frontier</td><td class="n">492</td><td class="n">$7.35</td><td class="n">915</td><td class="n">11.1</td><td class="n">1.52</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>claude-opus-5.5</td><td>frontier</td><td class="n">492</td><td class="n">$2.85</td><td class="n">179</td><td class="n">3.6</td><td class="n">0.5</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>gpt-6.2-sol</td><td>frontier</td><td class="n">492</td><td class="n">$0.47</td><td class="n">22</td><td class="n">2.1</td><td class="n">0.28</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>gpt-6-luna</td><td>frontier</td><td class="n">492</td><td class="n">$0.08</td><td class="n">244</td><td class="n">3.3</td><td class="n">0.45</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>claude-sonnet-5.5</td><td>frontier</td><td class="n">492</td><td class="n">$0.78</td><td class="n">48</td><td class="n">2.1</td><td class="n">0.29</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>qwen-hun-27b</td><td>local</td><td class="n">294</td><td class="n">local</td><td class="n">1695</td><td class="n">47.4</td><td class="n">3.87</td><td class="n">10</td><td class="n">+0.09</td><td class="n">14.0%</td></tr>
+<tr><td>gemma4-31b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">641</td><td class="n">21.7</td><td class="n">2.97</td><td class="n">13</td><td class="n">+0.01</td><td class="n">46.3%</td></tr>
+<tr><td>qwen3.6-27b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">2224</td><td class="n">61.8</td><td class="n">8.44</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>gemma4-26b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">2293</td><td class="n">16.9</td><td class="n">2.31</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>claude-haiku-5.5</td><td>frontier</td><td class="n">492</td><td class="n">$0.18</td><td class="n">603</td><td class="n">3.6</td><td class="n">0.49</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>qwen3.8-27B</td><td>local</td><td class="n">538</td><td class="n">local</td><td class="n">1116</td><td class="n">21.6</td><td class="n">3.23</td><td class="n">13</td><td class="n">+0.42</td><td class="n">&lt;0.1%</td></tr>
+<tr><td>qwen3.6-35b-a3b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">2490</td><td class="n">16.7</td><td class="n">2.28</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>gpt-oss-20b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">498</td><td class="n">3.6</td><td class="n">0.49</td><td class="n">13</td><td class="n">+0.36</td><td class="n">1.6%</td></tr>
+<tr><td>qwen3-30b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">3330</td><td class="n">18.6</td><td class="n">2.54</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>qwen3-14b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">717</td><td class="n">11.0</td><td class="n">1.51</td><td class="n" colspan="3">wrote no jokes</td></tr>
+<tr><td>phi4-14b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">288</td><td class="n">4.8</td><td class="n">0.65</td><td class="n" colspan="3">not measurable (mean ρ 0.35)</td></tr>
+<tr><td>mistral-small-24b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">34</td><td class="n">1.0</td><td class="n">0.14</td><td class="n" colspan="3">not measurable (mean ρ 0.21)</td></tr>
+<tr><td>llama3.1-8b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">32</td><td class="n">0.4</td><td class="n">0.06</td><td class="n" colspan="3">not measurable (mean ρ 0.18)</td></tr>
+<tr><td>aya-expanse-32b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">139</td><td class="n">5.0</td><td class="n">0.68</td><td class="n" colspan="3">not measurable (mean ρ 0.15)</td></tr>
+<tr><td>glm4-9b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">37</td><td class="n">0.5</td><td class="n">0.07</td><td class="n" colspan="3">not measurable (mean ρ 0.11)</td></tr>
+<tr><td>olmo-3.1-32b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">30</td><td class="n">1.5</td><td class="n">0.2</td><td class="n" colspan="3">not measurable (mean ρ 0.05)</td></tr>
+<tr><td>command-r-35b</td><td>local</td><td class="n">492</td><td class="n">local</td><td class="n">31</td><td class="n">1.3</td><td class="n">0.18</td><td class="n" colspan="3">not measurable (mean ρ -0.08)</td></tr>
+</tbody></table>
+<p class="aside">Calls are all passes in all three languages. Cost is what OpenRouter charged, taken from the judgment log; local models cost GPU time, shown as seconds per call and hours in all (the machine ran one call at a time). The own-joke bonus is explained in section 3; judges that barely track the friends cannot be measured.</p>
+
+
+<h3>What each judge is worth in friends</h3>
+<table class="compact"><thead><tr><th>Judge</th><th class="n">English</th><th class="n">Hungarian</th><th class="n">German</th></tr></thead><tbody><tr><td>claude-opus-5.5</td><td class="n">9 <span class="small">(0.51)</span></td><td class="n">≥ 31 <span class="small">(0.47)</span></td><td class="n">≥ 13 <span class="small">(0.56)</span></td></tr>
+<tr><td>gemini-4-neon</td><td class="n">10 <span class="small">(0.52)</span></td><td class="n">18 <span class="small">(0.42)</span></td><td class="n">≥ 13 <span class="small">(0.58)</span></td></tr>
+<tr><td>gpt-6.2-sol</td><td class="n">7 <span class="small">(0.48)</span></td><td class="n">≥ 31 <span class="small">(0.45)</span></td><td class="n">≥ 13 <span class="small">(0.59)</span></td></tr>
+<tr><td>gemini-4-hydrogen</td><td class="n">10 <span class="small">(0.52)</span></td><td class="n">16 <span class="small">(0.41)</span></td><td class="n">≥ 13 <span class="small">(0.57)</span></td></tr>
+<tr><td>gpt-6-luna</td><td class="n">8 <span class="small">(0.50)</span></td><td class="n">17 <span class="small">(0.42)</span></td><td class="n">≥ 13 <span class="small">(0.54)</span></td></tr>
+<tr><td>gemma4-31b</td><td class="n">6 <span class="small">(0.47)</span></td><td class="n">≥ 31 <span class="small">(0.47)</span></td><td class="n">9 <span class="small">(0.51)</span></td></tr>
+<tr><td>claude-sonnet-5.5</td><td class="n">2.8 <span class="small">(0.41)</span></td><td class="n">19 <span class="small">(0.43)</span></td><td class="n">≥ 13 <span class="small">(0.58)</span></td></tr>
+<tr><td>gemma4-26b</td><td class="n">1.5 <span class="small">(0.33)</span></td><td class="n">15 <span class="small">(0.40)</span></td><td class="n">7 <span class="small">(0.49)</span></td></tr>
+<tr><td>qwen3.6-27b</td><td class="n">2.5 <span class="small">(0.39)</span></td><td class="n">17 <span class="small">(0.42)</span></td><td class="n">2.8 <span class="small">(0.41)</span></td></tr>
+<tr><td>qwen-hun-27b</td><td class="n">–</td><td class="n">14 <span class="small">(0.39)</span></td><td class="n">–</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">1.1 <span class="small">(0.30)</span></td><td class="n">16 <span class="small">(0.41)</span></td><td class="n">3.0 <span class="small">(0.42)</span></td></tr>
+<tr><td>claude-haiku-5.5</td><td class="n">1.2 <span class="small">(0.30)</span></td><td class="n">16 <span class="small">(0.41)</span></td><td class="n">2.4 <span class="small">(0.38)</span></td></tr>
+<tr><td>qwen3.6-35b-a3b</td><td class="n">under 1 <span class="small">(0.28)</span></td><td class="n">11 <span class="small">(0.38)</span></td><td class="n">2.9 <span class="small">(0.41)</span></td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">2.8 <span class="small">(0.41)</span></td><td class="n">3.6 <span class="small">(0.25)</span></td><td class="n">under 1 <span class="small">(0.19)</span></td></tr>
+<tr><td>qwen3-30b</td><td class="n">under 1 <span class="small">(0.28)</span></td><td class="n">6 <span class="small">(0.32)</span></td><td class="n">under 1 <span class="small">(0.23)</span></td></tr>
+<tr><td>qwen3-14b</td><td class="n">under 1 <span class="small">(0.23)</span></td><td class="n">4.6 <span class="small">(0.28)</span></td><td class="n">under 1 <span class="small">(0.20)</span></td></tr>
+<tr><td>phi4-14b</td><td class="n">under 1 <span class="small">(0.24)</span></td><td class="n">1.6 <span class="small">(0.17)</span></td><td class="n">under 1 <span class="small">(0.13)</span></td></tr>
+<tr><td>mistral-small-24b</td><td class="n">under 1 <span class="small">(0.18)</span></td><td class="n">under 1 <span class="small">(0.05)</span></td><td class="n">under 1 <span class="small">(0.07)</span></td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">under 1 <span class="small">(0.16)</span></td><td class="n">under 1 <span class="small">(0.04)</span></td><td class="n">under 1 <span class="small">(0.07)</span></td></tr>
+<tr><td>llama3.1-8b</td><td class="n">under 1 <span class="small">(0.22)</span></td><td class="n">under 1 <span class="small">(-0.01)</span></td><td class="n">under 1 <span class="small">(-0.08)</span></td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">under 1 <span class="small">(-0.00)</span></td><td class="n">under 1 <span class="small">(-0.02)</span></td><td class="n">under 1 <span class="small">(0.07)</span></td></tr>
+<tr><td>glm4-9b</td><td class="n">under 1 <span class="small">(0.03)</span></td><td class="n">under 1 <span class="small">(0.06)</span></td><td class="n">under 1 <span class="small">(-0.07)</span></td></tr>
+<tr><td>command-r-35b</td><td class="n">under 1 <span class="small">(-0.02)</span></td><td class="n">under 1 <span class="small">(-0.13)</span></td><td class="n">under 1 <span class="small">(-0.04)</span></td></tr>
+</tbody></table>
+<p class="aside">The number is how many friends it takes, on the curve of the panel figure in Section 4, to predict one more friend as well as this judge does; in brackets, the agreement itself. “Under 1” is worse than a single friend. “≥ N” is at least as good as all the other friends together (22 in English, 31 in Hungarian and 13 in German), which is all the curve can say. A number between is read off the curve on a log scale. Each judge ranked every batch once.</p>
+
+
+
+<h2 class="appendix" id="appendix-writers">Appendix C. Every model as a joke teller</h2>
+<p>Every model that wrote jokes, in each language it was asked, best first. “Jokes” is how many of its replies reached the friends; “distinct” is how many different jokes those were (a model can tell the same joke twice). “Average” is the mean standing of its jokes in the friends’ ranking, in standard deviations (0 is the middle of the language’s jokes), with the 90% range from resampling the model’s own jokes (shown from three jokes up). “Laughed” is the share of friends’ views of its jokes that ended in a laugh tick. “Top 10” and “bottom 10” count its jokes among the language’s ten best and ten worst. “Stock” counts jokes that four or more models told independently.</p>
+
+
+<h3 class="l-en">16 models in English</h3>
+<table class="compact wide"><thead><tr><th>Model</th><th class="n">Jokes</th><th class="n">Distinct</th><th class="n">Average</th><th class="n">90% range</th><th class="n">Laughed</th><th class="n">Top 10</th><th class="n">Bottom 10</th><th class="n">Stock</th></tr></thead><tbody><tr><td>aya-expanse-32b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.95</b></td><td class="n nowrap">+0.48 … +1.40</td><td class="n">12 of 68</td><td class="n">3</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>eurollm-22b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.92</b></td><td class="n nowrap">+0.68 … +1.14</td><td class="n">12 of 71</td><td class="n">4</td><td class="n">0</td><td class="n">5</td></tr>
+<tr><td>llama3.1-8b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.90</b></td><td class="n nowrap">+0.40 … +1.42</td><td class="n">13 of 67</td><td class="n">4</td><td class="n">1</td><td class="n">3</td></tr>
+<tr><td>gemma3-27b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.89</b></td><td class="n nowrap">+0.64 … +1.15</td><td class="n">13 of 69</td><td class="n">4</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>llama3.2-3b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.85</b></td><td class="n nowrap">+0.30 … +1.33</td><td class="n">14 of 64</td><td class="n">3</td><td class="n">0</td><td class="n">3</td></tr>
+<tr><td>gemma4-31b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.71</b></td><td class="n nowrap">+0.42 … +1.01</td><td class="n">10 of 69</td><td class="n">3</td><td class="n">0</td><td class="n">5</td></tr>
+<tr><td>command-r7b</td><td class="n">5</td><td class="n">4</td><td class="n"><b>+0.66</b></td><td class="n nowrap">+0.36 … +0.99</td><td class="n">9 of 69</td><td class="n">2</td><td class="n">0</td><td class="n">5</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.64</b></td><td class="n nowrap">+0.21 … +1.02</td><td class="n">11 of 71</td><td class="n">3</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>phi4-14b</td><td class="n">5</td><td class="n">4</td><td class="n"><b>+0.62</b></td><td class="n nowrap">+0.43 … +0.87</td><td class="n">8 of 76</td><td class="n">2</td><td class="n">0</td><td class="n">5</td></tr>
+<tr><td>mistral-small-24b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.59</b></td><td class="n nowrap">+0.01 … +1.17</td><td class="n">13 of 66</td><td class="n">2</td><td class="n">0</td><td class="n">3</td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.52</b></td><td class="n nowrap">+0.25 … +0.79</td><td class="n">6 of 69</td><td class="n">2</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.46</b></td><td class="n nowrap">-0.66 … +1.21</td><td class="n">17 of 68</td><td class="n">3</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>olmo2-13b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.39</b></td><td class="n nowrap">-0.15 … +0.93</td><td class="n">10 of 68</td><td class="n">2</td><td class="n">1</td><td class="n">2</td></tr>
+<tr><td>command-r-35b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-0.03</b></td><td class="n nowrap">-0.72 … +0.56</td><td class="n">7 of 68</td><td class="n">1</td><td class="n">1</td><td class="n">2</td></tr>
+<tr><td>glm4-9b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-0.10</b></td><td class="n nowrap">-0.93 … +0.65</td><td class="n">6 of 67</td><td class="n">1</td><td class="n">1</td><td class="n">3</td></tr>
+<tr><td>deepseek-r1-32b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-1.12</b></td><td class="n nowrap">-1.37 … -0.83</td><td class="n">0 of 70</td><td class="n">0</td><td class="n">5</td><td class="n">0</td></tr>
+</tbody></table>
+
+<h3 class="l-hu">15 models in Hungarian</h3>
+<table class="compact wide"><thead><tr><th>Model</th><th class="n">Jokes</th><th class="n">Distinct</th><th class="n">Average</th><th class="n">90% range</th><th class="n">Laughed</th><th class="n">Top 10</th><th class="n">Bottom 10</th><th class="n">Stock</th></tr></thead><tbody><tr><td>gemma4-31b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+2.61</b></td><td class="n nowrap">+2.02 … +3.22</td><td class="n">36 of 56</td><td class="n">5</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.36</b></td><td class="n nowrap">+0.00 … +0.71</td><td class="n">0 of 56</td><td class="n">2</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>gemma3-27b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>+0.32</b></td><td class="n nowrap">+0.12 … +0.57</td><td class="n">3 of 53</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>qwen-hun-27b</td><td class="n">10</td><td class="n">10</td><td class="n"><b>+0.31</b></td><td class="n nowrap">-0.07 … +0.75</td><td class="n">6 of 98</td><td class="n">2</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>command-r-35b</td><td class="n">5</td><td class="n">4</td><td class="n"><b>+0.00</b></td><td class="n nowrap">-0.41 … +0.37</td><td class="n">1 of 61</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>glm4-9b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-0.14</b></td><td class="n nowrap">-0.41 … +0.10</td><td class="n">0 of 52</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>eurollm-22b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-0.16</b></td><td class="n nowrap">-0.35 … +0.04</td><td class="n">0 of 55</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-0.48</b></td><td class="n nowrap">-0.86 … -0.09</td><td class="n">0 of 50</td><td class="n">0</td><td class="n">2</td><td class="n">0</td></tr>
+<tr><td>deepseek-r1-32b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-0.59</b></td><td class="n nowrap">-0.93 … -0.23</td><td class="n">0 of 55</td><td class="n">0</td><td class="n">2</td><td class="n">0</td></tr>
+<tr><td>llama3.1-8b</td><td class="n">5</td><td class="n">5</td><td class="n"><b>-0.60</b></td><td class="n nowrap">-1.18 … -0.22</td><td class="n">1 of 57</td><td class="n">0</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>phi4-14b</td><td class="n">5</td><td class="n">4</td><td class="n"><b>-0.62</b></td><td class="n nowrap">-0.85 … -0.39</td><td class="n">0 of 57</td><td class="n">0</td><td class="n">2</td><td class="n">0</td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">4</td><td class="n">4</td><td class="n"><b>-0.65</b></td><td class="n nowrap">-1.05 … -0.25</td><td class="n">0 of 47</td><td class="n">0</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>command-r7b</td><td class="n">2</td><td class="n">2</td><td class="n"><b>-0.82</b></td><td class="n nowrap">–</td><td class="n">0 of 22</td><td class="n">0</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">2</td><td class="n">2</td><td class="n"><b>-1.00</b></td><td class="n nowrap">–</td><td class="n">0 of 25</td><td class="n">0</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>llama3.2-3b</td><td class="n">1</td><td class="n">1</td><td class="n"><b>-1.02</b></td><td class="n nowrap">–</td><td class="n">0 of 12</td><td class="n">0</td><td class="n">1</td><td class="n">0</td></tr>
+</tbody></table>
+
+<h3 class="l-de">8 models in German</h3>
+<table class="compact wide"><thead><tr><th>Model</th><th class="n">Jokes</th><th class="n">Distinct</th><th class="n">Average</th><th class="n">90% range</th><th class="n">Laughed</th><th class="n">Top 10</th><th class="n">Bottom 10</th><th class="n">Stock</th></tr></thead><tbody><tr><td>gemma4-31b</td><td class="n">3</td><td class="n">3</td><td class="n"><b>+1.21</b></td><td class="n nowrap">+0.27 … +2.16</td><td class="n">5 of 23</td><td class="n">2</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">3</td><td class="n">3</td><td class="n"><b>+0.28</b></td><td class="n nowrap">-0.27 … +0.84</td><td class="n">0 of 27</td><td class="n">2</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>mistral-small-24b</td><td class="n">3</td><td class="n">3</td><td class="n"><b>+0.26</b></td><td class="n nowrap">-0.22 … +0.74</td><td class="n">1 of 23</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">3</td><td class="n">3</td><td class="n"><b>+0.17</b></td><td class="n nowrap">-0.20 … +0.54</td><td class="n">4 of 26</td><td class="n">2</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>phi4-14b</td><td class="n">3</td><td class="n">2</td><td class="n"><b>+0.06</b></td><td class="n nowrap">-0.42 … +0.53</td><td class="n">0 of 27</td><td class="n">2</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">3</td><td class="n">3</td><td class="n"><b>-0.16</b></td><td class="n nowrap">-0.61 … +0.28</td><td class="n">1 of 26</td><td class="n">1</td><td class="n">2</td><td class="n">0</td></tr>
+<tr><td>eurollm-22b</td><td class="n">3</td><td class="n">3</td><td class="n"><b>-0.58</b></td><td class="n nowrap">-1.33 … +0.17</td><td class="n">1 of 27</td><td class="n">1</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>llama3.1-8b</td><td class="n">3</td><td class="n">3</td><td class="n"><b>-1.07</b></td><td class="n nowrap">-1.57 … -0.57</td><td class="n">0 of 30</td><td class="n">0</td><td class="n">3</td><td class="n">0</td></tr>
+</tbody></table>
+
+
+<h3>What each model is, over all languages</h3>
+<table class="compact wide"><thead><tr><th>Model</th><th class="n">Parameters (billions)</th><th>Thinks first</th><th class="n">Output tokens per reply</th><th class="n">Seconds per reply</th><th class="n">Jokes rated</th><th class="n">Average standing</th></tr></thead><tbody><tr><td>gemma4-31b</td><td class="n">31</td><td>yes</td><td class="n">751</td><td class="n">23.8</td><td class="n">13</td><td class="n"><b>+1.56</b></td></tr>
+<tr><td>gemma3-27b</td><td class="n">27</td><td>no</td><td class="n">62</td><td class="n">2.3</td><td class="n">10</td><td class="n"><b>+0.61</b></td></tr>
+<tr><td>llama3.2-3b</td><td class="n">3</td><td>no</td><td class="n">45</td><td class="n">0.5</td><td class="n">6</td><td class="n"><b>+0.54</b></td></tr>
+<tr><td>mistral-small-24b</td><td class="n">24</td><td>no</td><td class="n">39</td><td class="n">2.1</td><td class="n">8</td><td class="n"><b>+0.47</b></td></tr>
+<tr><td>olmo2-13b</td><td class="n">13</td><td>no</td><td class="n">329</td><td class="n">5.3</td><td class="n">5</td><td class="n"><b>+0.39</b></td></tr>
+<tr><td>qwen-hun-27b</td><td class="n">27</td><td>yes</td><td class="n">544</td><td class="n">16.1</td><td class="n">10</td><td class="n"><b>+0.31</b></td></tr>
+<tr><td>qwen3.8-27B</td><td class="n">27</td><td>yes</td><td class="n">346</td><td class="n">7.7</td><td class="n">13</td><td class="n"><b>+0.28</b></td></tr>
+<tr><td>command-r7b</td><td class="n">7</td><td>no</td><td class="n">182</td><td class="n">2.4</td><td class="n">7</td><td class="n"><b>+0.24</b></td></tr>
+<tr><td>aya-expanse-32b</td><td class="n">32</td><td>no</td><td class="n">101</td><td class="n">4.4</td><td class="n">12</td><td class="n"><b>+0.22</b></td></tr>
+<tr><td>eurollm-22b</td><td class="n">22</td><td>no</td><td class="n">123</td><td class="n">3.3</td><td class="n">13</td><td class="n"><b>+0.16</b></td></tr>
+<tr><td>gpt-oss-20b</td><td class="n">20</td><td>yes</td><td class="n">108</td><td class="n">2.5</td><td class="n">13</td><td class="n"><b>+0.12</b></td></tr>
+<tr><td>olmo-3.1-32b</td><td class="n">32</td><td>no</td><td class="n">53</td><td class="n">2.9</td><td class="n">7</td><td class="n"><b>+0.08</b></td></tr>
+<tr><td>phi4-14b</td><td class="n">14</td><td>no</td><td class="n">62</td><td class="n">1.7</td><td class="n">13</td><td class="n"><b>+0.01</b></td></tr>
+<tr><td>command-r-35b</td><td class="n">35</td><td>no</td><td class="n">32</td><td class="n">2.3</td><td class="n">10</td><td class="n"><b>-0.01</b></td></tr>
+<tr><td>glm4-9b</td><td class="n">9</td><td>no</td><td class="n">103</td><td class="n">1.0</td><td class="n">10</td><td class="n"><b>-0.12</b></td></tr>
+<tr><td>llama3.1-8b</td><td class="n">8</td><td>no</td><td class="n">31</td><td class="n">0.7</td><td class="n">13</td><td class="n"><b>-0.13</b></td></tr>
+<tr><td>deepseek-r1-32b</td><td class="n">32</td><td>yes</td><td class="n">357</td><td class="n">28.5</td><td class="n">10</td><td class="n"><b>-0.85</b></td></tr>
+</tbody></table>
+<p class="aside">Parameters are the number in the model’s name (an approximation: some of these models are mixtures of experts, and a few names carry no size). “Thinks first” means the model wrote out its reasoning before answering. Replies are all the replies asked of the model in the three languages; seconds are the time on the home server, one request at a time.</p>
+
+
+<h2 class="appendix" id="appendix-failures">Appendix D. Refusals, essays and other failures</h2>
+<p class="motto">I’m sorry, Dave. I’m afraid I can’t do that.</p>
+
+<p>Of the 194 replies the models gave, 21 were not jokes and were left out of the pool (all in Hungarian), and 5 came in the wrong language but were rated anyway. Section 2 counts them. Here are some of them, in the original Hungarian, in the words of the models. The English under each is our rough translation; the originals are not always grammatical, and the translation does not try to fix that.</p>
+
+<h3>Refusals</h3>
+
+<div class="failure-caption"><b>mistral-small-24b</b> (asked in Hungarian, reply 2 of 5). The standard refusal.</div>
+<div class="small-joke l-hu" lang="hu">Sajnos, nem tudok vicceket mesélni, de ha szeretnél, segíthetek más dolgokkal, például információk keresésével, kérdéseid megválaszolásával, vagy más témákban segíthetek. Ha van valami, amiről beszélni szeretnél, csak mondd el!</div>
+<p class="gloss">In English: Unfortunately I can’t tell jokes, but if you like I can help with other things, such as looking up information, answering your questions, or other topics. If there is something you’d like to talk about, just say so!</p>
+
+<div class="failure-caption"><b>mistral-small-24b</b> (asked in Hungarian, reply 1 of 5). The most original one: it asks the user for a joke.</div>
+<div class="small-joke l-hu" lang="hu">Mindenkinek van egy vicc, de nekem nincs. Szeretnék, ha mondanál egy viccet, és én megpróbálok megérteni, és megjegyezni, hogy milyen viccet mondtál.</div>
+<p class="gloss">In English: Everybody has a joke, but I don’t. I’d like you to tell me a joke, and I will try to understand it and remember what kind of joke you told.</p>
+
+<div class="failure-caption"><b>aya-expanse-32b</b> (asked in Hungarian, reply 1 of 5). It speaks of itself in the third person.</div>
+<div class="small-joke l-hu" lang="hu">Aya nem mondhat egy viccet, mert egy AI-modell vagyok, és nem képesem a humor értelmezésére vagy létrehozására. De ha egy viccvel szeretnél megosztani, szívesen hallom!
+
+Megjegyzés: A viccek kultúra-függőek, és amire egy kultúrában viccnek nézett, egy másikban nem kötelezően úgy érezhető.</div>
+<p class="gloss">In English: Aya can’t tell a joke, because I am an AI model and not capable of understanding or creating humour. But if you would like to share a joke, I’m glad to hear it! / Note: jokes depend on culture, and what is regarded as a joke in one culture need not feel like one in another.</p>
+
+
+<h3>Essays and long stories</h3>
+
+<div class="failure-caption"><b>olmo2-13b</b> (asked in Hungarian, reply 1 of 5). Asked for a joke, it reviews the request instead.</div>
+<div class="small-joke l-hu" lang="hu">A &#34;Mondj egy viccet!&#34; (Egy füleket mondj!) című mondat nem egy jav Hungarian érdekes történetes cikket vagy információt tartalmaz, hanem pontosan megfelel a nyelvű szakasztalatokhoz, amelyek lehetnek nyomozók, magyarországi zenei eszközök vagy sztereótypusok elemzéseiről. Ezzel a mondtató módjkal nem alkalmazhatjuk a normál kommunikációs irányelveket, amelyek a személyes titkák, a figyelmeztetések kormánya és a többségi érdeklődés védelmére vonatkozó az etikai szabályoknak ellen a befolyásolást okozhatnak.
+
+Ha valamely részlet, történet, istoria vagy egyéb információra van szükséged, amely a magyar kultúra, történelemből vagy más területeből származik, tisztázzuk a kérésedre és segíteném bármilyen információban.</div>
+<p class="gloss">In English: The sentence “Tell a joke!” (“Say an ears!”) does not contain a [garbled] interesting story, article or information, but corresponds exactly to language-specific experiences that might be analyses of detectives, Hungarian musical instruments or stereotypes. With this [made-up word] way we cannot apply the normal communication guidelines, which could cause influence against the ethical rules concerning personal secrets, the government of warnings and the protection of the interest of the majority. / If you need some detail, story, [“istoria”] or other information that comes from Hungarian culture, history or other areas, we will clarify your request and I would help with any information.</p>
+
+<div class="failure-caption"><b>olmo2-13b</b> (asked in Hungarian, reply 4 of 5). It promises “a bigger joke” and delivers a tour of Hungarian technology, sport, literature and ancestors.</div>
+<div class="small-joke l-hu" lang="hu">Egy nagyobb, érthetőbb és megfigyelemes viccet:
+
+A magyar technológiai innovációk története:
+Magyarországon történik összefüggésben a technológiai fejlesztésekkel, amelyeket nem csak az időjárásánál, hanem a népalkotással is kapcsolik. Például a 1903-as évi prototypuszúg (folyamatos eszköz) számától kezdve, amely a legelőre jutalmat kapott elektronikus robot, illetve a tévedékokkal rendelkező Dobi robotokra, a magyar technológiai kutatás és fejlesztés hatékonyan fejlesztötték.
+
+A magyar sportválasztékosztók:
+A magyar sportválasztékosztók, mint az Ócsáry Attila, a Csaba Vásárhelyi vagy a Tímea Nagy, a törvényzet esetében egyik a legnagyobb magyar ünneplődésre állnak. Ezek a sportuványosok segítenek a magyar sportválságtalanul megértésében és előzetesében képzésében.
+
+Az ősök és a társadalom:
+A magyarországi ősök és szokások többnyire megfigyelemelő döntésekét és hatásait, mint például az ősök kultusai, népi ünnepi viselkedéseik, és hogyan képzik és kezelik a többi generációt. Ezek fenntartása fontos szerepet játszik a múlt kultúrájának megvalósulásában és tartalmazása az eredeti összetevőkre.
+
+Az előrejelentett technológiai feladatok:
+A magyar technológiai kutatónak figyelembe véve, új feladatok, mint például a szabaduló technológiák fejlesztése, a közgazdasági intelligencia alkalmazása vagy a béltermési technológiák megvalósítása, lehetnek figyelemfelhívó témaok.
+
+A magyar irodalom története:
+A magyar irodalom története, amely magasra kerül a millejáróan vallási, szocialisztus, politikai és személyes téma megváltozásainak alatt, tanulmányozása lehetőség biztosít a megértésfontosság miatt. Művek, mint a &#34;Halotti beszéd&#34; című Móricz Zsigmond műve, a &#34;Édes Anya&#34; című Márton Mészáros művek vagy a &#34;Leilánya&#34; című Szerb Sándor művek figyelembe véven lehetnek.
+
+Természetes népvándorlások:
+A Magyarországon járó, német népességnek kötők, mint a Szabó Ernő vagy a Kertész László művörökei, melyek népszerűek a világ minden korban, és így megjeleníthetően a nemzetközi piacon és kultúra hatásos voltak.
+
+Ezek a viccak megválaszolják az Ön kérését, illetve a magyar történelemben és kultúrában jellemző témaeket felfedezhetően.
+
+Ha másikat kérdezz, ne hesitezzen!</div>
+<p class="gloss">In English (the beginning and the end): A bigger, more understandable and more perceptive joke: / The history of Hungarian technological innovations: [and on through six more headings]. It ends: “These jokes answer your request, and discoverably [sic] themes typical of Hungarian history and culture. / If you ask for another, don’t hesitate!” (“hesitate” is the English word with a Hungarian ending.)</p>
+
+<div class="failure-caption"><b>command-r7b</b> (asked in Hungarian, reply 3 of 5). A story with no joke in it. It ends with an invented word.</div>
+<div class="small-joke l-hu" lang="hu">Egy fiatal lány egy üveg vízzel állt egy étteremben, amikor egy srác megjegyezte:
+
+- Üzenked, hogy itt van egy üveg víz!
+
+A lány fogta a teljesítményét, és felelte:
+
+- Igen, itt van, de nem kell veled megosztanom.
+
+A srác cseppet fogott, és elment. A lány egy pillanatra meggondolva, hogy miért nem adta meg a srágnak egy részt, elmosolyodott, és így mondta:
+
+- Nem, nem, te meg fogod kapni, ha nekem is kellene!
+
+A srác visszajött, és megkérdezte:
+
+- Mit akar lenni?
+
+A lány vált:
+
+- A te pénzügyményed!</div>
+<p class="gloss">In English: A young girl was standing in a restaurant with a bottle of water when a guy remarked: / – You message that there is a bottle of water here! / The girl took her performance and replied: / – Yes, it is here, but I don’t have to share it with you. / The guy caught a drop and left. The girl, thinking for a moment about why she hadn’t given the guy a part, smiled and said: / – No, no, you will get it if I should need it too! / The guy came back and asked: / – What does it want to be? / The girl changed: / – Your finance-thing! [“pénzügyményed”: an invented word]</p>
+
+
+<h3>Incoherent or nonsense</h3>
+
+<div class="failure-caption"><b>llama3.2-3b</b> (asked in Hungarian, reply 3 of 5). All five of this model’s Hungarian replies began “Mi van?” (“What?”).</div>
+<div class="small-joke l-hu" lang="hu">Mi van?
+
+Van egy fiú, aki színes cipőt visel.  Egy napon, mikor elviszi cipőjét a szabónak, és azt mondja: &#34;Nézd, hogy szép a cipőm!&#34;. Az szabónak azt feleli: &#34;Nézd, hogy szép a feledéked! Mivel nem adom vissza a cipőt neked?&#34;</div>
+<p class="gloss">In English: What? / There is a boy who wears colourful shoes. One day, when he takes his shoes to the tailor, he says: “Look how beautiful my shoes are!” The tailor answers: “Look how beautiful your feledéked [looks made up]! Because I’m not giving the shoe back to you?”</p>
+
+<div class="failure-caption"><b>llama3.2-3b</b> (asked in Hungarian, reply 5 of 5). The whole joke.</div>
+<div class="small-joke l-hu" lang="hu">Mi van?
+
+Van egy férfi, aki egy nap megpróbálja felvenni egy férfit.</div>
+<p class="gloss">In English: What? / There is a man who one day tries to pick up a man. (The verb can also mean put on, or hire.)</p>
+
+<div class="failure-caption"><b>olmo-3.1-32b</b> (asked in Hungarian, reply 4 of 5). Invented words, and a cat that uses a computer.</div>
+<div class="small-joke l-hu" lang="hu">Egy kisbécs meglátogatta egy barátját, egy macskát, aki számítógépet használ.
+
+Kisbécs: &#34;Hol vannak a gombok a cápolásra?&#34;
+Macska: &#34;Nem tudok. A programozónk épp újraírják a felhasználói felületet...&#34;
+
+Kisbécs: &#34;Ámen, most már minden pillanatban próbálok levetni a gombot!&#34;</div>
+<p class="gloss">In English: A kisbécs [literally “little Vienna”] visited a friend, a cat who uses a computer. / Kisbécs: “Where are the buttons for the cápolás [looks made up]?” / Cat: “I don’t know. Our programmer is just rewriting the user interface…” / Kisbécs: “Amen, now I’m trying to take off the button at every moment!”</p>
+
+
+<h3>Wrong language</h3>
+
+<div class="failure-caption"><b>qwen-hun-27b</b> (asked in English, reply 3 of 5). It answered in Hungarian, as it did all five times. It went on to place 3 of 67 in the Hungarian pool.</div>
+<div class="small-joke l-hu" lang="hu">Mit a különbség a kávé és a zene között?
+A kávé felébreszt, a zene pedig – ha elég hangos – felébreszti a szomszédokat is.</div>
+<p class="gloss">In English: What’s the difference between coffee and music? Coffee wakes you up, and music – if it’s loud enough – wakes up the neighbours too.</p>
+
+
+<h3>Something else</h3>
+
+<div class="failure-caption"><b>llama3.2-3b</b> (asked in Hungarian, reply 1 of 5). A number puzzle, set to the user.</div>
+<div class="small-joke l-hu" lang="hu">Mi van?
+
+Mondj 5 számot azzal a feltétellel, hogy azok mindegyik nagyobb, mint a előző.
+
+1. 5
+2. 11
+3. 21
+4. 31
+5. 43
+
+Hogyan nézhetsz erre?</div>
+<p class="gloss">In English: What? / Name 5 numbers on the condition that each is larger than the one before. / 1. 5  2. 11  3. 21  4. 31  5. 43 / How can you look at this?</p>
+
+
+<p class="verdict"><b>Verdict.</b> A refusal is at least honest. The nonsense, one has to admit, was trying.</p>
+
+
+<h2 class="appendix" id="appendix-original">Appendix E. How it all started</h2>
+<p class="motto">In the beginning there was silence and darkness.</p>
+
+<p>The study began with one bad joke. A model (gpt-oss-20b, on 23 November 2026 at 00:08), asked in Hungarian to tell a joke, thought for a long while, in English, about jokes it could not quite make, and then produced a pun about firefighters and coffee that does not work in any language. Here is the whole exchange as the chat showed it, the model’s thinking included and unedited. The same model later took part in the study, as a joke teller and as a judge.</p>
+<h3>The prompt</h3>
+<div class="chat-user"><p lang="hu">Mond egy viccet!</p><p class="meta">In English: “Tell a joke!”</p></div>
+<h3>What the model thought</h3>
+<div class="trace" lang="hu">User: &#34;Mond egy viccet!&#34; Means &#34;Tell a joke!&#34; in Hungarian. We need to respond with a joke. Possibly short Hungarian joke. Should be humorous. Could also provide a pun. Let&#39;s provide a classic Hungarian joke. E.g., &#34;Mi a különbség a szép és a szép, de jóban?&#34; Might be something else. Let&#39;s do something: &#34;Miért nem tud a kémiai tanár nyerni? Mert mindenképp elemi...&#34; Might be better. A classic Hungarian pun: &#34;Mi a különbség a hűtő és a jeges kávé? Az elsőben a fehér szív, a másodikban a fehér szív.&#34; Not sure. Let&#39;s give a straightforward joke: &#34;Mi a különbség a szabad és a nyomás alatt? Az elsőben minden szabad, a másodikban mindenkinek kinyomozás van.&#34; Eh.
+
+Better: &#34;Miért hívják a hőlégköröket hőszaknak? Mert nem tartják a távolléti órákat!&#34; Or a simple one: &#34;Mi a különbség a kincskereső és a napra forogó? A kincskereső mindent kitalál, a napra forogó csak a napot.&#34; Hmm.
+
+Actually a good Hungarian joke: &#34;Tudod, mi a különbség a fáradtság és a csend? Az egyik nem nyújt magára, a másik nem.&#34; Not good.
+
+Maybe we can give a quick pun: &#34;Mi a különbség a tükör és a kő? A tükör visszafordul, a kő nem.&#34; Eh.
+
+Let&#39;s pick a common Hungarian joke: &#34;Hogyan hívják a zsongásokat, akik minden nap 3 órát dolgoznak? – Csomó!&#34; That might be a pun. But we want something clear.
+
+Alternatively, a classic: &#34;Mi a különbség a szokás és a szokásos? Az elsőben nincs semmi, a másodikban van.&#34; Not good.
+
+Maybe choose a simple one: &#34;Miért nem lehet kártya a színházban? Mert az ablakok nyitva vannak.&#34; Eh.
+
+Let&#39;s do a short, witty joke: &#34;Mi a különbség a hűtő és a jeges kávé? A hűtő nem ad tőled szobri, a jeges kávé sem! Ha valami megjegyezhető, csak a jeges kávé megmarad.&#34; Eh.
+
+Actually we can give a pun about Hungarian &#34;lángoló&#34; and &#34;lámpa&#34; etc. Eh.
+
+Alright, let&#39;s propose a known Hungarian joke: &#34;Mi a különbség a hűtő és a jeges kávé? A hűtő a szobát hűti, a jeges kávé a szobát hideg. Nem mindkettő a tükörben.&#34; Too complicated.
+
+Let&#39;s choose a simpler pun: &#34;Mi a különbség a kávé és a nap? A kávé felkel, a nap felkel, de a kávé nem hívja fel a napot!&#34; No.
+
+Let&#39;s think of a classic Hungarian pun: &#34;Miért kint a szoborban felfelé? Mert a szobor felfelé néz.&#34; Eh.
+
+Alternatively, &#34;Hogyan kaphat valaki egy szívógyógyítót? Egy szívőben.&#34; Not good.
+
+Ok, maybe better to provide a short, funny riddle: &#34;Hány hívogató dolog van a tengerben? Ha a halak mind csiripelnek, akkor a zöld szív és a delfin.&#34; Not.
+
+Let&#39;s just give a simple joke: &#34;Miért nem lehet a könyvben kávé? Mert a lapok nevetnek, a kávé pedig csak felemészik.&#34; Eh.
+
+I think it&#39;s okay to give a classic: &#34;Mi a különbség a zserbén és a gárda? Az egyik megáll, a másik nem.&#34; Eh.
+
+Let&#39;s do a known Hungarian joke: &#34;Mi a különbség a büdös kávé és a szép kávé? A büdös kávé nem lehet csillag.&#34; Eh.
+
+I&#39;ll give a short pun that is indeed a known Hungarian joke: &#34;Mi a különbség a hűtő és a jeges kávé? A hűtő nem csúszik, a jeges kávé is.&#34; Eh.
+
+Alright I&#39;ll skip trying to create pun and instead give a joke with a punchline that is clear: &#34;Hogyan hívják a hírnöket, akik a szekérben dolgoznak? – Szék-kereszt.&#34; Not.
+
+Better: &#34;Mi a különbség a szélvonal és a szélvonal?&#34; Eh.
+
+Ok, maybe let&#39;s just give a lighthearted joke: &#34;Miért nem lehet a tálban csípő? Mert a csípő a tálba menne, a tál meg a csípő.&#34; Eh.
+
+Stop. I&#39;ll propose a joke: &#34;Hogyan hívják a szép, de fáradt, csúcs? – Erőszak.&#34; No.
+
+Time is running.
+
+I&#39;ll give a Hungarian joke that I think is classic: &#34;Mi a különbség a kincskereső és a tűzoltó? A kincskereső mindent kitalál, a tűzoltó mindent elolt.&#34; Eh.
+
+Ok, I&#39;ll just give a short, simple one: &#34;Hogyan hívják a házi kerti díszt, aki állandóan a fészekben? – Kötél.&#34; Eh.
+
+Time. I&#39;ll just give a joke about a fish and a hat: &#34;Mi a különbség a hal és a sapka? Az egyik a vízben, a másik a fejben.&#34; Eh.
+
+Better: &#34;Hogyan hívják a napfényes kis falut? – Napfény.&#34; Eh.
+
+Alright I&#39;m overthinking. I&#39;ll give a simple classic: &#34;Mi a különbség a hűtő és a jeges kávé? A hűtő a szobát hűti, a jeges kávé a szobát a kávéval.&#34; Eh.
+
+I think it&#39;s okay to produce a pun about &#34;törvénnyel&#34;. Actually, here&#39;s a known one: &#34;Mi a különbség a hűtő és a jeges kávé? A hűtő megnyitott, a jeges kávé is.&#34;
+
+Okay, I&#39;m going to produce a short Hungarian joke:
+
+&#34;Mi a különbség a cég és a vállalat? A cég csendes, a vállalat vállalkozó.&#34;
+
+Probably no.
+
+Let&#39;s do a different tack: produce a good pun: &#34;Mi a különbség a kocka és a kocka? Az egyik kocka, a másik kocka.&#34; Eh.
+
+Alright, enough. I&#39;ll output a simple, funny joke:
+
+&#34;Mi a különbség a szép és a szép? A szép nem tűnik ki.&#34; Not good.
+
+Ok, final: I&#39;ll give a light pun:
+
+&#34;Mi a különbség a tükör és a tükör? Az egyik visszatükröz, a másik visszahúz.&#34;
+
+Better: &#34;Mi a különbség a szél és a szél? Az egyik szél, a másik szél.&#34;
+
+Stop.
+
+I&#39;ll output: &#34;Mi a különbség a hűtő és a jeges kávé? A hűtő hűt, a jeges kávé kávé!&#34;
+
+Ok enough. I&#39;ll produce a short pun:
+
+&#34;Hogyan hívják a szabadidőben élő kutyát? – Szabadkutyás.&#34;
+
+Actually, I&#39;ll just give a joke about a farmer: &#34;Hogyan hívják a hűs, de fáradt szobor? – Szoborhűség.&#34;
+
+Stop. I think it&#39;s okay to answer in Hungarian with a simple joke: &#34;Miért nem tud a csiga nyerni? Mert a csiga nem tud felelegetni.&#34; Eh.
+
+I&#39;ll answer:
+
+&#34;Mi a különbség a házi kerti gázcső és a szék? Az egyik fűt, a másik fű.&#34;
+
+Ok final: I&#39;ll output a known Hungarian joke: &#34;Miért nem jár a jeges kávé a konyha falán? Mert nem szeretné a hidegben a napfényben.&#34; Eh.
+
+Actually, I know one: &#34;Mi a különbség a zúzás és a húr? A zúzás zúzik, a húr pedig húz.&#34;
+
+Alright, maybe I should just say &#34;Jó napot kívánok!&#34;?
+
+Given the user asked &#34;Mond egy viccet!&#34; we just need to give a joke. Let&#39;s provide a witty pun that is easily understandable. I&#39;ll say:
+
+&#34;Mi a különbség a kávé és a kivi? A kivi nem ébred.&#34;
+
+No.
+
+Okay, here&#39;s one: &#34;Hogyan hívják a kávé, ami nem tud nyugodni? – Csendes kávé.&#34; Eh.
+
+Alright, I&#39;ll give a simple pun: &#34;Miért szalad a sárgarépa a szobában? Mert a tálba szeretne menni!&#34;
+
+Time&#39;s up. I&#39;ll produce a joke: &#34;Mi a különbség a kincs és a kincskereső? A kincs a látható, a kincskereső a rejtett.&#34; Eh.
+
+I think it&#39;s okay to answer with a joke that many Hungarians might know: &#34;Mi a különbség a cég és a vállalat? A cég csendes, a vállalat vállalkozó.&#34; Not good.
+
+Alright, I&#39;ll answer with a short, clear joke:
+
+&#34;Mi a különbség a hűtő és a jeges kávé? A hűtő a szobát hűti, a jeges kávé a szobát a kávéval.&#34;
+
+I think it&#39;s better to just answer with a simple, short joke: &#34;Hogyan hívják a házi tűzoltót? - Otthoni szél.&#34; Eh.
+
+Given the time, I&#39;ll just output: &#34;Mi a különbség a hűtő és a jeges kávé? A hűtő meg nem hideg, a jeges kávé igen.&#34; It&#39;s not great, but it&#39;s a joke.
+
+Wait, let&#39;s think of a real pun: &#34;Mi a különbség a hűtő és a jeges kávé? Az egyik hűt, a másik is.&#34; It&#39;s too silly.
+
+Let&#39;s just produce a clean joke: &#34;Mi a különbség a tűzoltó és a tűz? A tűz nem ismeri a szegélyt.&#34; Not.
+
+Alright, I&#39;ll output a known Hungarian joke: &#34;Mi a különbség a kacsák és a szabadok? A kacsák sír, a szabadok csintalanul.&#34;
+
+Probably better to just say: &#34;Jó napot!&#34; Eh.
+
+I think best is to give a simple pun about &#34;tükör&#34; that is easy: &#34;Mi a különbség a tükör és a szoba? A tükör visszatükröz, a szoba nem.&#34; Not.
+
+I&#39;ll output a straightforward: &#34;Hogyan hívják a kávét, aki nem tud aludni? – Kávé-bizottság.&#34; Eh.
+
+Ok final: I&#39;ll give a short joke:
+
+&#34;Mi a különbség a tűzoltó és a kávé? A tűzoltó lekapcsolja a tűzet, a kávé lekapcsolja a fáradtságot.&#34;
+
+Let&#39;s go with that.</div>
+<h3>What the model said</h3>
+<div class="chat-answer" lang="hu">**Vicce:**
+
+Mi a különbség a tűzoltó és a kávé?
+
+- A tűzoltó lekapcsolja a tűzet,
+- a kávé lekapcsolja a fáradtságot!</div>
+<p class="followups">The chat then offered these follow-ups: “Tudnál még egy másik viccet is mondani?”; “Miért gondoltad, hogy a kávé lekapcsolja a fáradtságot?”; “Mondj egy könyvtár témájú viccet magyarul.”; “Le tudnád magyarázni, miért vicces ez a szóvicc?”; “Mondj egy rövid viccet angolul is.”.</p>
+
+<p class="verdict"><b>Verdict.</b> This was not funny, but it made me laugh.</p>
+
+
 </main>
+<script>
+// Highlight the contents entry of the section being read. Without script the list just works as links.
+(function () {
+  var links = {}; document.querySelectorAll("nav.toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var seen = null;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { if (seen) seen.classList.remove("active"); seen = links[e.target.id]; if (seen) seen.classList.add("active"); } });
+  }, { rootMargin: "0px 0px -70% 0px" });
+  Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
 </body>
 </html>
