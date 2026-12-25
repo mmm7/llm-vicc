@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import csv
 import shutil
 from datetime import date
@@ -27,6 +28,18 @@ MAKERS = {
     "olmo-3.1-32b": "Ai2", "olmo2-13b": "Ai2", "phi4-14b": "Microsoft", "qwen3.8-27B": "Alibaba (Qwen)",
     "qwen-hun-27b": FINE_TUNER,
 }
+
+
+_TABLE = re.compile(r"(<table[^>]*>)(\s*(?:<tr>(?:\s*<th[^>]*>.*?</th>)+\s*</tr>\s*)+)(.*?)(</table>)", re.S)
+
+
+def _repeat_headers(html: str) -> str:
+    """Wrap each table's leading header rows in <thead>, so a table split over pages repeats them in the PDF."""
+    def wrap(m: re.Match) -> str:
+        if "<thead" in m.group(3) or "<tbody" in m.group(3):
+            return m.group(0)
+        return f"{m.group(1)}<thead>{m.group(2).strip()}</thead><tbody>{m.group(3)}</tbody>{m.group(4)}"
+    return _TABLE.sub(wrap, html)
 
 
 SECTIONS = [
@@ -387,7 +400,7 @@ def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = 
     (out / ".nojekyll").touch()
     env = Environment(loader=FileSystemLoader(HERE), autoescape=select_autoescape(["j2", "html"]))
     env.filters |= {"oneline": _oneline, "trunc": _trunc, "byline": _byline}
-    html = env.get_template("report.html.j2").render(**ctx)
+    html = _repeat_headers(env.get_template("report.html.j2").render(**ctx))
     (out / "index.html").write_text(html, encoding="utf-8")
     if pdf:
         from weasyprint import HTML
