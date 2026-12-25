@@ -119,7 +119,7 @@ def test_every_section_is_in_the_contents_and_has_its_anchor(tmp_path):
     for s in build.SECTIONS:
         assert f'href="#{s["id"]}"' in nav and f'id="{s["id"]}"' in html, s["id"]
         assert html.count(f'id="{s["id"]}"') == 1
-    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 9
+    assert html.count("Lorem ipsum") == len(build.placeholders(tmp_path / "res")) == 10
 
 
 def test_a_final_build_refuses_placeholders(tmp_path, monkeypatch):

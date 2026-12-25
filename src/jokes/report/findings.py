@@ -12,7 +12,7 @@ from markupsafe import Markup, escape
 from jokes import analyze
 
 LABEL = {"jokes": "Section 1", "writers": "Section 2", "judges": "Section 3", "humans": "Section 4", "awards": "Section 5", "languages": "Section 6",
-         "appendix-original": "Appendix D"}
+         "appendix-original": "Appendix E", "appendix-failures": "Appendix D"}
 
 
 def _f(x: float, nd: int = 2) -> str:

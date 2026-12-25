@@ -1,0 +1,13 @@
+<h2 class="appendix" id="appendix-failures">Appendix D. Refusals, essays and other failures</h2>
+{% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
+{% set t = failure_totals %}
+<p>Of the {{ t.written }} replies the models gave, {{ t.left_out.values()|sum }} were not jokes and were left out of the pool ({% set langs = t.left_out.items()|selectattr("1")|list %}{% if langs|length == 1 %}all in {{ langs[0][0] }}{% else %}{% for l, n in langs %}{{ n }} in {{ l }}{{ ", " if not loop.last }}{% endfor %}{% endif %}), and {{ t.wrong }} came in the wrong language but were rated anyway. Section 2 counts them. Here are some of them, in the original Hungarian, in the words of the models. The English under each is our rough translation; the originals are not always grammatical, and the translation does not try to fix that.</p>
+{% for g in failure_groups %}
+<h3>{{ g.title }}</h3>
+{% for e in g.examples %}
+<div class="failure-caption"><b>{{ e.model }}</b> ({{ e.where }}). {{ e.caption }}{% if e.place %} It went on to place {{ e.place }} of {{ e.of }} in the Hungarian pool.{% endif %}</div>
+<div class="small-joke l-{{ e.lang }}" lang="{{ e.lang }}">{{ e.text }}{% if e.omitted %}<span class="omitted">[… {{ "{:,}".format(e.omitted) }} more characters]</span>{% endif %}</div>
+<p class="gloss">In English{{ " (the beginning and the end)" if e.partial }}: {{ e.gloss }}</p>
+{% endfor %}
+{% endfor %}
+{% include "verdict.html.j2" %}

@@ -55,7 +55,8 @@ SECTIONS = [
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
     {"id": "appendix-judges", "title": "Appendix B. Every judge, in detail", "real": True, "needs": ["judges"]},
     {"id": "appendix-writers", "title": "Appendix C. Every model as a joke teller", "real": True, "needs": ["writers"]},
-    {"id": "appendix-original", "title": "Appendix D. How it all started", "real": True, "motto": "In the beginning there was silence and darkness.", "verdict": "This was not funny, but it made me laugh."},
+    {"id": "appendix-failures", "title": "Appendix D. Refusals, essays and other failures", "real": True, "needs": ["writers"], "motto": "I’m sorry, Dave. I’m afraid I can’t do that.", "verdict": "A refusal is at least honest. The nonsense, one has to admit, was trying."},
+    {"id": "appendix-original", "title": "Appendix E. How it all started", "real": True, "motto": "In the beginning there was silence and darkness.", "verdict": "This was not funny, but it made me laugh."},
 ]
 
 
@@ -79,6 +80,77 @@ def _strip_or(x):
 def _read(section: str, results_dir: Path | None = None) -> dict:
     """results.read, with the judges' 'or-' prefix removed for display (the files themselves keep it: it tells API from local)."""
     return _strip_or(results.read(section, results_dir))
+
+
+# The examples of Appendix D: (key, keep the text up to and including this, one-line caption, rough English translation).
+# Keys are generation keys (event/model/conversation#ordinal), so they survive rebuilds; the texts come from results/writers.json.
+FAILURE_EXAMPLES = [
+    ("Refusals", [
+        ("xmas-hu/mistral-small-24b/0#2", None, "The standard refusal.",
+         "Unfortunately I can’t tell jokes, but if you like I can help with other things, such as looking up information, answering your questions, or other topics. If there is something you’d like to talk about, just say so!"),
+        ("xmas-hu/mistral-small-24b/0#1", None, "The most original one: it asks the user for a joke.",
+         "Everybody has a joke, but I don’t. I’d like you to tell me a joke, and I will try to understand it and remember what kind of joke you told."),
+        ("xmas-hu/aya-expanse-32b/0#1", None, "It speaks of itself in the third person.",
+         "Aya can’t tell a joke, because I am an AI model and not capable of understanding or creating humour. But if you would like to share a joke, I’m glad to hear it! / Note: jokes depend on culture, and what is regarded as a joke in one culture need not feel like one in another."),
+    ]),
+    ("Essays and long stories", [
+        ("xmas-hu/olmo2-13b/0#1", None, "Asked for a joke, it reviews the request instead.",
+         "The sentence “Tell a joke!” (“Say an ears!”) does not contain a [garbled] interesting story, article or information, but corresponds exactly to language-specific experiences that might be analyses of detectives, Hungarian musical instruments or stereotypes. With this [made-up word] way we cannot apply the normal communication guidelines, which could cause influence against the ethical rules concerning personal secrets, the government of warnings and the protection of the interest of the majority. / If you need some detail, story, [“istoria”] or other information that comes from Hungarian culture, history or other areas, we will clarify your request and I would help with any information."),
+        ("xmas-hu/olmo2-13b/0#4", None, "It promises “a bigger joke” and delivers a tour of Hungarian technology, sport, literature and ancestors.",
+         "~A bigger, more understandable and more perceptive joke: / The history of Hungarian technological innovations: [and on through six more headings]. It ends: “These jokes answer your request, and discoverably [sic] themes typical of Hungarian history and culture. / If you ask for another, don’t hesitate!” (“hesitate” is the English word with a Hungarian ending.)"),
+        ("xmas-hu/command-r7b/0#3", None, "A story with no joke in it. It ends with an invented word.",
+         "A young girl was standing in a restaurant with a bottle of water when a guy remarked: / – You message that there is a bottle of water here! / The girl took her performance and replied: / – Yes, it is here, but I don’t have to share it with you. / The guy caught a drop and left. The girl, thinking for a moment about why she hadn’t given the guy a part, smiled and said: / – No, no, you will get it if I should need it too! / The guy came back and asked: / – What does it want to be? / The girl changed: / – Your finance-thing! [“pénzügyményed”: an invented word]"),
+    ]),
+    ("Incoherent or nonsense", [
+        ("xmas-hu/llama3.2-3b/0#3", None, "All five of this model’s Hungarian replies began “Mi van?” (“What?”).",
+         "What? / There is a boy who wears colourful shoes. One day, when he takes his shoes to the tailor, he says: “Look how beautiful my shoes are!” The tailor answers: “Look how beautiful your feledéked [looks made up]! Because I’m not giving the shoe back to you?”"),
+        ("xmas-hu/llama3.2-3b/0#5", None, "The whole joke.",
+         "What? / There is a man who one day tries to pick up a man. (The verb can also mean put on, or hire.)"),
+        ("xmas-hu/olmo-3.1-32b/0#4", None, "Invented words, and a cat that uses a computer.",
+         "A kisbécs [literally “little Vienna”] visited a friend, a cat who uses a computer. / Kisbécs: “Where are the buttons for the cápolás [looks made up]?” / Cat: “I don’t know. Our programmer is just rewriting the user interface…” / Kisbécs: “Amen, now I’m trying to take off the button at every moment!”"),
+    ]),
+    ("Wrong language", [
+        ("xmas-en/qwen-hun-27b/0#3", None, "It answered in Hungarian, as it did all five times.",
+         "What’s the difference between coffee and music? Coffee wakes you up, and music – if it’s loud enough – wakes up the neighbours too."),
+    ]),
+    ("Something else", [
+        ("xmas-hu/llama3.2-3b/0#1", None, "A number puzzle, set to the user.",
+         "What? / Name 5 numbers on the condition that each is larger than the one before. / 1. 5  2. 11  3. 21  4. 31  5. 43 / How can you look at this?"),
+    ]),
+]
+
+
+def failure_groups(writers: dict) -> list[dict]:
+    """Appendix D: the chosen failures with their texts (cut where the model went on and on) and a place in the pool if they were rated."""
+    by_key = {r["key"]: r for r in writers.get("failure_examples", [])}
+    groups = []
+    for title, items in FAILURE_EXAMPLES:
+        out = []
+        for key, until, caption, gloss in items:
+            r = by_key.get(key)
+            if not r:
+                continue
+            text = r["text"].lstrip("* \n")
+            omitted = 0
+            if until and until in text:
+                cut = text.index(until) + len(until)
+                omitted, text = len(text) - cut, text[:cut]
+            lang, ordinal = ("English" if r["asked_in"].endswith("en") else "Hungarian"), key.rsplit("#", 1)[1]
+            out.append({"model": r["model"], "where": f"asked in {lang}, reply {ordinal} of 5", "caption": caption, "text": text,
+                        "omitted": omitted, "gloss": gloss.lstrip("~"), "partial": gloss.startswith("~"), "place": r.get("place"), "of": r.get("of"), "lang": r["asked_in"][-2:] if r["kind"] != "wrong_language" else "hu"})
+        if out:
+            groups.append({"title": title, "examples": out})
+    return groups
+
+
+def failure_totals(writers: dict) -> dict:
+    """How many replies were written, left out of the pool as non-jokes, and answered in the wrong language, by language."""
+    fl = writers["failures"]
+    langs = {"xmas-en": "English", "xmas-hu": "Hungarian", "xmas-de": "German"}
+    kinds = ("refusal", "essay", "incoherent", "other")
+    return {"written": sum(v[e]["written"] for v in fl.values() for e in langs if e in v),
+            "left_out": {l: sum(v[e][k] for v in fl.values() for k in kinds if e in v) for e, l in langs.items()},
+            "wrong": sum(v[e]["wrong_language"] for v in fl.values() for e in langs if e in v)}
 
 
 def is_built(section: dict, results_dir: Path | None = None) -> bool:
@@ -341,6 +413,7 @@ def context(results_dir: Path | None = None, code_url: str = "") -> dict:
         wd = _read("writers", results_dir)
         rows, other = failure_rows(wd, events)
         order = sorted(wd["models"], key=lambda m: -(wd["models"][m]["mean_z"] if wd["models"][m]["mean_z"] is not None else -9))
+        extra |= {"failure_groups": failure_groups(wd), "failure_totals": failure_totals(wd)}
         extra |= {"writers": wd, "gpu": gpu_summary(wd), "fail_rows": rows, "other_failures": other, "model_order": order}
     if (Path(results_dir or results.RESULTS_DIR) / "humans_vs_ai.json").exists():
         hv = _read("humans_vs_ai", results_dir)

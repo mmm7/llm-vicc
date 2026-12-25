@@ -26,7 +26,7 @@ Sections 1 to 6 each have a motto, a box with serious and "Finding, but weird" i
 5. **Human awards**: by alias, at least 3 submitted batches in a language (63 entries qualify: 22 English, 28 Hungarian, 13 German); for fun, not measurement.
 6. **Languages**: three languages side by side, whether a model's humour or a judge's taste travels, "Is language the problem?".
 7. **Methods, limitations and thanks.**
-- **Appendix A** every joke ranked with its full text; **B** every judge in detail; **C** every model as a joke teller; **D** "How it all started" (the first Hungarian joke with the model's reasoning, verbatim from `data/original_hungarian_joke.txt`: gpt-oss-20b, 23 November 2026, 00:08).
+- **Appendix A** every joke ranked with its full text; **B** every judge in detail; **C** every model as a joke teller; **D** refusals, essays and other failures (eleven examples in the original Hungarian with our rough English translations, picked by hand: `FAILURE_EXAMPLES` in `report/build.py`; the translations are ours and not yet checked by a native speaker); **E** "How it all started" (the first Hungarian joke with the model's reasoning, verbatim from `data/original_hungarian_joke.txt`: gpt-oss-20b, 23 November 2026, 00:08).
 
 ## Static text to re-check when the data change
 

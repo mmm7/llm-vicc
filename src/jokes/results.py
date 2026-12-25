@@ -595,7 +595,24 @@ def writers_section(design: dict, jokes_data: dict, catalog_path: Path | None = 
         "thinking": {"thinks": len(think), "plain": len(plain), "thinks_mean_z": mean_of(think), "plain_mean_z": mean_of(plain)},
         "fatigue": fatigue,
         "wrong_language": sorted({(g["model"], g["event"], g["rate_event"]) for g in gens if g["rate_event"] != g["event"]}),
+        "failure_examples": failure_examples(gens, info, index),
     }
+
+
+def failure_examples(gens, info: dict, index: dict) -> list[dict]:
+    """Every reply that was left out of the pool or answered in the wrong language, with its text, for the report's examples."""
+    out = []
+    for g in gens:
+        wrong = g["rate_event"] != g["event"]
+        if not g["excluded"] and not wrong:
+            continue
+        row = {"key": g["key"], "model": g["model"], "asked_in": g["event"], "kind": classify_exclusion(g["exclude_reason"]) if g["excluded"] else "wrong_language",
+               "text": g["cleaned"].strip(), "place": None}
+        if not g["excluded"] and g["rate_event"] in index and g["key"] in index[g["rate_event"]]:
+            row["place"] = info[g["rate_event"]][index[g["rate_event"]][g["key"]]]["rank"]
+            row["of"] = len(info[g["rate_event"]])
+        out.append(row)
+    return sorted(out, key=lambda r: r["key"])
 
 
 def repeats_of(event: str, by_model: dict, info: dict, design_event: dict, shown: int = 5) -> dict:
