@@ -120,7 +120,7 @@ uv run jokes serve                    # http://127.0.0.1:8000
 uv run jokes serve --host 0.0.0.0     # reachable from a phone on the same network
 ```
 
-All texts a friend sees are in `src/jokes/texts.py`, one dictionary per language (a test checks they have the same keys); the page uses the event's language. `/` is a public page that says what the study is and links to the results once `report_url` is set in `config.toml`; `/healthz` is for the container. Open a path printed by `jokes links` on that address. Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
+All texts a friend sees are in `src/jokes/texts.py`, one dictionary per language (a test checks they have the same keys); the page uses the event's language. `/` is a public page that says what the study is and links to the results once `report_url` is set in `config.toml`; `/healthz` is for the container. Open a path printed by `jokes links` on that address. When an event is closed, the friend's page shows the report buttons and, if `data/personal.json` exists (`jokes results personal`), their own summary. Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
 
 ## Deployment
 
@@ -220,6 +220,7 @@ uv run jokes results writers       # section 2: how each model failed, and how t
 uv run jokes results judges        # section 3: every judge against the friends, costs, noise, self-preference, similarity -> results/judges.json (about 8 minutes; reads the CSV and the judgment log)
 uv run jokes results humans-vs-ai  # section 4: judges against the friends on the friends' own batches (about 35 s) -> results/humans_vs_ai.json; needs data/judge_batches_friends.json and the two data/judgments_friends_*.jsonl logs
 uv run jokes results awards        # section 5: the awards, from data/human_ratings.csv alone -> results/awards.json
+uv run jokes results personal      # the closing pages: data/personal.json, one summary per friend and language (private, git-ignored; needs results/awards.json and the two data/judgments_friends_*.jsonl logs; seconds)
 uv run jokes results languages     # section 6: the languages side by side -> results/languages.json (needs jokes.json, writers.json, judges.json)
 uv run jokes report                # results/*.json -> build/report/ (index.html, figures/, report.css, report.pdf); computes nothing
 uv run jokes report --no-pdf       # the same without the PDF

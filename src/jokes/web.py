@@ -7,6 +7,7 @@ The catalog is opened read-only.
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -19,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.datastructures import FormData
 
 from jokes import batching, db, rating
-from jokes.config import Config, Event
+from jokes.config import DATA_DIR, Config, Event
 from jokes.texts import TEXTS
 
 TEMPLATES = Jinja2Templates(directory=Path(__file__).with_name("templates"))
@@ -39,7 +40,8 @@ HEADERS = {
 }
 
 
-def create_app(config: Config, catalog_path: Path | None = None, rating_path: Path | None = None) -> FastAPI:
+def create_app(config: Config, catalog_path: Path | None = None, rating_path: Path | None = None, personal_path: Path | None = None) -> FastAPI:
+    personal_path = Path(personal_path or DATA_DIR / "personal.json")
     catalog_path = Path(catalog_path or db.DB_PATH)
     rating_path = Path(rating_path or rating.DB_PATH)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -87,6 +89,16 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
     def back(event: str, token: str) -> RedirectResponse:
         return RedirectResponse(f"/e/{event}/{token}", status_code=303, headers=HEADERS)
 
+    def personal(alias: str, event: str) -> tuple[bool, dict | None]:
+        """(is this friend in the report?, their summary for this language, if any). Read on every visit, so a new file needs no restart.
+
+        Without the file the page still works: it just has no summary, and the friend is assumed to be in the report."""
+        try:
+            friends_ = json.loads(personal_path.read_text(encoding="utf-8"))["friends"]
+        except (OSError, ValueError, KeyError):
+            return True, None
+        return alias in friends_, friends_.get(alias, {}).get(event)
+
     @app.get("/")
     def home(request: Request):
         return page(request, "home.html", report_url=config.report_url, code_url=config.code_url)
@@ -117,8 +129,11 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
         with friend(event, token) as (conn, alias, ev), catalog() as cat:
             base = f"/e/{event}/{token}"
             if rating.is_closed(conn, event):
-                return page(request, "closed.html", lang=ev.language, alias=alias, base=base,
-                            report_url=config.report_url, code_url=config.code_url)
+                in_report, me = personal(alias, event)
+                if me and me.get("closest_judge"):
+                    me = {**me, "closest_judge": {**me["closest_judge"], "judge": me["closest_judge"]["judge"].removeprefix("or-")}}
+                return page(request, "closed.html", lang=ev.language, alias=alias, base=base, in_report=in_report, me=me,
+                            min_batches=3, report_url=config.report_url, code_url=config.code_url)
             batch_id = batching.open_batch(conn, alias, event)
             if batch_id is not None:
                 return batch_page(request, conn, ev, token, batch_id)

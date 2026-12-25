@@ -440,3 +440,16 @@ def test_tiring_follows_the_same_friends_through_their_batches():
     assert t["faster"] == 4 and t["laughed_less"] == 4 and t["laughed_more"] == 0
     assert t["all"][0]["batches"] == 5 and t["stayers"][0]["agreement"] == 1.0
 
+
+
+def test_awards_of_finds_single_and_pair_awards_in_one_language():
+    awards = {
+        "oracle": {"xmas-en": [{"alias": "Fox", "event": "xmas-en"}], "xmas-hu": [{"alias": "Fox", "event": "xmas-hu"}]},
+        "speed_demon": [{"alias": "Lark", "event": "xmas-hu", "seconds": 20}],
+        "soulmates": {"xmas-en": [{"pair": ["Fox", "Lark"], "event": "xmas-en"}]},
+        "traditionalist": [],
+    }
+    assert results.awards_of(awards, "Fox", "xmas-en") == [{"award": "The Oracle"}, {"award": "The Soulmates", "with": "Lark"}]
+    assert results.awards_of(awards, "Fox", "xmas-hu") == [{"award": "The Oracle"}]
+    assert results.awards_of(awards, "Lark", "xmas-hu") == [{"award": "The Speed Demon"}]
+    assert results.awards_of(awards, "Lark", "xmas-en") == [{"award": "The Soulmates", "with": "Fox"}]

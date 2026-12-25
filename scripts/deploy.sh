@@ -27,7 +27,9 @@ docker save "$TAG" | gzip | ssh "$HOST" 'gunzip | docker load'
 echo "== copy data to $HOST:$DATA_DIR"
 ssh "$HOST" "umask 077 && mkdir -p '$DATA_DIR'"
 # each file is replaced atomically; rating.db and ratings.jsonl are never touched
-for f in data/jokes.db data/friends.json config.toml; do
+FILES="data/jokes.db data/friends.json config.toml"
+[ -f data/personal.json ] && FILES="$FILES data/personal.json"   # the closing pages' summaries (jokes results personal); optional
+for f in $FILES; do
   scp -q "$f" "$HOST:$DATA_DIR/.$(basename "$f").new"
   ssh "$HOST" "mv '$DATA_DIR/.$(basename "$f").new' '$DATA_DIR/$(basename "$f")'"
 done

@@ -25,3 +25,6 @@ data/judge_queue.stop
 
 # built report (the published copy is docs/)
 build/
+
+# What each friend did, for their closing page (jokes results personal): behaviour by alias, never committed.
+data/personal.json

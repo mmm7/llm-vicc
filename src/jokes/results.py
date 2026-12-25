@@ -1008,3 +1008,98 @@ def build_humans_vs_ai(source: Path | None = None, results_dir: Path | None = No
     records = [r for p in FRIENDS_LOGS for r in judge.read_log(p)]
     return write("humans_vs_ai", humans_vs_ai_section(design, fdesign, source, records, draws=draws),
                  [source, judge.DESIGN_PATH, judge.FRIENDS_DESIGN_PATH, *[p for p in FRIENDS_LOGS if p.exists()]], results_dir)
+
+
+# ---- the personal pages: a short summary per friend and language ----------------------------------------------
+
+PERSONAL_PATH = DATA_DIR / "personal.json"  # private: never committed; deployed next to friends.json
+
+AWARD_LISTS = (  # (results/awards.json key, name in the report); one winner row per language or one list
+    ("oracle", "The Oracle"), ("contrarian", "The Contrarian"), ("speed_demon", "The Speed Demon"),
+    ("easiest_to_amuse", "Easiest to Amuse"), ("head_over_heart", "Head over Heart"), ("short_and_sweet", "Short and Sweet"),
+    ("long_haul", "The Long Haul"), ("traditionalist", "The Traditionalist"), ("avant_garde", "The Avant-Gardist"),
+    ("soulmates", "The Soulmates"), ("opposites", "The Opposites"),
+)
+
+
+def awards_of(awards: dict, alias: str, event: str) -> list[dict]:
+    """The awards of one friend in one language, as {"award", "with"?}; a pair award names the other friend."""
+    out = []
+    for key, name in AWARD_LISTS:
+        rows = awards.get(key) or []
+        rows = [r for ev_rows in rows.values() for r in ev_rows] if isinstance(rows, dict) else rows
+        for r in rows:
+            if r.get("event") != event:
+                continue
+            if r.get("alias") == alias:
+                out.append({"award": name})
+            elif alias in r.get("pair", []):
+                out.append({"award": name, "with": next(x for x in r["pair"] if x != alias)})
+    return out
+
+
+def personal_section(design: dict, fdesign: dict, source, records: list[dict], awards: dict, events=EVENTS) -> dict:
+    """What each friend did in each language, for their own closing page.
+
+    Everything is counted per friend and language (a friend with two links has two entries). A friend with fewer than
+    MIN_BATCHES batches in a language gets counts and no comparisons: the agreement, the closest judge and the awards
+    need the same floor as the awards in the report."""
+    rows = analyze.ratings_rows(source)
+    cur = judge.latest(records)
+    out: dict[str, dict[str, dict]] = {}
+    overall: dict[str, float] = {}
+    for ev in events:
+        d, fd = design[ev], fdesign[ev]
+        items = list(d["jokes"])
+        ent = _entries(rows, ev, analyze.key_index(d))
+        orders = {a: {no: [x["key"] for x in sorted(b, key=lambda x: x["rank"])] for no, b in bs.items() if len(b) >= 2} for a, bs in ent.items()}
+        rankings = {a: list(bs.values()) for a, bs in orders.items()}
+        full = analyze.fit_pl([r for rs in rankings.values() for r in rs], items)
+        eligible = [a for a, bs in ent.items() if len(bs) >= MIN_BATCHES]
+        agreement = {}
+        for a in eligible:
+            gold = analyze.fit_pl([r for b, rs in rankings.items() if b != a for r in rs], items, start=full)
+            agreement[a] = statistics.fmean(analyze.spearman(list(range(len(r))), [-gold[k] for k in r]) for r in rankings[a])
+        jokes_total = sum(len(b) for bs in ent.values() for b in bs.values())
+        laughed_total = sum(x["laughed"] for bs in ent.values() for b in bs.values() for x in b)
+        overall[ev] = laughed_total / jokes_total
+        # the judges on this friend's own batches (first pass, as in section 4)
+        who = {i: tuple(w) for i, w in enumerate(fd["who"])}
+        close: dict[str, dict[str, list[float]]] = {}
+        for (j, e, batch, rep), r in cur.items():
+            if e != ev or rep != 0 or batch >= len(fd["batches"]) or r["batch_hash"] != judge.batch_hash(fd["batches"][batch]) or not r["ranking"]:
+                continue
+            a, no = who[batch]
+            mine = orders.get(a, {}).get(no)
+            if a in agreement and mine:
+                close.setdefault(a, {}).setdefault(j, []).append(_batch_rho(mine, r["ranking"]))
+        for a, bs in ent.items():
+            jokes = [x for b in bs.values() for x in b]
+            laughed = sum(x["laughed"] for x in jokes)
+            entry = {"language": LANGUAGES[ev], "batches": len(bs), "jokes": len(jokes), "laughed": laughed,
+                     "laugh_rate": _num(laughed / len(jokes), 4), "laugh_rate_all": _num(overall[ev], 4),
+                     "fastest_seconds": min(b[0]["seconds"] for b in bs.values())}
+            if a in agreement:
+                others = [v for k, v in agreement.items() if k != a]
+                entry["agreement"] = _num(agreement[a], 3)
+                entry["closer_than"] = _num(sum(v < agreement[a] for v in others) / len(others), 3) if others else None
+                scored = {j: statistics.fmean(v) for j, v in close.get(a, {}).items()}
+                if scored:
+                    best = max(scored, key=lambda j: (scored[j], j))
+                    entry["closest_judge"] = {"judge": best, "agreement": _num(scored[best], 2)}
+                entry["awards"] = awards_of(awards, a, ev)
+            out.setdefault(a, {})[ev] = entry
+    return {"min_batches": MIN_BATCHES, "events": list(events), "friends": out}
+
+
+def build_personal(source: Path | None = None, path: Path | None = None) -> Path:
+    """Write data/personal.json (private). Needs results/awards.json and the judges' logs on the friends' batches."""
+    source = Path(source or rating.PUBLIC_CSV)
+    design, fdesign = judge.load_design(), judge.load_design(judge.FRIENDS_DESIGN_PATH)
+    records = [r for p in FRIENDS_LOGS for r in judge.read_log(p)]
+    awards = read("awards")
+    data = personal_section(design, fdesign, source, records, awards)
+    inputs = [source, judge.DESIGN_PATH, judge.FRIENDS_DESIGN_PATH, RESULTS_DIR / "awards.json", *[p for p in FRIENDS_LOGS if p.exists()]]
+    path = Path(path or PERSONAL_PATH)
+    path.write_text(json.dumps({"meta": header("personal", inputs), **data}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return path

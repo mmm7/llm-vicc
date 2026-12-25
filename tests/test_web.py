@@ -333,3 +333,52 @@ def test_closed_page_names_the_alias_and_links_the_report(tmp_path):
     # without a published report the page keeps the "coming soon" line and has no buttons
     plain = TestClient(create_app(replace(config, report_url=""), rating_path=path)).get(URL).text
     assert "published here soon" in plain and "linkbutton" not in plain
+
+
+def _closed_site(tmp_path, personal=None, report=True):
+    import json
+
+    path = tmp_path / "rating.db"
+    conn = rating.connect(path)
+    friends.sync(conn, {"Otter": {"xmas-en": "secret", "xmas-hu": "titok"}, "Fox": {"xmas-en": "fox"}})
+    for ev in ("xmas-en", "xmas-hu"):
+        rating.set_closed(conn, ev, True)
+    pp = tmp_path / "personal.json"
+    if personal is not None:
+        pp.write_text(json.dumps({"friends": personal}), encoding="utf-8")
+    config = replace(load(), report_url="https://example.github.io/study" if report else "", code_url="")
+    return TestClient(create_app(config, rating_path=path, personal_path=pp))
+
+
+ME = {"language": "English", "batches": 4, "jokes": 20, "laughed": 7, "laugh_rate": 0.35, "laugh_rate_all": 0.1244, "fastest_seconds": 62,
+      "agreement": 0.55, "closer_than": 0.381, "closest_judge": {"judge": "or-gemma4-31b", "agreement": 0.47},
+      "awards": [{"award": "The Traditionalist"}, {"award": "The Soulmates", "with": "Gazelle"}]}
+
+
+def test_closed_page_shows_the_personal_summary(tmp_path):
+    client = _closed_site(tmp_path, {"Otter": {"xmas-en": ME, "xmas-hu": {**ME, "awards": [], "batches": 2, "agreement": None}}})
+    html = client.get(URL).text
+    assert "Your part of the study" in html and "ranked 4 pages with 20 jokes and ticked 7" in html
+    assert "35% of your jokes, against 12%" in html and "62 seconds" in html and "than those of 38% of the other friends" in html
+    assert "was gemma4-31b (agreement 0.47)" in html and "or-gemma4-31b" not in html  # the OpenRouter prefix is internal
+    assert "The Traditionalist, The Soulmates" in html
+
+
+def test_closed_page_summary_without_comparisons(tmp_path):
+    few = {k: ME[k] for k in ("language", "batches", "jokes", "laughed", "laugh_rate", "laugh_rate_all", "fastest_seconds")} | {"batches": 2}
+    html = _closed_site(tmp_path, {"Otter": {"xmas-en": few}}).get(URL).text
+    assert "ranked 2 pages" in html and "62 seconds" in html
+    assert "other friends" not in html and "AI judge" not in html and "Awards" not in html
+    assert "at least 3 pages in a language" in html
+
+
+def test_closed_page_without_a_summary_or_for_a_friend_outside_the_report(tmp_path):
+    # no personal file at all: the page works, with no summary, and the friend is taken to be in the report
+    html = _closed_site(tmp_path).get(URL).text
+    assert "Your part of the study" not in html and "appear only as Otter" in html
+    # a file that does not know this friend (e.g. a Dutch or Czech friend): no summary and no claim about the report
+    html = _closed_site(tmp_path, {"Otter": {"xmas-en": ME}}).get("/e/xmas-en/fox").text
+    assert "Your part of the study" not in html and "appear only as" not in html and 'href="/report"' in html
+    # no report published: no buttons, but the summary is still shown
+    html = _closed_site(tmp_path, {"Otter": {"xmas-en": ME}}, report=False).get(URL).text
+    assert "linkbutton" not in html and "published here soon" in html and "Your part of the study" in html

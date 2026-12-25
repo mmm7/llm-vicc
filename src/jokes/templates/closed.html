@@ -5,7 +5,7 @@
 <p>{{ t.closed_text }}</p>
 {% if report_url %}
 <p>{{ t.results_ready }}</p>
-<p>{{ t.alias_note.format(alias=alias) }}</p>
+{% if in_report %}<p>{{ t.alias_note.format(alias=alias) }}</p>{% endif %}
 <p class="actions">
   <a class="linkbutton" href="/report">{{ t.btn_report }}</a>
   <a class="linkbutton" href="/report.pdf">{{ t.btn_pdf }}</a>
@@ -13,5 +13,18 @@
 </p>
 {% else %}
 <p>{{ t.reveal }}</p>
+{% endif %}
+{% if me %}
+<section class="me">
+<h2>{{ t.me_title }}</h2>
+<ul>
+  <li>{{ t.me_ranked.format(batches=me.batches, jokes=me.jokes, laughed=me.laughed, rate=(100 * me.laugh_rate)|round|int, avg=(100 * me.laugh_rate_all)|round|int) }}</li>
+  <li>{{ t.me_fast.format(seconds=me.fastest_seconds) }}</li>
+  {% if me.agreement is defined and me.closer_than is not none %}<li>{{ t.me_agree.format(pct=(100 * me.closer_than)|round|int) }}</li>{% endif %}
+  {% if me.closest_judge %}<li>{{ t.me_judge.format(judge=me.closest_judge.judge, rho="%.2f"|format(me.closest_judge.agreement)) }}</li>{% endif %}
+  {% if me.awards %}<li>{{ t.me_awards.format(awards=me.awards|map(attribute="award")|join(", ")) }}</li>{% endif %}
+</ul>
+{% if me.agreement is not defined %}<p class="note">{{ t.me_few.format(n=min_batches) }}</p>{% endif %}
+</section>
 {% endif %}
 {% endblock %}

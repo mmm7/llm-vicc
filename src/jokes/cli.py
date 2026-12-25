@@ -754,6 +754,14 @@ def results_humans_vs_ai() -> None:
     typer.echo(f"wrote {results.build_humans_vs_ai()}")
 
 
+@results_app.command("personal")
+def results_personal() -> None:
+    """The closing pages: data/personal.json, one summary per friend and language. Private (git-ignored); deploy.sh copies it."""
+    from jokes import results
+
+    typer.echo(f"wrote {results.build_personal()}")
+
+
 @results_app.command("languages")
 def results_languages() -> None:
     """Section 6: the three languages side by side (needs results/jokes.json, writers.json and judges.json)."""
