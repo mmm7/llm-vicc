@@ -73,7 +73,7 @@ def load(path: Path = CONFIG_PATH) -> Config:
     }
 
     return Config(
-        base_url=llm["base_url"],
+        base_url=os.environ.get("LITELLM_BASE_URL") or llm["base_url"],
         # LiteLLM may run without auth; the OpenAI client still wants a non-empty string.
         api_key=os.environ.get(llm.get("api_key_env", "LITELLM_API_KEY"), "") or "none",
         timeout_s=float(llm.get("timeout_s", 300)),

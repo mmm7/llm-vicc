@@ -6,7 +6,7 @@
 set -euo pipefail
 
 HOST="${1:?usage: scripts/deploy.sh <ssh-host>}"
-DATA_DIR="${DATA_DIR:-/srv/vicc/data}"   # on the VM
+DATA_DIR="${DATA_DIR:?set DATA_DIR to the data directory on the VM}"
 NAME="${NAME:-vicc}"
 PORT="${PORT:-8544}"                              # bound to 127.0.0.1 on the VM only
 cd "$(dirname "$0")/.."

@@ -22,9 +22,10 @@ The pipeline, in order: `generate` (the models tell jokes) → `clean` and revie
    uv sync
    ```
 
-3. Edit `config.toml`: set the LiteLLM `base_url`, the models and the events. If your LiteLLM needs a key:
+3. Edit `config.toml`: set the models and the events. The `base_url` in the repository is a placeholder: put the real address in the environment (or in `config.toml` locally, uncommitted). If your LiteLLM needs a key:
 
    ```sh
+   export LITELLM_BASE_URL=https://your-litellm.example/v1
    export LITELLM_API_KEY=sk-...
    ```
 
@@ -126,7 +127,7 @@ All texts a friend sees are in `src/jokes/texts.py`, one dictionary per language
 `vicc.50.hu`: an outer Apache terminates TLS and forwards to the VM's Apache (`scripts/vicc.conf`), which proxies to a container on `127.0.0.1:8544`.
 
 - **The image holds code only** (`Dockerfile`, `.dockerignore`). Nothing from `data/` goes in, because the catalog names the model behind every joke and `friends.json` holds everybody's personal link. The image can therefore be moved without worry, but the study data must not.
-- **The VM's data directory** (`/srv/vicc/data`, mounted at `/data`) holds `jokes.db` (read-only catalog), `config.toml`, `friends.json`, and what the site writes: `rating.db`, `ratings.jsonl`, `backups/`. `generations.jsonl` and `annotations.json` stay on your machine.
+- **The VM's data directory** (whatever you pass as `DATA_DIR` to the deploy script; mounted at `/data`) holds `jokes.db` (read-only catalog), `config.toml`, `friends.json`, and what the site writes: `rating.db`, `ratings.jsonl`, `backups/`. `generations.jsonl` and `annotations.json` stay on your machine.
 - `JOKES_DATA_DIR` and `JOKES_CONFIG` point the code at it.
 - On start the container runs `jokes friends sync` (so adding or revoking a friend means: edit `friends.json`, run the deploy script) and then `jokes serve`.
 
@@ -144,7 +145,7 @@ sudo systemctl reload apache2
 docker exec vicc jokes backup           # try it; then add to cron, e.g. hourly
 ```
 
-`jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (all are kept; `--keep N` keeps only the newest N). Pull them off the VM now and then, e.g. `rsync -a <host>:/srv/vicc/data/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
+`jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (all are kept; `--keep N` keeps only the newest N). Pull them off the VM now and then, e.g. `rsync -a <host>:<data dir>/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
 
 ## Operating the live site
 

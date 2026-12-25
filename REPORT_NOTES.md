@@ -50,7 +50,7 @@ Most numbers come from the results files; this text does not.
 ## Open items
 
 - **Where it is published.** GitHub Pages is being configured; `report_url` and `code_url` in `config.toml` are commented out, so the landing page at `vicc.50.hu` shows "results are coming" until they are set. Copy `build/report/` to `docs/` to publish.
-- **Domain names and the server path** (`vicc.50.hu`, `litellm.example.org`, `/srv/vicc/data`): keep or replace with placeholders before the repository goes public.
+- **Domain names and the server path.** Decided 2026-12-25: `vicc.50.hu` stays public. The LiteLLM address and the data path on the VM were removed from the files and from the whole history (rewritten); the real LiteLLM address now comes from `LITELLM_BASE_URL`, and `DATA_DIR` must be given to `scripts/deploy.sh`.
 - **Real names.** Check that no committed file mentions a friend's real name (needs the people list in hand).
 - **Size of `data/judgments.jsonl`.** The tracked file is 24.9 MB (no reasoning); old versions in history are up to 50.8 MB (GitHub warns at 50 MB, refuses at 100 MB). Decide whether to rewrite history.
 - **Untracked files that must never be added:** `EMAILEK`, `data/.people.csv.swp`, `data/judgments.jsonl.001–003`, `data/rating.db.LOCAL`. Add them to `.gitignore`.
@@ -64,7 +64,7 @@ Most numbers come from the results files; this text does not.
 History checked: all 81 commits (now 111), all branches.
 
 - **Clean:** `friends.json`, `people.csv`, `rating.db`, `ratings.jsonl` and the backups were never committed. No API keys or private keys (`sk-...` in the first commit is a placeholder in the README). The only e-mail address is GitHub's no-reply one. No IP addresses. The private e-mail address does not appear in any commit, tag, message or tracked file, nor in the unreachable objects of the local repository.
-- **Visible if public:** the domain `vicc.50.hu` (`README.md`, `config.toml`, `scripts/vicc.conf`, `tests/test_rating.py`), the LiteLLM address (`config.toml`; it answers 401 without a key), the server path (`README.md`, `scripts/deploy.sh`). The first name appears as a commit author name and the GitHub user name is in the remote URL; both are public on GitHub anyway.
+- **Visible if public:** the domain `vicc.50.hu` (`README.md`, `config.toml`, `scripts/vicc.conf`, `tests/test_rating.py`), (the LiteLLM address and the server path were here too; scrubbed on 2026-12-25, see Open items). The first name appears as a commit author name and the GitHub user name is in the remote URL; both are public on GitHub anyway.
 - The data files (`generations.jsonl`, `annotations.json`, `judge_batches.json`) contain no domain names.
 
 ## Findings notes (what the report does not say, or says only briefly)

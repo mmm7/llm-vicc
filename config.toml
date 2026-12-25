@@ -26,7 +26,7 @@ models = [
 ]
 
 [litellm]
-base_url = "https://litellm.example.org/v1"
+base_url = "https://litellm.example.org/v1"   # placeholder: set the real address in LITELLM_BASE_URL
 api_key_env = "LITELLM_API_KEY"         # env var holding the key (leave unset if none needed)
 timeout_s = 300
 
