@@ -1,4 +1,5 @@
 import re
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,7 +17,8 @@ def site(tmp_path):
     path = tmp_path / "rating.db"
     conn = rating.connect(path)
     friends.sync(conn, {"Otter": {"xmas-en": "secret"}})
-    return TestClient(create_app(load(), rating_path=path)), conn
+    config = replace(load(), report_url="", code_url="")  # whatever config.toml says, the report is not published here
+    return TestClient(create_app(config, rating_path=path)), conn
 
 
 def count(conn, table):
@@ -294,7 +296,6 @@ def test_home_page_without_a_report_says_results_are_coming(site):
 
 
 def test_home_page_with_a_report_links_and_redirects(tmp_path):
-    from dataclasses import replace
 
     config = replace(load(), report_url="https://example.github.io/study", code_url="https://github.com/x/y")
     client = TestClient(create_app(config, rating_path=tmp_path / "r.db"))
@@ -313,3 +314,22 @@ def test_robots_keeps_crawlers_off_the_personal_links(site):
     client, _ = site
     r = client.get("/robots.txt")
     assert r.status_code == 200 and "Disallow: /e/" in r.text and r.headers["content-type"].startswith("text/plain")
+
+
+def test_closed_page_names_the_alias_and_links_the_report(tmp_path):
+
+    path = tmp_path / "rating.db"
+    conn = rating.connect(path)
+    friends.sync(conn, {"Otter": {"xmas-en": "secret", "xmas-hu": "titok"}})
+    rating.set_closed(conn, "xmas-en", True)
+    rating.set_closed(conn, "xmas-hu", True)
+    config = replace(load(), report_url="https://example.github.io/study", code_url="https://github.com/x/y")
+    client = TestClient(create_app(config, rating_path=path))
+    html = client.get(URL).text
+    assert "Hi Otter!" in html and "appear only as Otter" in html
+    assert 'href="/report"' in html and 'href="/report.pdf"' in html and 'href="https://github.com/x/y"' in html
+    hu = client.get("/e/xmas-hu/titok").text  # same page, in the friend's language
+    assert "Szia, Otter!" in hu and "Otter néven szerepelsz" in hu and ">A cikk<" in hu
+    # without a published report the page keeps the "coming soon" line and has no buttons
+    plain = TestClient(create_app(replace(config, report_url=""), rating_path=path)).get(URL).text
+    assert "published here soon" in plain and "linkbutton" not in plain

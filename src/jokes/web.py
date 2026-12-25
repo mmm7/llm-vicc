@@ -117,7 +117,8 @@ def create_app(config: Config, catalog_path: Path | None = None, rating_path: Pa
         with friend(event, token) as (conn, alias, ev), catalog() as cat:
             base = f"/e/{event}/{token}"
             if rating.is_closed(conn, event):
-                return page(request, "closed.html", lang=ev.language, alias=alias, base=base)
+                return page(request, "closed.html", lang=ev.language, alias=alias, base=base,
+                            report_url=config.report_url, code_url=config.code_url)
             batch_id = batching.open_batch(conn, alias, event)
             if batch_id is not None:
                 return batch_page(request, conn, ev, token, batch_id)

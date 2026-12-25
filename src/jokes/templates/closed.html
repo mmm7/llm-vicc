@@ -3,5 +3,15 @@
 <p class="hello">{{ t.hello.format(alias=alias) }}</p>
 <h1>{{ t.closed_title }}</h1>
 <p>{{ t.closed_text }}</p>
+{% if report_url %}
+<p>{{ t.results_ready }}</p>
+<p>{{ t.alias_note.format(alias=alias) }}</p>
+<p class="actions">
+  <a class="linkbutton" href="/report">{{ t.btn_report }}</a>
+  <a class="linkbutton" href="/report.pdf">{{ t.btn_pdf }}</a>
+  {% if code_url %}<a class="linkbutton" href="{{ code_url }}" rel="noopener noreferrer">{{ t.btn_code }}</a>{% endif %}
+</p>
+{% else %}
 <p>{{ t.reveal }}</p>
+{% endif %}
 {% endblock %}
