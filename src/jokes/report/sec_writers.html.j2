@@ -2,7 +2,7 @@
 {% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
 {% include "box.html.j2" %}
 
-<p>Every model was asked, in each language, for a joke and then for “one more”, until it had told five (English and Hungarian) or three (German). The friends never saw which model wrote what. Here is what went wrong before a joke reached them.</p>
+<p>Every model was asked, in each language, for a joke and then for “one more”, until it had told five (English and Hungarian) or three (German). The friends never saw which model wrote what. That is very few jokes: every number about a single model in this section rests on five jokes per language (three in German), so read the models as a description of this run, not as a measurement. Here is what went wrong before a joke reached them.</p>
 
 <h3>How the models failed</h3>
 <p>How to read the table: every cell holds three counts, for English / Hungarian / German. In the first row, “5/5/3” under Written means mistral-small-24b wrote five English, five Hungarian and three German replies, and “0/5/0” under Refused means it refused none of the English requests, all five Hungarian ones and none of the German. The models are sorted by how often they failed, most first.</p>
@@ -23,7 +23,7 @@
 
 <figure>
   <img src="figures/writers_strip.svg" alt="For each language, every model's jokes as dots with the model's average marked">
-  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Every joke is a dot, placed by how the friends ranked it among all the jokes of its language (0 is the middle; each step is one standard deviation of the ranking). The bar is the model’s average, and the number in brackets is how many of its jokes reached the friends. Models wrote only three to five jokes per language, so one joke can move a bar a long way. Such is the life of a stand-up comedian.</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Every joke is a dot, placed by how the friends ranked it among all the jokes of its language (0 is the middle; each step is one standard deviation of the ranking). The bar is the model’s average, and the number in brackets is how many of its jokes reached the friends. With only three to five jokes each, one joke can move a bar a long way. Such is the life of a stand-up comedian.</figcaption>
 </figure>
 
 <h3>Does one model stand apart?</h3>

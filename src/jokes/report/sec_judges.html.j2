@@ -6,7 +6,7 @@
 
 <figure>
   <img src="figures/judge_dots.svg" alt="Dot plot of every judge's agreement with the friends, by language">
-  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Each dot is a judge's agreement with the friends in one language; the thin line is the 90% range from resampling the rankings. The dashed lines are the ceiling: the friends do not fully agree with each other either, so even a perfect judge would reach only about {{ ceilings }}. † marks judges that in some language gave first place to the joke shown in one particular slot (usually the third) in at least 40% of the batches, where reading the jokes would give about 20% (position bias); their score says little about the jokes.</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Each dot is a judge's agreement with the friends in one language; the thin line is the 90% range from resampling the rankings. The dashed lines are the ceiling, with its value written above: the friends do not fully agree with each other either, so even a perfect judge would stay below it. † marks judges that in some language gave first place to the joke shown in one particular slot (usually the third) in at least 40% of the batches, where reading the jokes would give about 20% (position bias); their score says little about the jokes.</figcaption>
 </figure>
 
 <h3>What the judges cost</h3>
@@ -42,7 +42,7 @@
 <h3>Which judges think alike</h3>
 <figure>
   <img src="figures/judge_similarity.svg" alt="Heat map of how alike the friends and twelve judges rank the jokes">
-  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> How alike two judges rank the jokes, over every language both judged (Spearman ρ). The friends and the {{ sim.n }} judges closest to them. The colours start at {{ "%.1f"|format(sim.floor) }}, because every pair shown agrees at least that much. These judges agree with each other more closely ({{ "%.2f"|format(sim.among) }} on average) than with the friends ({{ "%.2f"|format(sim.with_friends) }}).</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> How alike two judges rank the jokes, over every language both judged (Spearman ρ). The friends and the {{ sim.n }} judges closest to them. The colours start at {{ "%.1f"|format(sim.floor) }}, because every pair shown agrees at least that much.</figcaption>
 </figure>
 
 {% include "verdict.html.j2" %}

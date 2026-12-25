@@ -64,7 +64,7 @@ def build(ctx: dict) -> list[dict]:
         size, think = writers.get("size", {}), writers.get("thinking", {})
         extra = ""
         if size.get("rho") is not None and think:
-            extra = " Nothing about the model explains it: size and standing are unrelated, and the models that think before answering do no better."
+            extra = " Nothing about the model seems to explain it: size and standing are unrelated, and the models that think before answering do no better."
         add("stands-apart", "finding", "writers",
             f"In Hungarian one model, {s['model']}, stands apart: {WORDS[s['top5']]} of the five best jokes are its.",
             f"<b>{s['model']}’s {s['jokes']} Hungarian jokes hold places {', '.join(map(str, s['ranks'][:-1]))} and {s['ranks'][-1]} "
@@ -122,9 +122,9 @@ def build(ctx: dict) -> list[dict]:
                 "The winning Hungarian joke has a word that breaks off into Kannada" + (
                     f", and all {top['appearances']} friends who saw it ranked it first." if unanimous else "."),
                 f"<b>The best Hungarian joke has a Kannada suffix in the middle of a word.</b> {', '.join(top['writers'])} wrote <i>tiszteletud</i> and then "
-                "ರವಾಗಿ, the Kannada adverb ending, in place of the Hungarian ending <i>-óan</i> (<i>tisztelettudóan</i>, “respectfully”). The two endings are visually similar. "
+                "ರವಾಗಿ, a Kannada adverb ending, in place of the Hungarian <i>-óan</i>. "
                 + (f"All {top['appearances']} friends who saw it ranked it first. " if unanimous else "")
-                + "It stayed in the pool unedited, on purpose.",
+                + "It stayed in the pool unedited, on purpose; the explanation is under the joke.",
                 see=("languages",), bold=["Hungarian joke", "breaks off into Kannada"])
 
     tm = (ctx.get("hva") or {}).get("top_match")
@@ -134,8 +134,7 @@ def build(ctx: dict) -> list[dict]:
             f"{w['judge']} and the friend {w['alias']} picked the same top two jokes, in the same order, in all {w['batches']} {w['language']} batches they shared.",
             f"<b>One machine and one friend agreed on the top of every batch.</b> In each of the {w['batches']} {w['language']} batches {w['alias']} ranked, "
             f"{w['judge']} put the same two jokes first and second, in the same order; in {w['exact']} of them it also ordered all five exactly as {w['alias']} did. "
-            f"Across all judges and friends, matching the top two in order happens in {100 * tm['top2']:.0f}% of batches (chance is {100 * tm['top2_chance']:.0f}%), "
-            f"so among {tm['triplets']:,} judge-and-friend pairs, a few going all the way is about what to expect"
+            "With this many judge-and-friend pairs, a few going all the way is about what to expect"
             + ". No judge ever matched a friend across a whole language, and none could: the friends do not agree with themselves that well.",
             see=("judges",), bold="picked the same top two jokes", summary=False)
 
@@ -180,12 +179,8 @@ def build(ctx: dict) -> list[dict]:
         took = "a third less" if 0.28 <= less <= 0.38 else f"{100 * less:.0f}% less"
         add("tiring", "odd", "jokes",
             f"By their third batch the friends laughed {how} and took {took} time over it, while ranking just as carefully.",
-            f"<b>Friends who stayed for {t['min_batches']} batches laughed {how} in their third batch than in their first.</b> The same {t['stayer_entries']} "
-            f"friend-language entries laughed at {100 * a['rate']:.0f}% of the jokes in their first batch and {100 * c['rate']:.0f}% in their third "
-            f"(90% ranges {100 * a['lo']:.0f}–{100 * a['hi']:.0f}% and {100 * c['lo']:.0f}–{100 * c['hi']:.0f}%), and the median batch took "
-            f"{a['seconds']:.0f} seconds, then {c['seconds']:.0f}; {t['faster']} of {t['stayer_entries']} were faster the third time. Their "
-            "rankings agreed with the friends’ overall ranking (the “golden ranking”, explained below) as well as before. So the laugh tick is a resource that runs out, and a batch is a good joke "
-            "told to a tired audience.",
+            f"<b>By their third batch the friends laughed {how} {'as' if 'as often' in how else 'than'} in their first, and took {took} time over it.</b> "
+            "The numbers, and why the later jokes were not simply worse, are under “Do the friends get tired?” below.",
             bold=f"laughed {how}")
 
     rep = (writers or {}).get("repeats", {}).get("xmas-en")

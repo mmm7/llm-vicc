@@ -88,6 +88,11 @@ def judge_dots(judges: dict, path: Path) -> Path:
         ceiling = judges["events"][ev]["ceiling"]
         ax.axvline(ceiling, color=COLOURS[ev], lw=1.1, ls=(0, (4, 3)), alpha=.8, zorder=1)
     ax.axvline(0, color="#999999", lw=1, zorder=1)
+    # name each ceiling above the plot, right-aligned on its own line and staggered so the labels never touch
+    for level, ev in enumerate(sorted(events, key=lambda e: judges["events"][e]["ceiling"])):
+        c = judges["events"][ev]["ceiling"]
+        ax.annotate(f'{judges["events"][ev]["language"]} ceiling {c:.2f}', xy=(c, 1), xycoords=("data", "axes fraction"),
+                    xytext=(-2, 3 + 10 * level), textcoords="offset points", ha="right", va="bottom", fontsize=8, color=COLOURS[ev])
     for y, n in zip(ys, order):
         for k, ev in enumerate(events):
             j = names[n].get(ev)

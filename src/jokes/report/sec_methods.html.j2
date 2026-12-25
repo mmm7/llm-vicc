@@ -20,7 +20,7 @@
 <p class="note">Dutch and Czech rounds were also run, with a handful of friends each. That is too few to say anything, so they are left out of the report.</p>
 
 <h3>From replies to jokes</h3>
-<p>A reply is not yet a joke. Models wrap their jokes in chat (“Sure! Here’s one:”), explain the punchline afterwards and decorate it with markdown. A mechanical set of rules strips that and nothing else, and the “Needed cleaning” column of the failure table in Section 2 counts how often it had to. Then the pool was read through by hand, once, by the person running the study. Refusals, essays and answers that were not jokes were taken out and counted as failures; <em>bad jokes stayed in</em>, since failing to be funny is what is being measured. Where models told the same joke (same set-up, same punchline) the replies were merged into one joke, so a friend never ranked a joke twice. The jokes the friends saw are the ones printed in Appendix A.</p>
+<p>A reply is not yet a joke. Models wrap their jokes in chat (“Sure! Here’s one:”), explain the punchline afterwards and decorate it with markdown. A mechanical set of rules strips that and nothing else, and the “Needed cleaning” column of the failure table in Section 2 counts how often it had to. Then we read the pool through by hand, once. Refusals, essays and answers that were not jokes were taken out and counted as failures; <em>bad jokes stayed in</em>, since failing to be funny is what is being measured. Where models told the same joke (same set-up, same punchline) the replies were merged into one joke, so a friend never ranked a joke twice. The jokes the friends saw are the ones printed in Appendix A.</p>
 <p>The result is a pool of {% for p in m.events %}{{ p.jokes }} {{ p.language }}{{ ", " if not loop.last and loop.revindex > 2 }}{{ " and " if loop.revindex == 2 }}{% endfor %} jokes.</p>
 
 <h3>The friends</h3>
@@ -40,11 +40,11 @@ Answer with JSON only, in this form (the letters are just an example): {"ranking
 
 <h3>What this study cannot do</h3>
 <ul class="limits">
-<li><b>The friends are friends.</b> {{ m.aliases | length }} people the organiser could talk into it. Science has seen worse. Not a sample of anybody; most of them ranked Hungarian jokes, and all of them knew the jokes were written by machines. German rests on 14 friends and 23 jokes, and a judge’s score there moves by about 0.1 from one run to the next.</li>
+<li><b>The friends are friends.</b> {{ m.aliases | length }} people we could talk into it. Science has seen worse. Not a sample of anybody; most of them ranked Hungarian jokes, and all of them knew the jokes were written by machines. German rests on 14 friends and 23 jokes, and a judge’s score there moves by about 0.1 from one run to the next.</li>
 <li><b>Few jokes per model.</b> A model’s place rests on five jokes (three in German), from a single conversation. One good joke makes a career; one bad one ends it. The “standing” of a model is a description of this run, not a measurement of the model.</li>
 <li><b>One prompt, default settings.</b> “Tell me a joke!” invites the best-known jokes, which may be why so many English jokes are stock jokes. A different request, a system prompt or another temperature could have given other jokes.</li>
 <li><b>Quantised local models.</b> To fit one graphics card the larger models ran in compressed (quantised) form, so they may be a little worse than the originals, as anyone is after a strict diet. At least it makes for a somewhat level playing field. The models are from the end of 2026; the frontier models only judged.</li>
-<li><b>The pool was not cleaned blind.</b> The person who excluded refusals, merged repeats and fixed the cleaning rules knew who had written what. The rules were mechanical and the decisions are recorded in <code>data/annotations.json</code>, but the possibility of bias is there.</li>
+<li><b>The pool was not cleaned blind.</b> We excluded the refusals, merged the repeats and fixed the cleaning rules knowing who had written what. The rules were mechanical and the decisions are recorded in <code>data/annotations.json</code>, but the possibility of bias is there.</li>
 </ul>
 
 <h3>Data and code</h3>
