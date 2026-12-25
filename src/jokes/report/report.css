@@ -69,4 +69,4 @@ section.placeholder h2 { margin-top: 2.2em; }
   #summary { break-before: page; } h3, figure, blockquote.joke, tr { break-inside: avoid; } h3 { break-after: avoid; } .lead { break-after: avoid; } .aside { break-inside: avoid; } .noprint { display: none; }
 }
 
-.keywords { font-size: .92em; color: var(--muted); margin-top: .4em; } .verdict { font-style: italic; text-align: center; margin: 1.8em 2em .6em; padding-top: .8em; border-top: 1px solid var(--rule); break-inside: avoid; } .verdict b { font-style: normal; font-family: "DejaVu Sans", sans-serif; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: .4em; }
+.opener { font-size: 1.05em; } .keywords { font-size: .92em; color: var(--muted); margin-top: .4em; } .verdict { font-style: italic; text-align: center; margin: 1.8em 2em .6em; padding-top: .8em; border-top: 1px solid var(--rule); break-inside: avoid; } .verdict b { font-style: normal; font-family: "DejaVu Sans", sans-serif; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: .4em; }
