@@ -7,7 +7,7 @@
 
 <figure>
   <img src="figures/laughs_vs_rank.svg" alt="Three scatter plots, one per language, of preference against laughs">
-  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Every joke is one dot. Left to right: how strongly the friends preferred it. Bottom to top: how often it made them laugh. The two agree closely (rank correlation {{ rho_range }}), so in this study “preferred” and “made me laugh” mostly mean the same thing. The laugh tick is less a second opinion than the same opinion in another voice.</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Every joke is one dot. Left to right: how strongly the friends preferred it. Bottom to top: how often it made them laugh. The two agree closely (rank correlation {{ rho_range }}), so in this study “preferred” and “made me laugh” mostly mean the same thing. The laugh tick is less a second opinion than the same opinion in another voice. Still, rank comes from the ordering, not the ticks, so a joke can make more friends laugh than one ranked above it.</figcaption>
 </figure>
 
 {% for ev in events %}
@@ -30,7 +30,7 @@
 {% for r in rows[::-1][:5] %}{{ small(r, ev) }}
 {% endfor %}
 {% set dv = by_key[e.most_divisive[0]] %}
-<p class="lead"><b>Most divisive</b>: no other joke’s position changed as much from one batch to the next. Overall it ranks {{ dv.rank }} of {{ e.jokes }}.</p>
+<p class="lead"><b>Most divisive</b>: no other joke’s place varied as much between batches. Overall it ranks {{ dv.rank }} of {{ e.jokes }}.</p>
 {{ small(dv, ev) }}
 {% endfor %}
 
@@ -43,6 +43,6 @@
   <img src="figures/tiring.svg" alt="Three line charts by batch number: laughs per joke fall, time per batch falls, agreement stays flat">
   <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Left to right: how often a joke made a friend laugh, how long a batch took, and how well the friend’s ranking agreed with the golden ranking, by the number of the batch the friend was on. The thin vertical lines are 90% ranges for the share of laughs.</figcaption>
 </figure>
-<p>The laughter did not survive: {{ "%.0f"|format(100 * sa[0].rate) }}%, then {{ "%.0f"|format(100 * sa[1].rate) }}%, then {{ "%.0f"|format(100 * sa[-1].rate) }}% of the jokes, and each batch took {{ "%.0f"|format(100 * (1 - sa[-1].seconds / sa[0].seconds)) }}% less time. Efficient, one might say; humourless, one might also say. What did not change is the quality of the ranking: agreement with the golden ranking stays between {{ "%.2f"|format(sa|map(attribute="agreement")|min) }} and {{ "%.2f"|format(sa|map(attribute="agreement")|max) }}. So the friends sped up and laughed less, but ranked as well as before. The jokes were drawn at random, so the later batches did not hold worse jokes: what wore out was the laughter, not the judgement.</p>
+<p>The laughter did not survive: {{ "%.0f"|format(100 * sa[0].rate) }}%, then {{ "%.0f"|format(100 * sa[1].rate) }}%, then {{ "%.0f"|format(100 * sa[-1].rate) }}% of the jokes, and the {{ ["first", "second", "third", "fourth", "fifth"][sa|length - 1] }} batch took {{ "%.0f"|format(100 * (1 - sa[-1].seconds / sa[0].seconds)) }}% less time than the first. Efficient, one might say; humourless, one might also say. What did not change is the quality of the ranking: agreement with the golden ranking stays between {{ "%.2f"|format(sa|map(attribute="agreement")|min) }} and {{ "%.2f"|format(sa|map(attribute="agreement")|max) }}. So the friends sped up and laughed less, but ranked as well as before. The jokes were drawn at random, so the later batches did not hold worse jokes: what wore out was the laughter, not the judgement.</p>
 {% endif %}
 {% include "verdict.html.j2" %}

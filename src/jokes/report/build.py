@@ -500,5 +500,10 @@ def build(out: Path | None = None, results_dir: Path | None = None, pdf: bool = 
     if pdf:
         from weasyprint import HTML
 
-        HTML(filename=str(out / "index.html")).write_pdf(str(out / "report.pdf"))
+        HTML(string=_print_footnotes(html), base_url=str(out) + "/").write_pdf(str(out / "report.pdf"))
     return out
+
+
+def _print_footnotes(html: str) -> str:
+    """For the PDF only: put the address of every link to another site in a footnote, since a printed link cannot be clicked."""
+    return re.sub(r'(<a href="(https?://[^"]+)"[^>]*>.*?</a>)', lambda m: f'{m[1]}<span class="fn">{m[2]}</span>', html, flags=re.S)

@@ -11,8 +11,7 @@ from markupsafe import Markup, escape
 
 from jokes import analyze
 
-LABEL = {"jokes": "Section 1", "writers": "Section 2", "judges": "Section 3", "humans": "Section 4", "awards": "Section 5", "languages": "Section 6",
-         "appendix-original": "Appendix E", "appendix-failures": "Appendix D"}
+LABEL = {"jokes": "Section 1", "writers": "Section 2", "judges": "Section 3", "humans": "Section 4", "awards": "Section 5", "languages": "Section 6"}
 
 
 def _f(x: float, nd: int = 2) -> str:
@@ -90,12 +89,22 @@ def build(ctx: dict) -> list[dict]:
         best = {e: max(judges["events"][e]["judges"], key=lambda j: j["rho"] or -1) for e in events}
         beat = [x for x in h if x["beat_all"]]
         add("judges-reach", "finding", "judges",
-            "The best AI judges come close to the friends; in "
-            + " and ".join(x["language"] for x in beat) + " they predict a friend as well as all the other friends together.",
+            "The best AI judges rank the jokes nearly as well as any judge could, given how much the friends disagree among themselves.",
             "<b>Against the friends’ ranking, the best judges are close to the ceiling.</b> " + "; ".join(
                 f"{'In' if i == 0 else 'in'} {name[e]} the best, {best[e]['judge']}, agrees with the friends at {_f(best[e]['rho'])} (the ceiling is {_f(judges['events'][e]['ceiling'])})"
                 for i, e in enumerate(events)) + ". Agreement here is Spearman’s rank correlation ρ: 1 means the same order, 0 no relation. The ceiling is the most any judge could reach given how noisy the friends’ ranking is.",
-            see=("humans", "languages"), bold="The best AI judges come close to the friends")
+            see=("humans", "languages"), bold="rank the jokes nearly as well as any judge could")
+        if beat:
+            langs_beat = " and ".join(x["language"] for x in beat)
+            rest = [x for x in h if not x["beat_all"]]
+            add("panel", "finding", "humans",
+                f"In {langs_beat} the best AI judges predict a friend as well as all the other friends together.",
+                f"<b>In {langs_beat} the best judges are worth the whole panel of friends.</b> Asked how one friend ranked a batch of five, "
+                "one other friend predicts it at a rank correlation of " + ", ".join(f"{_f(x['one'])} ({x['language']})" for x in h)
+                + "; all the other friends together at " + ", ".join(f"{_f(x['everybody'])}" for x in h) + ". "
+                + "At least as good as the whole panel: " + " and ".join(f"{len(x['beat_all'])} of {x['judges']} judges in {x['language']}" for x in beat) + ". "
+                + " ".join(f"In {x['language']} the best, {x['best']}, is worth {'about ' if x['best_worth'][0].isdigit() else ''}{x['best_worth']} friends." for x in rest),
+                see=("judges",), bold="predict a friend as well as all the other friends together")
 
     if langs:
         wp, jp = langs["writers"]["pairs"], langs["judges"]["pairs"]
@@ -135,7 +144,7 @@ def build(ctx: dict) -> list[dict]:
             f"<b>One machine and one friend agreed on the top of every batch.</b> In each of the {w['batches']} {w['language']} batches {w['alias']} ranked, "
             f"{w['judge']} put the same two jokes first and second, in the same order; in {w['exact']} of them it also ordered all five exactly as {w['alias']} did. "
             "With this many judge-and-friend pairs, a few going all the way is about what to expect"
-            + ". No judge ever matched a friend across a whole language, and none could: the friends do not agree with themselves that well.",
+            + ". No judge ever matched a friend across a whole language.",
             see=("judges",), bold="picked the same top two jokes", summary=False)
 
     if writers:
@@ -235,12 +244,5 @@ def build(ctx: dict) -> list[dict]:
             + ("The only friend who ever did the opposite is the winner of Head over Heart, below. " if awards.get("head_over_heart") else "")
             + "Hardly anybody ranks a joke last that made them laugh, and almost all laughs go to the jokes ranked first or second.", bold="almost the same as ranking first", summary=False)
 
-    if ctx.get("original"):
-        words = len(ctx["original"]["thinking"].split())
-        add("original", "odd", "appendix-original",
-            f"It all began with one terrible Hungarian joke by gpt-oss-20b, produced after {words} words of thinking.",
-            f"<b>The study began with a bad joke.</b> Asked in Hungarian to tell a joke, gpt-oss-20b thought for {words} words, "
-            "wrote a string of failed Hungarian puns, gave up several times (“Time’s up”), and finally told one about a firefighter and a coffee. "
-            "That is the joke that made us want to run the experiment.", bold="one terrible Hungarian joke", summary=False)
     out.sort(key=lambda f: f["id"] == "gpu")  # the GPU cost of a laugh is a fun fact, not a headline: last of the lot
     return out

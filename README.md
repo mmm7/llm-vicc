@@ -1,6 +1,10 @@
 # LLM Joke Study
 
-A double-blind study of jokes told by local open-weight LLMs. The models are served by Ollama behind LiteLLM. Friends rank the jokes in batches without knowing which model wrote what. The results are revealed as a very serious-looking paper.
+A double-blind study of jokes told by local open-weight LLMs. The models are served by Ollama behind LiteLLM. Friends ranked the jokes in batches of five without knowing which model wrote what, and 23 LLMs (local ones and frontier models through OpenRouter) were then asked to do the same. The results are a very serious-looking report, as a web page and a PDF.
+
+**Status (December 2026):** the 2026 study is done. Rating is closed and the report is built (see "The report").
+
+The pipeline, in order: `generate` (the models tell jokes) → `clean` and review (replies become a pool of jokes) → `serve` (friends rank them on the rating site) → `judge` (LLMs rank the same batches) → `results` (one numbers file per report section) → `report` (web page and PDF).
 
 ## Setup
 
@@ -115,7 +119,7 @@ uv run jokes serve                    # http://127.0.0.1:8000
 uv run jokes serve --host 0.0.0.0     # reachable from a phone on the same network
 ```
 
-All texts a friend sees are in `src/jokes/texts.py`, one dictionary per language (a test checks they have the same keys); the page uses the event's language. `/` is a public page that says what the study is and, at Christmas, will hold the results; `/healthz` is for the container. Open a path printed by `jokes links` on that address. Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
+All texts a friend sees are in `src/jokes/texts.py`, one dictionary per language (a test checks they have the same keys); the page uses the event's language. `/` is a public page that says what the study is and links to the results once `report_url` is set in `config.toml`; `/healthz` is for the container. Open a path printed by `jokes links` on that address. Ratings made while testing are real rows in `data/rating.db`: delete it and `data/ratings.jsonl` before sending out links.
 
 ## Deployment
 
@@ -167,7 +171,7 @@ Done once for the 2026 study (the rating is closed); kept as a checklist for a r
 1. **Last look at the jokes.** Review the jokes in all four events (`jokes show`, `jokes dupes`), including native-speaker comments. Fix, then `uv run jokes clean`, run the tests and commit. Once friends are rating, avoid changes.
 2. **Test the deployment end to end with a throwaway friend** (`jokes friends add -e xmas-en`, `scripts/deploy.sh <host>`, open the link on a phone, rank a batch, submit, reload).
 3. **Real friends only in `friends.json`.** Remove the test aliases with `jokes friends remove` (tokens of existing aliases never change, so remove and re-add one to get a new link). Fill `data/people.csv`, run `jokes friends import` and `jokes friends sync`, then `uv run jokes links --csv data/people.csv --message` and check each link is short and uses `https://vicc.50.hu`.
-4. **Wipe the test ratings:** `scripts/reset-ratings.sh <host>` shows what would go, asks you to type the host name, then deletes batches, `ratings.jsonl` and `backups/` on the VM. It refuses if anybody except the test friends (`TEST_ALIASES`, default Otter) has a batch, so it cannot wipe real ratings. Locally: `uv run jokes reset-ratings -a Otter --yes`. (The command runs inside the container, so deploy once after pulling this change.)
+4. **Wipe the test ratings:** `scripts/reset-ratings.sh <host>` shows what would go, asks you to type the host name, then deletes batches, `ratings.jsonl` and `backups/` on the VM. It refuses if anybody except the test friends (`TEST_ALIASES`, default Otter) has a batch, so it cannot wipe real ratings. Locally: `uv run jokes reset-ratings -a Otter --yes`.
 5. **Deploy** (`scripts/deploy.sh <host>`) and check `https://vicc.50.hu/healthz`.
 6. **Check the VM is clean:** `docker exec vicc python -c "import sqlite3; c=sqlite3.connect('/data/rating.db'); print([c.execute(f'select count(*) from {t}').fetchone()[0] for t in ('friends','batches','batch_jokes')])"` should print your number of links and `0, 0`.
 7. **Set up backups** (hourly cron `docker exec vicc jokes backup`) and make sure you can copy `backups/` off the VM.
@@ -206,7 +210,7 @@ Back on the main machine: `git fetch && git merge --ff-only origin/judge-remote`
 
 ## The report
 
-The public report (a web page and a PDF from one HTML source) is built from small result files, one per section. What it contains, what is still open and which text is static: `REPORT.md`.
+The public report (a web page and a PDF from one HTML source) is built from small result files, one per section. What it contains, what is still open and which text is static: `REPORT_NOTES.md`.
 
 ```sh
 uv run jokes export-ratings        # data/rating.db -> data/human_ratings.csv (aliases only, no tokens, no clock times; committed)
@@ -223,7 +227,7 @@ uv run jokes report --final        # refuses to build while any section is still
 
 - `results/<section>.json` files start with a `meta` header (the section, the date, and a short hash of each input file), so a stale file can be spotted. They hold aliases and counts only and are committed. Files: `jokes`, `writers`, `judges` (it also holds the top-5/top-10 baselines, from random halves of the friends and from chance, and the comparison of jokes that many models told with how the good judges rank them), `humans_vs_ai`, `awards`, `languages`.
 - The article's skeleton is `SECTIONS` in `report/build.py` (reading order, id, title, motto, verdict). A section whose template or results file is missing prints a Lorem ipsum placeholder. The contents list is generated from it: a sticky list on the left of wide screens (the section being read is highlighted by a few lines of optional script), a plain list under the headline box on narrow ones, and a contents list with page numbers in the PDF.
-- Look of the report: every quoted joke has a thin side-bar in its language's colour (English blue, Hungarian orange, German aqua; one definition, `COLOURS` in `report/figures.py`, shared by the figures and the page). Appendix A lists every joke in the friends' order with its full text; Appendix B lists every judge in detail (one table per language, plus cost, time and own-joke bonus); Appendix C lists every model as a joke teller; Appendix D shows examples of refusals, essays and nonsense (chosen and translated by hand in `FAILURE_EXAMPLES` in `report/build.py`, the texts from `failure_examples` in `results/writers.json`); Appendix E is the first Hungarian joke with the model's reasoning. Figures are numbered automatically in the order they appear.
+- Look of the report: every quoted joke has a thin side-bar in its language's colour (English blue, Hungarian orange, German aqua; one definition, `COLOURS` in `report/figures.py`, shared by the figures and the page). Appendix A lists every joke in the friends' order with its full text; Appendix B lists every judge in detail (one table per language, plus cost, time and own-joke bonus); Appendix C lists every model as a joke teller; Appendix D shows examples of refusals, essays and nonsense (chosen and translated by hand in `FAILURE_EXAMPLES` in `report/build.py`, the texts from `failure_examples` in `results/writers.json`); Appendix E is the first Hungarian joke with the model's reasoning. Figures are numbered automatically in the order they appear. Appendices have no finding boxes. In the PDF, every link to another site also gets its address as a footnote (`_print_footnotes` in `report/build.py`); the web page is left as it is.
 - `build/` is git-ignored. The published copy goes to `docs/` (GitHub Pages, branch `main`, folder `/docs`); `docs/` holds a placeholder test page until the real report is copied there.
 - The PDF needs WeasyPrint's system libraries and fonts (`libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`, `fonts-dejavu`, `fonts-noto-core`, `fonts-noto-color-emoji`; `poppler-utils` to look at the pages with `pdftoppm`). Python: `matplotlib`, `numpy`, `weasyprint`, `markdown` (in `pyproject.toml`). The report shows OpenRouter judges without their `or-` prefix; the results files keep it.
 - Code: `src/jokes/results.py` (the numbers), `src/jokes/report/` (`figures.py`, `build.py`, the template `report.html.j2` and `report.css`). Tests: `tests/test_results.py`.
@@ -246,31 +250,31 @@ The report covers English, Hungarian and German; Dutch and Czech were run with a
 
 `config.toml` uses LiteLLM aliases, not Ollama names.
 
-| Model | Lab | Events | Notes |
+| Model | Maker | Events | Notes |
 |---|---|---|---|
-| `qwen3.8-27B` | Alibaba | all | thinks first |
+| `qwen3.8-27B` | Alibaba (Qwen) | all | thinks first |
 | `gpt-oss-20b` | OpenAI | all | thinks first |
 | `gemma3-27b` | Google | en, hu | no longer served |
 | `gemma4-31b` | Google | all | thinks first |
 | `deepseek-r1-32b` | DeepSeek | en, hu, cs | thinks first; slow; Qwen-based distill |
 | `llama3.1-8b` | Meta | all | |
 | `llama3.2-3b` | Meta | en, hu, cs | the underdog |
-| `mistral-small-24b` | Mistral | all | |
+| `mistral-small-24b` | Mistral AI | all | |
 | `phi4-14b` | Microsoft | all | |
-| `olmo2-13b` | AI2 | en, hu | English-centric |
-| `olmo-3.1-32b` | AI2 | en, hu | instruct variant; English-centric |
-| `glm4-9b` | Zhipu | en, hu | |
+| `olmo2-13b` | Ai2 | en, hu | English-centric |
+| `olmo-3.1-32b` | Ai2 | en, hu | instruct variant; English-centric |
+| `glm4-9b` | Zhipu AI | en, hu | |
 | `command-r7b` | Cohere | en, hu | no longer served |
 | `command-r-35b` | Cohere | en, hu | |
 | `aya-expanse-32b` | Cohere | all | multilingual; Hungarian not among its languages |
-| `eurollm-22b` | UTTER project | all | EU languages; community GGUF |
-| `qwen-hun-27b` | community | en, hu | Hungarian fine-tune of Qwen; thinks first |
+| `eurollm-22b` | EuroLLM consortium | all | EU languages; community GGUF |
+| `qwen-hun-27b` | csabeszkukesz (community) | en, hu | Hungarian fine-tune of Qwen; thinks first |
 
-English and Hungarian have 5 jokes per model. German and Dutch have 3 jokes from 8 models, and Czech 3 jokes from 10, because fewer raters are expected. Weak and small models stay in on purpose: they make a "does size matter?" figure and a multilingual robustness section possible. Generic aliases (`chat-default`, …) are avoided because they hide the model.
+English and Hungarian have 5 jokes per model. German and Dutch have 3 jokes from 8 models, and Czech 3 jokes from 10, because fewer raters were expected. Weak and small models were kept in on purpose, for the size figure (Section 2) and the language comparison (Section 6). Maker names are the ones the report uses (`MAKERS` in `report/build.py`). Generic aliases (`chat-default`, …) are avoided because they hide the model.
 
 ## Data
 
-All tracked in git unless noted. Keep the repository private until the reveal; since the tokens and names are git-ignored, it can be published afterwards.
+All tracked in git unless noted. The tokens and the real names are git-ignored, so the repository can be made public (see the open items in `REPORT_NOTES.md` first).
 
 - `data/generations.jsonl`: append-only log of every reply.
 - `data/annotations.json`: manual decisions (exclusions, edits, moves, merge groups).
@@ -282,4 +286,4 @@ All tracked in git unless noted. Keep the repository private until the reveal; s
 - `data/people.csv` (git-ignored, **keep a private copy**): the only record of who is which animal.
 - `data/rating.db` (git-ignored, cannot be rebuilt, **back it up**): friends, batches, rankings. Each submission is also appended to the git-ignored `data/ratings.jsonl`.
 
-See `DESIGN.md` for how it works and `REPORT.md` for the state of the report.
+See `DESIGN.md` for how it works and `REPORT_NOTES.md` for the state of the report.

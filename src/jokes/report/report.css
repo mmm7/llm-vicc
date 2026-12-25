@@ -66,6 +66,11 @@ section.placeholder h2 { margin-top: 2.2em; }
   nav.toc { font-size: 12.5px; line-height: 1.2; } nav.toc li { margin: 0; }
   nav.toc a::after { content: leader(".") target-counter(attr(href url), page); }
   body { font-size: 10.5pt; } main { max-width: none; padding: 0; } h1 { font-size: 26pt; } h2 { font-size: 16pt; break-after: avoid; }
+  /* links to other sites: the address goes into a footnote, since a printed link cannot be clicked */
+  span.fn { float: footnote; font: 8pt/1.3 "DejaVu Sans", sans-serif; font-style: normal; color: var(--ink); word-break: break-all; text-align: left; }
+  ::footnote-call { font-size: 7pt; vertical-align: super; line-height: 0; color: var(--accent); }
+  ::footnote-marker { font-size: 8pt; color: var(--muted); }
+  @page { @footnote { border-top: .5pt solid var(--rule); padding-top: 2mm; margin-top: 3mm; } }
   #summary, #judges { break-before: page; } h3, figure, blockquote.joke, tr, table.compact { break-inside: avoid; } table.awards { break-inside: auto; } h3 { break-after: avoid; } .lead { break-after: avoid; } .aside { break-inside: avoid; } .noprint { display: none; }
 }
 

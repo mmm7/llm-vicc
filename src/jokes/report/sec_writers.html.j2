@@ -14,7 +14,7 @@
 
 <h3>The same joke again</h3>
 {% set rp = writers.repeats %}{% set en = rp["xmas-en"] %}
-<p>Models also repeated jokes, mostly in English: {{ en.told_by_many }} jokes were told independently by four or more models, and they account for {{ "%.0f"|format(100 * en.share_of_many) }}% of all the replies. The most told:</p>
+<p>Models also repeated jokes, mostly in English: {{ en.told_by_many }} jokes were told independently by four or more models, and they account for {{ "%.0f"|format(100 * en.share_of_many) }}% of the English replies. The most told:</p>
 <table class="compact">
 <tr><th>Joke</th><th class="n">Models</th><th class="n">Times told</th><th class="n">Place among {{ en.of }}</th></tr>
 {% for r in en.most_told %}<tr><td>{{ r.text|oneline|trunc(70) }}</td><td class="n">{{ r.models }}</td><td class="n">{{ r.times }}</td><td class="n">{{ r.rank }}</td></tr>

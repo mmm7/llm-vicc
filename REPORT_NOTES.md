@@ -1,5 +1,7 @@
 # The report: status and notes
 
+Internal working notes, not the report. The report itself is built into `build/report/` (`index.html` and `report.pdf`) and published from `docs/`; how to build it is in `README.md`, "The report".
+
 Status (2026-12-25): **built.** `uv run jokes report --final` builds the web page and the PDF with no placeholder left. What remains is review and publication (see "Open items").
 
 The idea: a full public report, serious in tone and playful in content: a mock scientific paper about whether language models are funny and whether they know funny when they see it. The humans' ranking is the gold standard ("golden ranking"). The data and method are in `DESIGN.md`; how to build the report is in `README.md`, "The report"; this file records what the report contains, what its static text depends on, and what is still open.
@@ -22,27 +24,26 @@ Sections 1 to 6 each have a motto, a box with serious and "Finding, but weird" i
 1. **The jokes themselves**: golden ranking, joke of the study and top/bottom five per language, how reliable the friends are, "Do the friends get tired?".
 2. **The models as joke tellers**: failure table, the same joke again, does one model stand apart, GPU cost of a laugh, size and thinking, comedic fatigue.
 3. **The models as judges**: ranking of judges against the golden ranking with the ceiling, cost table, do the judges find the favourites, own-joke bonus, which judges think alike.
-4. **Humans against AIs**: how many friends a judge is worth (mini-table and panel curve), getting the top right, jokes the friends loved and the judges did not.
+4. **Humans against AIs**: a serious box (in Hungarian and German the best judges are worth the whole panel of friends; it is also the Section 4 line in "At a glance") and a weird one (one judge and one friend agree on every top two); how many friends a judge is worth (mini-table and panel curve), getting the top right, jokes the friends loved and the judges did not.
 5. **Human awards**: by alias, at least 3 submitted batches in a language (63 entries qualify: 22 English, 28 Hungarian, 13 German); for fun, not measurement.
 6. **Languages**: three languages side by side, whether a model's humour or a judge's taste travels, "Is language the problem?".
 7. **Methods, limitations and thanks.**
-- **Appendix A** every joke ranked with its full text; **B** every judge in detail; **C** every model as a joke teller; **D** refusals, essays and other failures (eleven examples in the original Hungarian with our rough English translations, picked by hand: `FAILURE_EXAMPLES` in `report/build.py`; the translations are ours and not yet checked by a native speaker); **E** "How it all started" (the first Hungarian joke with the model's reasoning, verbatim from `data/original_hungarian_joke.txt`: gpt-oss-20b, 23 November 2026, 00:08).
+- **Appendix A** every joke ranked with its full text; **B** every judge in detail; **C** every model as a joke teller; **D** refusals, essays and other failures (eleven examples in the original Hungarian with our rough English translations, picked by hand: `FAILURE_EXAMPLES` in `report/build.py`; the translations are ours and not yet checked by a native speaker); **E** "How it all started" (no box: appendices have none; the first Hungarian joke with the model's reasoning, verbatim from `data/original_hungarian_joke.txt`: gpt-oss-20b, 23 November 2026, 00:08).
 
 ## Static text to re-check when the data change
 
 Most numbers come from the results files; this text does not.
 
-- **Mottos** (`motto` in `SECTIONS`, `report/build.py`). The user wants them funny and random; change freely. Spare ideas: "Why so serious?", "And now for something completely different.", "Man against machine, in five jokes at a time.", "I'm sorry, Dave. I'm afraid I can't do that.", "Tell me you're a language model without telling me you're a language model."
+- **Mottos** (`motto` in `SECTIONS`, `report/build.py`). Meant to be funny and random; change freely. Spare ideas: "Why so serious?", "And now for something completely different.", "Man against machine, in five jokes at a time.", "I'm sorry, Dave. I'm afraid I can't do that.", "Tell me you're a language model without telling me you're a language model."
 - **Verdicts** (`verdict` in `SECTIONS`). Section 5's verdict is "The awards are imaginary, the animals are real." (the longer ending was removed on 2026-12-25).
 - **Abstract** (`sec_abstract.html.j2`): the claims about the best judges and the stock jokes are prose.
-- **Methods** (`sec_methods.html.j2`): "about $8" for judging the friends' own batches, the prompts, the share caps (35/50/60%), "fourteen friends in two languages", the sentence that the code was written with Claude Code (remove if unwanted). The thanks include the friend who predicted that gemma would be better in Hungarian (do not name them) and the eleven friends who sent comments.
+- **Methods** (`sec_methods.html.j2`): "about $8" for judging the friends' own batches, the prompts, the share caps (35/50/60%), "fourteen of them in more than one language" (13 friends in two languages, 1 in three), the sentence that the code was written with Claude Code (remove if unwanted). The thanks include the friend who predicted that gemma would be better in Hungarian (do not name them) and the eleven friends who sent comments.
 - **Section 1**: the "tired" paragraph reads the numbers from the results but its conclusion ("what wore out was the laughter, not the judgement") is prose.
 - **Section 6**: "Is language the problem?" names EuroLLM and Aya Expanse. Aya Expanse covers 23 languages, listed on its model card (https://huggingface.co/CohereLabs/aya-expanse-32b): German yes, **Hungarian not** (confirmed 2026-12-25; earlier drafts hedged).
 
 ## Decisions
 
 - The report is in English only (the personal pages stay in each friend's language); awards need at least 3 batches; the whole repository goes public, including the remote branch `judge-remote` (judgments only).
-- **Humans against AIs** was dropped as a section on 2026-12-24 and made a section again the same day; the numbering is the one above.
 - Weak jokes stay in the pool (failing to be funny is what is measured). Refusals and non-jokes are excluded but counted as failures. Odd but valid texts (the Kannada word) stay unedited.
 - Left out of the awards on purpose: Philosopher, Marathoner, night owls and early birds (time zones); Laugh-and-Bury and Toughest Crowd (nobody won the first, 19 of 63 entries never ticked for the second); Defender of the Doomed (nobody did it more than once).
 
@@ -55,7 +56,7 @@ Most numbers come from the results files; this text does not.
 - **Untracked files that must never be added:** `EMAILEK`, `data/.people.csv.swp`, `data/judgments.jsonl.001–003`, `data/rating.db.LOCAL`. Add them to `.gitignore`.
 - **Personalised pages** (not built, not agreed): the closed page of a friend would show a summary for their alias (batches, agreement with the crowd, laugh rate, fastest batch, awards, most similar AI), from a `personal.json` per alias deployed to the VM next to `friends.json`, never committed. Dutch and Czech friends would get the thank-you page and the link only.
 - **Not built from the original plan:** originality labelling of jokes (famous or not) by a frontier model; the "taste map" of friends and AIs and "which friend is most like which AI"; `humans.json`.
-- **Review passes planned** (2026-12-25): more de-duplication between "At a glance", the boxes and the text; shorter captions; whether to add a short definitions table (golden ranking, ρ, ceiling, Plackett–Luce) at the start.
+- **Review passes** (2026-12-25). Done: the At a glance links match their boxes, Appendix E has no box, the abstract names the languages of its reliability numbers, external links are footnotes in the PDF, and a round of wording fixes (tiring, most divisive, own-joke bonus, Avant-Gardist at zero). Still open: "good judges" means three groups (the 12 closest to the friends in Fig. 8, the 13 with mean ρ ≥ 0.6 in Fig. 7, ρ ≥ 0.4 for the own-joke bonus); pick one name and definition. Also: a short definitions box at the start (golden ranking, ρ, ceiling, standing in standard deviations, stock joke, viewing), so the repeated definitions in Sections 3 and 6 can go; the Section 6 box's "over the 7 models" (two of its correlations use 14 and 8 models); the deepseek box's "not a one-language slip" sentence; the one-way title of "Jokes the friends loved and the judges did not"; shorter captions.
 - `DESIGN.md` is older than the code: its build-order list stops at "section 1 and the skeleton are done".
 
 ## Repository audit before going public (2026-12-23)
@@ -72,7 +73,7 @@ Numbers were checked against the data on 2026-12-23/24; the report states the on
 
 - **Own-joke bonus.** A first version credited the near-random judges (olmo, aya, llama3.1) with enormous bonuses: an artefact (a judge scoring at random looks as if it prefers the jokes the friends disliked). Fixed by predicting each judge's score from its own agreement with the friends; only judges with mean ρ of 0.4 or more are measured. Four models, 10 to 13 jokes each: a hint.
 - **Rerunning a judge.** The two passes differ by a median of 0.03 in ρ, but a weak judge can move a lot (llama3.1-8b in Hungarian: 0.45 between passes). qwen3.8-27B in German has three passes, pooled (0.65; two passes alone gave 0.60 in `DESIGN.md`).
-- **The newer Qwen is the worse judge** (qwen3.6-27b 0.58 / 0.74 / 0.80; qwen3.8-27B 0.47 / 0.72 / 0.65). Thinking longer is no general rule: among the local thinking judges the correlation between tokens and ρ is only 0.22. Do not guess at a cause in print.
+- **The newer Qwen is the worse judge** (qwen3.6-27b 0.58 / 0.74 / 0.80; qwen3.8-27B 0.47 / 0.72 / 0.65). Thinking longer is no general rule: among the local thinking judges the correlation between tokens and ρ is only 0.22. The report gives no cause, on purpose.
 - **Costs.** The log's own bill is $14.37 against the dashboard's $14.40; gemini-4-neon alone was $7.35. gpt-6.2-sol writes 22 tokens a call and scores 0.70 / 0.75 / 0.82; cheap and quiet judges are no worse.
 - **Top 5 is low in English** because the target is noisy (two random halves of the friends share 2.4 of five favourites, against 3.6 in Hungarian and 3.3 in German) and because the friends like the stock jokes the judges mark down (friends' average z +0.87, judges' +0.31, n = 8). Hungarian and German have no stock jokes, so this cannot be tested there.
 - **The bottom of the English table is deepseek-r1-32b's**: five of the nine lowest-ranked English jokes, none of which made a friend laugh. Check the count against the final table before quoting it.

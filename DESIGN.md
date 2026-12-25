@@ -212,13 +212,13 @@ Can a model recognize a good joke? The humans are the gold standard; models do t
 - **Ordinal effect**: strength and laugh rate versus joke ordinal, per model and pooled ("comedic fatigue curve").
 - Extras: inter-rater agreement (Kendall's W), most divisive joke, best and worst joke per event, per-annotator taste versus consensus (anonymized as Annotator A, B, …), size-versus-funniness plot.
 - Tested first on **simulated rankings** (synthetic friends with a hidden "true" funniness) to check the model recovers it.
-- Output: one JSON file per report section in `results/` (`jokes.json`, `writers.json` and `judges.json` exist; see `REPORT.md`), then figures. `jokes analyze judges` prints the judge tables; `jokes results judges` writes the same numbers, plus costs from the log, per-pass noise, the own-joke bonus, the similarity matrix, the top-5/top-10 baselines (random halves of the friends, chance) and the stock-joke comparison (jokes told by four or more models, against the ensemble of judges with mean ρ ≥ 0.6), to `results/judges.json`.
+- Output: one JSON file per report section in `results/` (`jokes.json`, `writers.json` and `judges.json` exist; see `REPORT_NOTES.md`), then figures. `jokes analyze judges` prints the judge tables; `jokes results judges` writes the same numbers, plus costs from the log, per-pass noise, the own-joke bonus, the similarity matrix, the top-5/top-10 baselines (random halves of the friends, chance) and the stock-joke comparison (jokes told by four or more models, against the ensemble of judges with mean ρ ≥ 0.6), to `results/judges.json`.
 
 ## Reveal (`jokes report`; skeleton and section 1 built)
 
 Code: `src/jokes/results.py` computes a section into `results/<section>.json` (`jokes results jokes`, from the public ratings CSV); `src/jokes/report/` renders the files: figures (matplotlib, SVG), a Jinja HTML template and a print stylesheet, then a PDF with WeasyPrint (`jokes report`, into `build/report/`, git-ignored). The report build computes nothing, so a section can be recomputed without touching the others. Build order is one section at a time, end to end; so far only the headline section (the jokes themselves) exists.
 
-See `REPORT.md`: a public web report and PDF built from one HTML source (replacing the earlier idea of a separate Typst paper), with the structure, the awards, the personal summary pages, the data work and the pre-publication audit.
+See `REPORT_NOTES.md`: a public web report and PDF built from one HTML source (replacing the earlier idea of a separate Typst paper), with the structure, the awards, the personal summary pages, the data work and the pre-publication audit.
 
 ## Build order and status
 
@@ -243,7 +243,7 @@ Work happens interactively, in small steps, stopping after each for review.
    - 5d: deployment — files done, not yet tried on the VM (see README, "Deployment")
 6. **Rating period** (friends rate, event phase `rating`, then `closed`)
 7. **Analysis**: simulated rankings first, then the real ones
-8. **The report**: HTML plus a WeasyPrint PDF (replaces the Typst idea), built section by section from `results/*.json`; section 1 and the skeleton are done, see `REPORT.md`
+8. **The report**: HTML plus a WeasyPrint PDF (replaces the Typst idea), built section by section from `results/*.json`; section 1 and the skeleton are done, see `REPORT_NOTES.md`
 
 ## Verification
 
