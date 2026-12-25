@@ -142,9 +142,11 @@ docker exec vicc jokes backup           # try it; then add to cron, e.g. hourly
 
 `jokes backup` copies `rating.db` and `ratings.jsonl` to `backups/` (all are kept; `--keep N` keeps only the newest N). Pull them off the VM now and then, e.g. `rsync -a <host>:/srv/vicc/data/backups/ ~/vicc-backups/`; a backup on the same disk only protects against mistakes. The access logs of both Apaches contain the personal links.
 
-### Day to day on the VM
+## Operating the live site
 
-Everything runs inside the container, against the live data:
+Everything below runs on the VM, inside the container, against the live data. Setup and deployment are above.
+
+### Day to day
 
 ```sh
 docker exec vicc jokes status                 # per event: friends, batches, rankings per joke, laughs
@@ -158,9 +160,9 @@ docker logs --tail 50 vicc                    # startup (friend sync) and errors
 
 `status` is read-only and safe at any time. A friend's state is one of: `not started`, `rating` (has an open batch), `paused` (more to rate, no open batch), `done` (nothing more to give them, as the site decides it) or `revoked` (batches exist, but the link was removed). `seen` counts the jokes assigned to them, including an open batch, and `share` is that as a part of the pool, which is what the cap compares. "Fewer than 3" counts jokes with fewer than 3 submitted rankings.
 
-### Pre-release cleanup
+### Checklist before the links go out
 
-Do this once, in this order, before the real links go out.
+Done once for the 2026 study (the rating is closed); kept as a checklist for a rerun. In this order:
 
 1. **Last look at the jokes.** Review the jokes in all four events (`jokes show`, `jokes dupes`), including native-speaker comments. Fix, then `uv run jokes clean`, run the tests and commit. Once friends are rating, avoid changes.
 2. **Test the deployment end to end with a throwaway friend** (`jokes friends add -e xmas-en`, `scripts/deploy.sh <host>`, open the link on a phone, rank a batch, submit, reload).
@@ -169,9 +171,9 @@ Do this once, in this order, before the real links go out.
 5. **Deploy** (`scripts/deploy.sh <host>`) and check `https://vicc.50.hu/healthz`.
 6. **Check the VM is clean:** `docker exec vicc python -c "import sqlite3; c=sqlite3.connect('/data/rating.db'); print([c.execute(f'select count(*) from {t}').fetchone()[0] for t in ('friends','batches','batch_jokes')])"` should print your number of links and `0, 0`.
 7. **Set up backups** (hourly cron `docker exec vicc jokes backup`) and make sure you can copy `backups/` off the VM.
-8. **Tell the friends** how it works and that the links are personal. The repo stays private until the reveal.
+8. **Tell the friends** how it works and that the links are personal. Keep the repository private until the reveal.
 
-### LLM judges
+## LLM judges
 
 ```sh
 uv run jokes judge design -k 20                       # once: the batches every judge sees (en, hu, de)
@@ -187,7 +189,7 @@ uv run jokes analyze judges --markdown out.md          # do the judges agree wit
 
 A judge sees only the joke texts. The results go to `data/judgments.jsonl`, never to `rating.db`. See `DESIGN.md`, "LLM judges".
 
-#### Running judges on another machine
+### Running judges on another machine
 
 The models stay on the GPU server behind LiteLLM; another machine only needs to drive them. Nothing private is needed there: the design, the judgments and the published ratings (`data/human_ratings.csv`) are in git; `rating.db`, `people.csv` and `friends.json` are not.
 
@@ -202,31 +204,33 @@ git add data/judgments.jsonl && git commit -m "More judgments" && git push -u or
 
 Back on the main machine: `git fetch && git merge --ff-only origin/judge-remote`. It only works if nobody appends to `data/judgments.jsonl` on the main machine meanwhile, so don't run judges on both at once. The queue resumes from the log, stops with `kill $(cat data/judge_queue.pid)` or `touch data/judge_queue.stop` (after the current model), and gives up on a model after six failed tries.
 
-### The report
+## The report
 
-The public report (a web page and a PDF from one HTML source) is built from small result files, one per section. The plan is in `REPORT.md`.
+The public report (a web page and a PDF from one HTML source) is built from small result files, one per section. What it contains, what is still open and which text is static: `REPORT.md`.
 
 ```sh
 uv run jokes export-ratings        # data/rating.db -> data/human_ratings.csv (aliases only, no tokens, no clock times; committed)
 uv run jokes results jokes         # section 1: golden ranking, top and bottom lists -> results/jokes.json (reads the public CSV only)
-uv run jokes results humans-vs-ai  # section 5: judges against the friends on the friends' own batches (about 35 s) -> results/humans_vs_ai.json; needs data/judge_batches_friends.json and the two data/judgments_friends_*.jsonl logs
-uv run jokes results languages     # section 6: the languages side by side -> results/languages.json (needs jokes.json, writers.json, judges.json)
-uv run jokes results awards        # section 4: the awards, from data/human_ratings.csv alone -> results/awards.json
-uv run jokes results writers       # section 2: how each model failed, and how the friends ranked its jokes -> results/writers.json (seconds; needs results/jokes.json, the catalog data/jokes.db and data/generations.jsonl)
+uv run jokes results writers       # section 2: how each model failed, and how the friends ranked its jokes -> results/writers.json (seconds; needs results/jokes.json, data/jokes.db and data/generations.jsonl)
 uv run jokes results judges        # section 3: every judge against the friends, costs, noise, self-preference, similarity -> results/judges.json (about 8 minutes; reads the CSV and the judgment log)
+uv run jokes results humans-vs-ai  # section 4: judges against the friends on the friends' own batches (about 35 s) -> results/humans_vs_ai.json; needs data/judge_batches_friends.json and the two data/judgments_friends_*.jsonl logs
+uv run jokes results awards        # section 5: the awards, from data/human_ratings.csv alone -> results/awards.json
+uv run jokes results languages     # section 6: the languages side by side -> results/languages.json (needs jokes.json, writers.json, judges.json)
 uv run jokes report                # results/*.json -> build/report/ (index.html, figures/, report.css, report.pdf); computes nothing
 uv run jokes report --no-pdf       # the same without the PDF
 uv run jokes report --final        # refuses to build while any section is still a placeholder (use before publishing)
 ```
 
-- `results/<section>.json` files start with a `meta` header (the section, the date, and a short hash of each input file), so a stale file can be spotted. They hold aliases and counts only and are committed. Sections so far: `jokes`, `writers`, `judges` (it also holds the top-5/top-10 baselines, from random halves of the friends and from chance, and the comparison of jokes that many models told with how the good judges rank them). Planned: `writers`, `judges`, `humans`, `humans_vs_ai`, `languages`.
-- The article's skeleton is `SECTIONS` in `report/build.py` (reading order, id, title, whether it is built). Sections not built yet print a Lorem ipsum placeholder. The contents list is generated from it: a sticky list on the left of wide screens (the section being read is highlighted by a few lines of optional script), a plain list under the headline box on narrow ones, and a contents list with page numbers in the PDF.
+- `results/<section>.json` files start with a `meta` header (the section, the date, and a short hash of each input file), so a stale file can be spotted. They hold aliases and counts only and are committed. Files: `jokes`, `writers`, `judges` (it also holds the top-5/top-10 baselines, from random halves of the friends and from chance, and the comparison of jokes that many models told with how the good judges rank them), `humans_vs_ai`, `awards`, `languages`.
+- The article's skeleton is `SECTIONS` in `report/build.py` (reading order, id, title, motto, verdict). A section whose template or results file is missing prints a Lorem ipsum placeholder. The contents list is generated from it: a sticky list on the left of wide screens (the section being read is highlighted by a few lines of optional script), a plain list under the headline box on narrow ones, and a contents list with page numbers in the PDF.
 - Look of the report: every quoted joke has a thin side-bar in its language's colour (English blue, Hungarian orange, German aqua; one definition, `COLOURS` in `report/figures.py`, shared by the figures and the page). Appendix A lists every joke in the friends' order with its full text; Appendix B lists every judge in detail (one table per language, plus cost, time and own-joke bonus); Appendix C lists every model as a joke teller. Figures are numbered automatically in the order they appear.
 - `build/` is git-ignored. The published copy goes to `docs/` (GitHub Pages, branch `main`, folder `/docs`); `docs/` holds a placeholder test page until the real report is copied there.
-- The PDF needs WeasyPrint's system libraries and fonts (`libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`, `fonts-dejavu`, `fonts-noto-core`, `fonts-noto-color-emoji`; `poppler-utils` to look at the pages with `pdftoppm`). Python: `matplotlib`, `numpy`, `weasyprint`, `markdown` (in `pyproject.toml`).
+- The PDF needs WeasyPrint's system libraries and fonts (`libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`, `fonts-dejavu`, `fonts-noto-core`, `fonts-noto-color-emoji`; `poppler-utils` to look at the pages with `pdftoppm`). Python: `matplotlib`, `numpy`, `weasyprint`, `markdown` (in `pyproject.toml`). The report shows OpenRouter judges without their `or-` prefix; the results files keep it.
 - Code: `src/jokes/results.py` (the numbers), `src/jokes/report/` (`figures.py`, `build.py`, the template `report.html.j2` and `report.css`). Tests: `tests/test_results.py`.
 
-## Current state
+## Pool sizes
+
+The report covers English, Hungarian and German; Dutch and Czech were run with a handful of friends and are left out.
 
 | Event | Replies | Rateable | Unique jokes |
 |---|---|---|---|
@@ -264,41 +268,18 @@ uv run jokes report --final        # refuses to build while any section is still
 
 English and Hungarian have 5 jokes per model. German and Dutch have 3 jokes from 8 models, and Czech 3 jokes from 10, because fewer raters are expected. Weak and small models stay in on purpose: they make a "does size matter?" figure and a multilingual robustness section possible. Generic aliases (`chat-default`, …) are avoided because they hide the model.
 
-## Findings so far
-
-From reading the replies; notes for the paper, not measurements. German, Dutch and Czech were judged without a native speaker.
-
-**English**
-- The same stock jokes everywhere (scarecrow, impasta, atoms): 80 replies, 33 unique jokes.
-- No refusals. `qwen-hun-27b` answered all five prompts in Hungarian.
-- Chatty wrappers are the norm; `olmo2-13b` adds life advice.
-
-**Hungarian**
-- Quality varies enormously. `qwen3.8-27B`, `gemma3-27b` and some `qwen-hun-27b` jokes are among the readable or good ones. `gemma4-31b` tells recognizable classics with quite poor grammar (and one word drifts into Kannada script).
-- `mistral-small-24b` refused all five times; `aya-expanse-32b` once.
-- Non-jokes: essays (`olmo2-13b`), incoherent stories (`llama3.2-3b`), long stories (`command-r7b`), near-nonsense (`olmo-3.1-32b`).
-- `command-r-35b` uses one template five times; `eurollm-22b` packs 2–3 jokes into a reply and reuses a punchline.
-
-**German and Dutch**
-- `gemma4-31b` looks strongest.
-- `mistral-small-24b` told the same Dutch joke three times; `phi4-14b` once wrote an essay about the Dutch prompt.
-- `llama3.1-8b` is mostly incoherent.
-
-**Czech**
-- `gemma4-31b` and `qwen3.8-27B` write recognizable jokes; many others are in broken Czech. `llama3.2-3b` is close to nonsense.
-- `mistral-small-24b` told one long, muddled story; its second request timed out twice, so it has one reply instead of three.
-
-**Decisions:** weak jokes stay in, because failing to be funny is what is measured. Refusals and clear non-jokes are excluded but still count as failures. A few oddities are kept for fun. Edits only cut or pick text; they don't fix grammar.
-
 ## Data
 
-All tracked in git unless noted. The repo stays private until the reveal; since the tokens and names are git-ignored, it can be published afterwards.
+All tracked in git unless noted. Keep the repository private until the reveal; since the tokens and names are git-ignored, it can be published afterwards.
 
 - `data/generations.jsonl`: append-only log of every reply.
 - `data/annotations.json`: manual decisions (exclusions, edits, moves, merge groups).
+- `data/human_ratings.csv`: the friends' rankings, aliases only (public; the report is built from it).
+- `data/judgments.jsonl`: the judges' answers without their reasoning (the full log, `judgments.full.jsonl`, is git-ignored); `data/judge_batches*.json`: the batches they judged.
+- `results/*.json`: the numbers behind each report section.
 - `data/jokes.db`: catalog (`generations`, `jokes`), rebuilt by `jokes clean`.
 - `data/friends.json` (git-ignored, **keep a private copy**): animal aliases and their link tokens, i.e. everybody's credentials. It is copied to the VM by the deploy script, and every `rating.db` backup holds the same tokens in its `friends` table.
 - `data/people.csv` (git-ignored, **keep a private copy**): the only record of who is which animal.
 - `data/rating.db` (git-ignored, cannot be rebuilt, **back it up**): friends, batches, rankings. Each submission is also appended to the git-ignored `data/ratings.jsonl`.
 
-See `DESIGN.md` for how it works and what comes next.
+See `DESIGN.md` for how it works and `REPORT.md` for the state of the report.

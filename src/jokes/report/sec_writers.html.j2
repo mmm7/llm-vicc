@@ -5,6 +5,7 @@
 <p>Every model was asked, in each language, for a joke and then for “one more”, until it had told five (English and Hungarian) or three (German). The friends never saw which model wrote what. Here is what went wrong before a joke reached them.</p>
 
 <h3>How the models failed</h3>
+<p>How to read the table: every cell holds three counts, for English / Hungarian / German. In the first row, “5/5/3” under Written means mistral-small-24b wrote five English, five Hungarian and three German replies, and “0/5/0” under Refused means it refused none of the English requests, all five Hungarian ones and none of the German. The models are sorted by how often they failed, most first.</p>
 <table class="compact">
 <tr><th>Model</th><th class="n">Written</th><th class="n">Refused</th><th class="n">Essay or long story</th><th class="n">Incoherent or nonsense</th><th class="n">Wrong language</th><th class="n">Needed cleaning</th><th class="n">Told a joke twice</th></tr>
 {% for r in fail_rows %}<tr><td>{{ r.model }}</td><td class="n">{{ r.written }}</td><td class="n">{{ r.refusal }}</td><td class="n">{{ r.essay }}</td><td class="n">{{ r.incoherent }}</td><td class="n">{{ r.wrong_language }}</td><td class="n">{{ r.needed_cleaning }}</td><td class="n">{{ r.repeated }}</td></tr>

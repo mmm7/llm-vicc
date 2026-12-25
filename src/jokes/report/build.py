@@ -49,7 +49,7 @@ SECTIONS = [
     {"id": "writers", "title": "2. The models as joke tellers", "real": True, "needs": ["writers"], "motto": "Wenn ist das Nunstück git und Slotermeyer?", "verdict": "No amount of size, price or thinking time buys a sense of humour."},
     {"id": "judges", "title": "3. The models as judges", "real": True, "needs": ["judges"], "motto": "Model versus model, every round a little higher.", "verdict": "The machines agree with one another more than with us. Whether that is comforting is left to the reader."},
     {"id": "humans", "title": "4. Humans against AIs", "real": True, "needs": ["judges", "humans_vs_ai"], "motto": "Living tissue over a metal endoskeleton.", "verdict": "The best machines are worth a roomful of friends; the worst, less than one. Choose your machine carefully."},
-    {"id": "awards", "title": "5. Human awards", "real": True, "needs": ["awards"], "motto": "Thank you, thank you. I’d like to thank the other four jokes in my batch.", "verdict": "The awards are imaginary, the animals are real, and every one of them is deserved."},
+    {"id": "awards", "title": "5. Human awards", "real": True, "needs": ["awards"], "motto": "Thank you, thank you. I’d like to thank the other four jokes in my batch.", "verdict": "The awards are imaginary, the animals are real."},
     {"id": "languages", "title": "6. Languages", "real": True, "needs": ["languages"], "motto": "Why did the Kannada letters cross the Hungarian word? To get to the other suffix.", "verdict": "Humour does not travel well, but taste has a passport."},
     {"id": "methods", "title": "7. Methods, limitations and thanks", "real": True, "needs": ["jokes", "writers", "judges"], "motto": "No friends were harmed in the making of this report. Several were bored.", "verdict": "Further research is needed, and so are further friends."},
     {"id": "appendix", "title": "Appendix A. Every joke, ranked", "real": True, "needs": ["jokes"]},
@@ -57,6 +57,28 @@ SECTIONS = [
     {"id": "appendix-writers", "title": "Appendix C. Every model as a joke teller", "real": True, "needs": ["writers"]},
     {"id": "appendix-original", "title": "Appendix D. How it all started", "real": True, "motto": "In the beginning there was silence and darkness.", "verdict": "This was not funny, but it made me laugh."},
 ]
+
+
+_OR = re.compile(r"^or-(?=[a-z])")
+
+
+def _strip_or(x):
+    """Show OpenRouter judges by their model name: 'or-claude-opus-5.5' reads as 'claude-opus-5.5'. Whole strings and keys only."""
+    if isinstance(x, str):
+        return _OR.sub("", x)
+    if isinstance(x, list):
+        return [_strip_or(v) for v in x]
+    if isinstance(x, dict):
+        out = {_strip_or(k): _strip_or(v) for k, v in x.items()}
+        if len(out) != len(x):
+            raise ValueError("stripping 'or-' made two judge names collide")
+        return out
+    return x
+
+
+def _read(section: str, results_dir: Path | None = None) -> dict:
+    """results.read, with the judges' 'or-' prefix removed for display (the files themselves keep it: it tells API from local)."""
+    return _strip_or(results.read(section, results_dir))
 
 
 def is_built(section: dict, results_dir: Path | None = None) -> bool:
@@ -311,25 +333,25 @@ def methods_facts(writers: dict, judges: dict, jokes: dict, events: list[str]) -
 
 
 def context(results_dir: Path | None = None, code_url: str = "") -> dict:
-    jokes = results.read("jokes", results_dir)
+    jokes = _read("jokes", results_dir)
     events = [e for e in results.EVENTS if e in jokes]
     rhos = [jokes[e]["laugh_vs_rank"] for e in events]
     extra = {}
     if (Path(results_dir or results.RESULTS_DIR) / "writers.json").exists():
-        wd = results.read("writers", results_dir)
+        wd = _read("writers", results_dir)
         rows, other = failure_rows(wd, events)
         order = sorted(wd["models"], key=lambda m: -(wd["models"][m]["mean_z"] if wd["models"][m]["mean_z"] is not None else -9))
         extra |= {"writers": wd, "gpu": gpu_summary(wd), "fail_rows": rows, "other_failures": other, "model_order": order}
     if (Path(results_dir or results.RESULTS_DIR) / "humans_vs_ai.json").exists():
-        hv = results.read("humans_vs_ai", results_dir)
+        hv = _read("humans_vs_ai", results_dir)
         he = [e for e in results.EVENTS if e in hv["events"]]
         extra |= {"hva": hv, "hva_rows": hva_rows(hv, he), "hva_events": he, "hva_sum": hva_summary(hv, he)}
     if (Path(results_dir or results.RESULTS_DIR) / "languages.json").exists():
-        extra |= {"languages": results.read("languages", results_dir)}
+        extra |= {"languages": _read("languages", results_dir)}
     if (Path(results_dir or results.RESULTS_DIR) / "awards.json").exists():
-        extra |= {"awards": results.read("awards", results_dir)}
+        extra |= {"awards": _read("awards", results_dir)}
     if (Path(results_dir or results.RESULTS_DIR) / "judges.json").exists():
-        jd = results.read("judges", results_dir)
+        jd = _read("judges", results_dir)
         je = [e for e in events if e in jd["events"]]
         extra |= {
             "judges": jd,

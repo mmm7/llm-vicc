@@ -3,7 +3,7 @@
 {% if s.motto %}<p class="motto">{{ s.motto }}</p>{% endif %}
 {% include "box.html.j2" %}
 
-<p>Before anyone asks which model is funniest, the jokes deserve a hearing. The friends ranked small batches of five jokes from several models mixed together, from best to worst, and ticked the ones that made them laugh. From those rankings we fit one order per language, the <em>golden ranking</em>; everything later in this report is measured against it.</p>
+<p>Before anyone asks which model is funniest, the jokes deserve a hearing. The friends ranked small batches of five jokes from several models mixed together, from best to worst, and ticked the ones that made them laugh. From those rankings we fit one order per language (a <a href="https://en.wikipedia.org/wiki/Bradley%E2%80%93Terry_model#Plackett%E2%80%93Luce_model">Plackett–Luce</a> model, which finds the order that best explains who was put above whom). We call it the <em>golden ranking</em>; everything later in this report is measured against it.</p>
 
 <figure>
   <img src="figures/laughs_vs_rank.svg" alt="Three scatter plots, one per language, of preference against laughs">
@@ -43,6 +43,6 @@
   <img src="figures/tiring.svg" alt="Three line charts by batch number: laughs per joke fall, time per batch falls, agreement stays flat">
   <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> Left to right: how often a joke made a friend laugh, how long a batch took, and how well the friend’s ranking agreed with the golden ranking, by the number of the batch the friend was on. The thin vertical lines are 90% ranges for the share of laughs.</figcaption>
 </figure>
-<p>The laughter did not survive: {{ "%.0f"|format(100 * sa[0].rate) }}%, then {{ "%.0f"|format(100 * sa[1].rate) }}%, then {{ "%.0f"|format(100 * sa[-1].rate) }}% of the jokes, and each batch took {{ "%.0f"|format(100 * (1 - sa[-1].seconds / sa[0].seconds)) }}% less time. Efficient, one might say; humourless, one might also say. What did not change is the quality of the ranking: agreement with the golden ranking stays between {{ "%.2f"|format(sa|map(attribute="agreement")|min) }} and {{ "%.2f"|format(sa|map(attribute="agreement")|max) }}. The friends were tired, not careless: they still knew what they thought, they had just stopped pretending to enjoy it. The jokes were drawn at random, so the later batches did not hold worse jokes. The audience just got older.</p>
+<p>The laughter did not survive: {{ "%.0f"|format(100 * sa[0].rate) }}%, then {{ "%.0f"|format(100 * sa[1].rate) }}%, then {{ "%.0f"|format(100 * sa[-1].rate) }}% of the jokes, and each batch took {{ "%.0f"|format(100 * (1 - sa[-1].seconds / sa[0].seconds)) }}% less time. Efficient, one might say; humourless, one might also say. What did not change is the quality of the ranking: agreement with the golden ranking stays between {{ "%.2f"|format(sa|map(attribute="agreement")|min) }} and {{ "%.2f"|format(sa|map(attribute="agreement")|max) }}. So the friends sped up and laughed less, but ranked as well as before. The jokes were drawn at random, so the later batches did not hold worse jokes: what wore out was the laughter, not the judgement.</p>
 {% endif %}
 {% include "verdict.html.j2" %}

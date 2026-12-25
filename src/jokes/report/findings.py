@@ -94,7 +94,7 @@ def build(ctx: dict) -> list[dict]:
             + " and ".join(x["language"] for x in beat) + " they predict a friend as well as all the other friends together.",
             "<b>Against the friends’ ranking, the best judges are close to the ceiling.</b> " + "; ".join(
                 f"{'In' if i == 0 else 'in'} {name[e]} the best, {best[e]['judge']}, agrees with the friends at {_f(best[e]['rho'])} (the ceiling is {_f(judges['events'][e]['ceiling'])})"
-                for i, e in enumerate(events)) + ". The ceiling is the most any judge could reach given how noisy the friends’ ranking is.",
+                for i, e in enumerate(events)) + ". Agreement here is Spearman’s rank correlation ρ: 1 means the same order, 0 no relation. The ceiling is the most any judge could reach given how noisy the friends’ ranking is.",
             see=("humans", "languages"), bold="The best AI judges come close to the friends")
 
     if langs:
@@ -159,15 +159,15 @@ def build(ctx: dict) -> list[dict]:
             secs = g["seconds_later"]
             fs = ctx.get("friend_seconds")
             add("silence", "odd", "writers",
-                f"{m} thought for {secs:.0f} seconds before every joke and was never laughed at: no laugh in {g['shown']} viewings, "
+                f"{m} took {secs:.0f} seconds over every reply and was never laughed at: no laugh in {g['shown']} viewings, "
                 f"where the next-worst model got {rest[nxt]['laughed']} in {rest[nxt]['shown']}.",
                 f"<b>Not one friend ever ticked “made me laugh” on a joke by {m}.</b> Its jokes were shown {g['shown']} times; "
                 f"the next-worst model, {nxt}, got {rest[nxt]['laughed']} laughs in {rest[nxt]['shown']} viewings, and across all "
                 f"models the friends laughed in {100 * tot_l / tot_s:.0f}% of viewings. If every viewing were an independent "
-                f"{100 * tot_l / tot_s:.0f}% chance, a model with {g['shown']} viewings and no laugh would turn up about once in "
-                f"{one_in:s} studies of this size (counting {len(gp)} models, not one named in advance). It was not a one-language slip, as it came "
+                f"{100 * tot_l / tot_s:.0f}% chance, some model would go {g['shown']} viewings without a laugh in about 1 in "
+                f"{one_in:s} studies of this size (counting all {len(gp)} models, not one named in advance). It was not a one-language slip, as it came "
                 f"{', '.join(places)}, among the models that wrote in them. "
-                f"Meanwhile it thinks for about {secs:.0f} seconds before every reply"
+                f"Meanwhile it takes about {secs:.0f} seconds per reply (it thinks before answering)"
                 + (f", which is longer than a friend spent on a joke (a median of {fs:.0f} seconds)." if fs and secs > fs else "."),
                 see=(), bold="never laughed at")
 
@@ -184,7 +184,7 @@ def build(ctx: dict) -> list[dict]:
             f"friend-language entries laughed at {100 * a['rate']:.0f}% of the jokes in their first batch and {100 * c['rate']:.0f}% in their third "
             f"(90% ranges {100 * a['lo']:.0f}–{100 * a['hi']:.0f}% and {100 * c['lo']:.0f}–{100 * c['hi']:.0f}%), and the median batch took "
             f"{a['seconds']:.0f} seconds, then {c['seconds']:.0f}; {t['faster']} of {t['stayer_entries']} were faster the third time. Their "
-            "rankings agreed with the golden ranking as well as before. So the laugh tick is a resource that runs out, and a batch is a good joke "
+            "rankings agreed with the friends’ overall ranking (the “golden ranking”, explained below) as well as before. So the laugh tick is a resource that runs out, and a batch is a good joke "
             "told to a tired audience.",
             bold=f"laughed {how}")
 
