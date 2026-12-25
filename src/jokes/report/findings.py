@@ -64,15 +64,12 @@ def build(ctx: dict) -> list[dict]:
         size, think = writers.get("size", {}), writers.get("thinking", {})
         extra = ""
         if size.get("rho") is not None and think:
-            extra = (f" Nothing about the model explains it: across {size['models']} models, size and standing are unrelated (rank "
-                     f"correlation {size['rho']:+.2f}), and the models that think before answering do no better "
-                     f"({think['thinks_mean_z']:+.2f} against {think['plain_mean_z']:+.2f}).")
+            extra = " Nothing about the model explains it: size and standing are unrelated, and the models that think before answering do no better."
         add("stands-apart", "finding", "writers",
             f"In Hungarian one model, {s['model']}, stands apart: {WORDS[s['top5']]} of the five best jokes are its.",
             f"<b>{s['model']}’s {s['jokes']} Hungarian jokes hold places {', '.join(map(str, s['ranks'][:-1]))} and {s['ranks'][-1]} "
             f"of {s['of']}.</b> The best of {s['models']} models would look this good by luck less than {max(0.1, 100 * s['chance_any_model']):.1f}% "
-            f"of the time, and its average is {_f(s['margin'], 1)} standard deviations above the runner-up. The jokes are long, "
-            f"but length does not explain it: the five longest jokes of the other models rank {s['longest_others_ranks'][0]}th or lower.{extra} "
+            f"of the time, and its average is {_f(s['margin'], 1)} standard deviations above the runner-up.{extra} "
             "In German the same model is also on top, but with three jokes that is not more than luck; in English no model stands apart.",
             see=("languages",), bold=f"{s['model']}, stands apart")
 
@@ -95,12 +92,9 @@ def build(ctx: dict) -> list[dict]:
         add("judges-reach", "finding", "judges",
             "The best AI judges come close to the friends; in "
             + " and ".join(x["language"] for x in beat) + " they predict a friend as well as all the other friends together.",
-            "<b>Against the friends’ ranking, the best judges are close to the ceiling.</b> " + " ".join(
-                f"In {name[e]} the best, {best[e]['judge']}, agrees with the friends at {_f(best[e]['rho'])}, where "
-                f"{_f(judges['events'][e]['ceiling'])} is the most any judge could reach given how noisy the friends’ ranking is."
-                for e in events) + " Put differently, on the friends’ own batches of five jokes, "
-            + "; ".join(f"in {x['language']} the best judge is worth {('at least all ' + str(x['others']) + ' other friends together') if x['beat_all'] else 'about ' + x['best_worth'] + ' friends'}"
-                        for x in h) + ".",
+            "<b>Against the friends’ ranking, the best judges are close to the ceiling.</b> " + "; ".join(
+                f"{'In' if i == 0 else 'in'} {name[e]} the best, {best[e]['judge']}, agrees with the friends at {_f(best[e]['rho'])} (the ceiling is {_f(judges['events'][e]['ceiling'])})"
+                for i, e in enumerate(events)) + ". The ceiling is the most any judge could reach given how noisy the friends’ ranking is.",
             see=("humans", "languages"), bold="The best AI judges come close to the friends")
 
     if langs:
@@ -127,9 +121,8 @@ def build(ctx: dict) -> list[dict]:
             add("kannada", "odd", "jokes",
                 "The winning Hungarian joke has a word that breaks off into Kannada" + (
                     f", and all {top['appearances']} friends who saw it ranked it first." if unanimous else "."),
-                f"<b>The best Hungarian joke has a Kannada suffix in the middle of a word.</b> Written by {', '.join(top['writers'])}, it "
-                "reaches for <i>tisztelettudóan</i> (“respectfully”), gets as far as <i>tiszteletud-</i>, and finishes with ರವಾಗಿ, "
-                "the Kannada adverb ending, in the slot where Hungarian wanted <i>-óan</i>. "
+                f"<b>The best Hungarian joke has a Kannada suffix in the middle of a word.</b> {', '.join(top['writers'])} wrote <i>tiszteletud</i> and then "
+                "ರವಾಗಿ, the Kannada adverb ending, in place of the Hungarian ending <i>-óan</i> (<i>tisztelettudóan</i>, “respectfully”). The two endings are visually similar. "
                 + (f"All {top['appearances']} friends who saw it ranked it first. " if unanimous else "")
                 + "It stayed in the pool unedited, on purpose.",
                 see=("languages",), bold=["Hungarian joke", "breaks off into Kannada"])
@@ -137,14 +130,12 @@ def build(ctx: dict) -> list[dict]:
     tm = (ctx.get("hva") or {}).get("top_match")
     if tm and tm.get("twins"):
         w = tm["twins"][0]
-        others = [f"{x['judge']} with {x['alias']} ({x['language']}, {x['batches']} batches)" for x in tm["twins"][1:]]
         add("twin", "odd", "humans",
             f"{w['judge']} and the friend {w['alias']} picked the same top two jokes, in the same order, in all {w['batches']} {w['language']} batches they shared.",
             f"<b>One machine and one friend agreed on the top of every batch.</b> In each of the {w['batches']} {w['language']} batches {w['alias']} ranked, "
             f"{w['judge']} put the same two jokes first and second, in the same order; in {w['exact']} of them it also ordered all five exactly as {w['alias']} did. "
             f"Across all judges and friends, matching the top two in order happens in {100 * tm['top2']:.0f}% of batches (chance is {100 * tm['top2_chance']:.0f}%), "
             f"so among {tm['triplets']:,} judge-and-friend pairs, a few going all the way is about what to expect"
-            + (f". The others are {' and '.join(others)}" if others else "")
             + ". No judge ever matched a friend across a whole language, and none could: the friends do not agree with themselves that well.",
             see=("judges",), bold="picked the same top two jokes", summary=False)
 
@@ -215,15 +206,10 @@ def build(ctx: dict) -> list[dict]:
         if all(m in sp for m in ("eurollm-22b", "aya-expanse-32b", "qwen-hun-27b")):
             eu, ay = sp["eurollm-22b"], sp["aya-expanse-32b"]
             add("training", "odd", "languages",
-                "Training a model for Hungarian or German did not make its jokes better in it: the multilingual specialists lead "
-                "English, by reciting the famous jokes, and fade elsewhere.",
-                f"<b>Language coverage did not help.</b> EuroLLM-22B, built for the EU’s languages, is number {eu['xmas-en']['rank']} of "
-                f"{eu['xmas-en']['of']} in English but number {eu['xmas-hu']['rank']} of {eu['xmas-hu']['of']} in Hungarian and "
-                f"{eu['xmas-de']['rank']} of {eu['xmas-de']['of']} in German; Aya Expanse (23 languages) leads English and is number "
-                f"{ay['xmas-hu']['rank']} of {ay['xmas-hu']['of']} in Hungarian; the Hungarian specialist qwen-hun-27b is no better than "
-                f"the general model next to it. Their English strength is mostly stock jokes: in English a model’s standing follows its "
-                + (f"share of stock jokes (rank correlation {rho:+.2f}). " if rho is not None else "share of stock jokes. ")
-                + "In Hungarian and German there seem to be fewer to recite.",
+                "Training a model for Hungarian or German did not make its jokes better in it: the multilingual specialists lead English, by reciting the famous jokes, and fade elsewhere.",
+                "<b>Language coverage did not help.</b> The models built for more languages lead English, mostly with stock jokes"
+                + (f" (a model’s standing follows its share of stock jokes: rank correlation {rho:+.2f})" if rho is not None else "")
+                + ", and fade in Hungarian and German; the Hungarian specialist is no better than the general model next to it.",
                 see=("writers", "judges"), bold="did not make its jokes better")
 
     if judges:

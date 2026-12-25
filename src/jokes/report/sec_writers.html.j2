@@ -13,12 +13,12 @@
 
 <h3>The same joke again</h3>
 {% set rp = writers.repeats %}{% set en = rp["xmas-en"] %}
-<p>Models also repeated jokes, and the repetition is mostly in English. The {{ en.told }} usable English replies came down to only {{ en.distinct }} different jokes. {{ en.told_by_many }} of them were told independently by four or more models, and those {{ en.told_by_many }} account for {{ "%.0f"|format(100 * en.share_of_many) }}% of all the replies. The most told:</p>
+<p>Models also repeated jokes, mostly in English: {{ en.told_by_many }} jokes were told independently by four or more models, and they account for {{ "%.0f"|format(100 * en.share_of_many) }}% of all the replies. The most told:</p>
 <table class="compact">
 <tr><th>Joke</th><th class="n">Models</th><th class="n">Times told</th><th class="n">Place among {{ en.of }}</th></tr>
 {% for r in en.most_told %}<tr><td>{{ r.text|oneline|trunc(70) }}</td><td class="n">{{ r.models }}</td><td class="n">{{ r.times }}</td><td class="n">{{ r.rank }}</td></tr>
 {% endfor %}</table>
-<p>{% set quiet = [] %}{% for e, v in rp.items() if e != "xmas-en" and not v.most_told %}{% set _ = quiet.append(jokes[e].language) %}{% endfor %}{% if quiet %}In {{ quiet|join(" and ") }} no joke was told by two models (with fewer famous jokes to fall back on?): each model made up its own. {% endif %}A model repeating <i>itself</i> was rare:{% set selfs = [] %}{% for e, v in rp.items() %}{% for s in v.self %}{% set _ = selfs.append((s, jokes[e].language)) %}{% endfor %}{% endfor %}{% if selfs %} {{ selfs|length }} times in all, {% for s, lang in selfs %}{{ s.model }} in {{ lang }}{{ ", " if not loop.last }}{% endfor %}, each told the same joke twice in its five (or three) replies.{% else %} never.{% endif %}</p>
+<p>{% set quiet = [] %}A model repeating <i>itself</i> was rare:{% set selfs = [] %}{% for e, v in rp.items() %}{% for s in v.self %}{% set _ = selfs.append((s, jokes[e].language)) %}{% endfor %}{% endfor %}{% if selfs %} {{ selfs|length }} times in all, {% for s, lang in selfs %}{{ s.model }} in {{ lang }}{{ ", " if not loop.last }}{% endfor %}, each told the same joke twice in its five (or three) replies.{% else %} never.{% endif %}</p>
 
 <figure>
   <img src="figures/writers_strip.svg" alt="For each language, every model's jokes as dots with the model's average marked">
@@ -35,7 +35,7 @@
 <h3>What a laugh costs</h3>
 <figure>
   <img src="figures/gpu_laughs.svg" alt="Laughs per hour of GPU time for each model">
-  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> How many laughs each model earns per hour of GPU time, if every joke it writes is told once to one friend: its laugh rate (the share of viewings that ended in a laugh tick) times its usable replies per hour. The line is a 90% range from the laugh rate alone. Time per reply is measured on the home server (one RTX 3090, one request at a time) and leaves out the first reply of every conversation, which carries the time to load the model; refusals and essays still cost their seconds. Across all models the friends ticked {{ gpu.laughs }} laughs in {{ "{:,}".format(gpu.views) }} viewings, so most bars rest on a handful of laughs and the middle of the chart is a mosh pit: read the tiers, not the places. {{ gpu.best }} earns the most per hour ({{ "%.0f"|format(gpu.best_per_hour) }}), at {{ "%.1f"|format(gpu.best_seconds) }} seconds a reply; {{ gpu.funniest }} makes friends laugh most often ({{ "%.0f"|format(100 * gpu.funniest_rate) }}% of viewings, against {{ "%.0f"|format(100 * gpu.overall_rate) }}% overall) but takes {{ "%.0f"|format(gpu.funniest_seconds) }} seconds a reply, which leaves it at {{ "%.0f"|format(gpu.funniest_per_hour) }} per hour.{% for m, n, s in gpu.none %} {{ m }} spent {{ "%.0f"|format(s) }} seconds a reply and earned no laugh in {{ n }} viewings.{% endfor %}</figcaption>
+  <figcaption>{% set fig.n = fig.n + 1 %}<b>Figure {{ fig.n }}.</b> How many laughs each model earns per hour of GPU time, if every joke it writes is told once to one friend: its laugh rate (the share of viewings that ended in a laugh tick) times its usable replies per hour. The line is a 90% range from the laugh rate alone. Time per reply is measured on the home server (one RTX 3090, one request at a time) and leaves out the first reply of every conversation, which carries the time to load the model. The friends ticked {{ gpu.laughs }} laughs in {{ "{:,}".format(gpu.views) }} viewings, so most bars rest on a handful of laughs and the middle of the chart is a mosh pit: read the tiers, not the places.{% for m, n, s in gpu.none %} {{ m }} earned no laugh, so it has no bar.{% endfor %}</figcaption>
 </figure>
 {% endif %}
 
